@@ -1,4 +1,4 @@
-const CACHE_NAME = "arcade-lab-v4";
+const CACHE_NAME = "arcade-lab-v5";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -60,8 +60,12 @@ self.addEventListener("fetch", (event) => {
   // Solo gestionar recursos del propio origen (no interferir con WSS/MQTT, GitHub API o CDNs)
   if (url.origin !== self.location.origin) return;
 
-  // Nunca servir version.json desde caché para detectar actualizaciones al instante
-  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
+  // Nunca servir version.json ni recargas forzadas (?_v=...) desde caché
+  if (
+    url.pathname.endsWith("/version.json") ||
+    url.pathname === "/version.json" ||
+    url.searchParams.has("_v")
+  ) {
     event.respondWith(fetch(req, { cache: "no-store" }));
     return;
   }

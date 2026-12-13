@@ -1,8 +1,8 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "date": "2026-12-13",
-  "title": "¡Corrección disponible!",
+  "title": "¡Actualización rápida en móvil!",
   "highlights": [
-    "Corregido el botón de favorito ☆/★ para que marque el juego sin abrirlo"
+    "El botón Actualizar ahora fuerza la recarga al instante en móviles y PWA sin quedarse bloqueado"
   ]
 }

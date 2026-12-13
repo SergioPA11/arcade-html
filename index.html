@@ -1823,7 +1823,7 @@
       <div class="footer-right">
         <button type="button" id="btn-check-updates" class="footer-version-btn" title="Comprobar si hay una nueva versión">
           <span>🔄</span>
-          <span id="app-version-label">v1.6.2</span>
+          <span id="app-version-label">v1.6.3</span>
         </button>
         <a class="footer-link" href="https://github.com/SergioPA11/arcade-html" target="_blank" rel="noopener noreferrer">
           <span>⭐</span>
@@ -2528,6 +2528,19 @@
       }
     }
 
+    function forzarRecargaPagina() {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("_v", Date.now().toString(36));
+        window.location.replace(u.toString());
+        setTimeout(() => {
+          try { window.location.reload(); } catch (e) {}
+        }, 500);
+      } catch (e) {
+        window.location.reload();
+      }
+    }
+
     async function aplicarActualizacion() {
       if (pendingUpdateMeta) {
         try {
@@ -2537,26 +2550,37 @@
       }
 
       btnUpdateNow.disabled = true;
-      btnUpdateNow.textContent = "⏳ Actualizando...";
+      btnUpdateNow.textContent = "⏳ Recargando...";
+
+      // Seguro anti-bloqueo: en móvil/PWA siempre recarga en <= 800 ms pase lo que pase
+      let reloaded = false;
+      const triggerReload = () => {
+        if (reloaded) return;
+        reloaded = true;
+        forzarRecargaPagina();
+      };
+      const hardTimeout = setTimeout(triggerReload, 800);
 
       try {
-        if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) {
-            if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
-            if (reg.active) reg.active.postMessage({ type: "CLEAR_CACHE" });
-            await reg.update().catch(() => {});
+        const cleanup = (async () => {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k).catch(() => {})));
           }
-        }
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map((k) => caches.delete(k)));
-        }
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map((r) => r.unregister().catch(() => {})));
+          }
+        })();
+
+        await Promise.race([
+          cleanup,
+          new Promise((resolve) => setTimeout(resolve, 650))
+        ]);
       } catch (e) {}
 
-      const u = new URL(window.location.href);
-      u.searchParams.set("_v", Date.now().toString(36));
-      window.location.replace(u.toString());
+      clearTimeout(hardTimeout);
+      triggerReload();
     }
 
     async function comprobarActualizaciones(manual = false, forceFromSw = false) {
