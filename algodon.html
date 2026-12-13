@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <style>
   /* ==========================================================================
      VARIABLES DE TEMAS Y ESTÉTICA DE LIBRO CONTABLE DEL SIGLO XIX
@@ -1558,13 +1559,23 @@ import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.g
 import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
 /* ==========================================================================
-   1. MÓDULO FIREBASE PARA RANKING ONLINE GLOBAL (CON RESPALDO LOCAL)
+   1. MÓDULO ONLINE GLOBAL PARA RANKING DE SPEEDRUN (MQTT WSS + FIREBASE + LOCAL)
    ========================================================================== */
 const appId = typeof __app_id !== 'undefined' ? __app_id : 'algodon-magnate-global';
+const ALGODON_MQTT_TOPIC = 'sergiopa11/arcade-html/algodon/v1/scores/';
+const ALGODON_MQTT_BROKERS = [
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
+];
+
 let db = null;
 let fbUser = null;
 let onlineScores = [];
 let firebaseReady = false;
+
+let mqttRankClient = null;
+let mqttRankReady = false;
+const mqttScoresMap = new Map();
 
 const HISTORICAL_GHOSTS = [
   { name: 'Eli Whitney', timeMs: 1185000, category: 'puro', worth: 3.1e9, date: '1824', isAI: true },
@@ -1574,58 +1585,161 @@ const HISTORICAL_GHOSTS = [
   { name: 'Emperatriz Textil', timeMs: 790000, category: 'legado', worth: 5.2e9, date: '1885', isAI: true }
 ];
 
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function connectMqttRanking(brokerIdx = 0) {
+  const pill = document.getElementById('ranking-conn-pill');
+  if (typeof window.mqtt === 'undefined' || brokerIdx >= ALGODON_MQTT_BROKERS.length) {
+    mqttRankReady = false;
+    if (pill) pill.textContent = '💾 Ranking Local + IA';
+    return;
+  }
+
+  if (pill) pill.textContent = '🟡 Conectando Ranking Global...';
+  const url = ALGODON_MQTT_BROKERS[brokerIdx];
+  let settled = false;
+
+  const client = window.mqtt.connect(url, {
+    clientId: 'algodon_rk_' + Math.random().toString(36).slice(2, 10),
+    clean: true,
+    connectTimeout: 5000,
+    reconnectPeriod: 5000,
+    keepalive: 30
+  });
+
+  const timer = setTimeout(() => {
+    if (!settled) {
+      settled = true;
+      try { client.end(true); } catch (e) {}
+      connectMqttRanking(brokerIdx + 1);
+    }
+  }, 5500);
+
+  client.on('connect', () => {
+    clearTimeout(timer);
+    settled = true;
+    mqttRankClient = client;
+    mqttRankReady = true;
+    if (pill) pill.textContent = '🌐 Online Global Activo';
+    client.subscribe(ALGODON_MQTT_TOPIC + '+', { qos: 1 });
+  });
+
+  client.on('message', (topic, payload) => {
+    if (!topic.startsWith(ALGODON_MQTT_TOPIC)) return;
+    const raw = payload.toString().trim();
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (!data || !data.name || typeof data.timeMs !== 'number' || data.timeMs <= 0) return;
+      const id = data.id || topic.slice(ALGODON_MQTT_TOPIC.length);
+      mqttScoresMap.set(id, {
+        id,
+        name: String(data.name).slice(0, 22),
+        timeMs: Number(data.timeMs),
+        category: data.category === 'legado' ? 'legado' : 'puro',
+        worth: Number(data.worth) || 0,
+        date: String(data.date || '-').slice(0, 16),
+        isAI: false
+      });
+      onlineScores = Array.from(mqttScoresMap.values());
+      if (currentTab === 'ranking') renderRanking();
+    } catch (e) {}
+  });
+
+  client.on('error', () => {
+    if (!settled) {
+      clearTimeout(timer);
+      settled = true;
+      try { client.end(true); } catch (e) {}
+      connectMqttRanking(brokerIdx + 1);
+    }
+  });
+
+  client.on('offline', () => {
+    if (mqttRankClient === client) {
+      mqttRankReady = false;
+      if (pill) pill.textContent = '🟡 Reconectando Ranking...';
+    }
+  });
+}
+
 async function initFirebaseRanking() {
   const pill = document.getElementById('ranking-conn-pill');
   try {
-    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-      throw new Error('Modo local');
-    }
-    const firebaseConfig = JSON.parse(__firebase_config);
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    db = getFirestore(app);
+    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+      const firebaseConfig = JSON.parse(__firebase_config);
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      db = getFirestore(app);
 
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      const cred = await signInWithCustomToken(auth, __initial_auth_token);
-      fbUser = cred.user;
-    } else {
-      const cred = await signInAnonymously(auth);
-      fbUser = cred.user;
-    }
-    if (!fbUser) return;
-    firebaseReady = true;
-    if (pill) pill.textContent = '🌐 Online Global';
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+        fbUser = cred.user;
+      } else {
+        const cred = await signInAnonymously(auth);
+        fbUser = cred.user;
+      }
+      if (!fbUser) return;
+      firebaseReady = true;
+      if (pill) pill.textContent = '🌐 Online Global';
 
-    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'speedrun_leaderboard');
-    onSnapshot(colRef, (snap) => {
-      onlineScores = [];
-      snap.forEach(d => onlineScores.push({ id: d.id, ...d.data(), isAI: false }));
-      if (currentTab === 'ranking') renderRanking();
-    }, () => {
-      if (pill) pill.textContent = '💾 Modo Local';
-    });
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'speedrun_leaderboard');
+      onSnapshot(colRef, (snap) => {
+        onlineScores = [];
+        snap.forEach(d => onlineScores.push({ id: d.id, ...d.data(), isAI: false }));
+        if (currentTab === 'ranking') renderRanking();
+      }, () => {
+        if (pill) pill.textContent = '💾 Modo Local';
+      });
+      return;
+    }
   } catch (e) {
     firebaseReady = false;
-    if (pill) pill.textContent = '💾 Ranking Local + IA';
   }
+
+  // En GitHub Pages / navegador estándar, conectar Ranking Global por MQTT WSS
+  connectMqttRanking(0);
 }
 
 async function submitScoreToRanking(entry) {
+  const entryId = entry.id || ('rk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+  const cleanEntry = { ...entry, id: entryId };
+
   // Guardar siempre en respaldo local
   const localKey = 'algodon_local_ranking_v1';
   let localList = [];
   try { localList = JSON.parse(localStorage.getItem(localKey) || '[]'); } catch (e) {}
-  localList.push(entry);
+  localList.push(cleanEntry);
   try { localStorage.setItem(localKey, JSON.stringify(localList)); } catch (e) {}
 
   if (firebaseReady && db && fbUser) {
     try {
       const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'speedrun_leaderboard');
-      await addDoc(colRef, { ...entry, uid: fbUser.uid });
+      await addDoc(colRef, { ...cleanEntry, uid: fbUser.uid });
       showToast('🥇 ¡Marca publicada!', 'Tu tiempo ya figura en el Ranking Global Online.');
       return;
     } catch (e) {}
   }
+
+  if (mqttRankReady && mqttRankClient) {
+    try {
+      mqttRankClient.publish(
+        ALGODON_MQTT_TOPIC + entryId,
+        JSON.stringify(cleanEntry),
+        { qos: 1, retain: true }
+      );
+      mqttScoresMap.set(entryId, { ...cleanEntry, isAI: false });
+      onlineScores = Array.from(mqttScoresMap.values());
+      if (currentTab === 'ranking') renderRanking();
+      showToast('🥇 ¡Marca publicada globalmente!', 'Tu tiempo ya es visible en el Ranking Global Online.');
+      return;
+    } catch (e) {}
+  }
+
   showToast('🥇 ¡Marca guardada!', 'Tu tiempo ha sido registrado en el Ranking Local.');
 }
 
@@ -3123,7 +3237,16 @@ function renderRanking() {
 
   let localList = [];
   try { localList = JSON.parse(localStorage.getItem('algodon_local_ranking_v1') || '[]'); } catch (e) {}
-  const combined = [...onlineScores, ...(firebaseReady ? [] : localList.map(x => ({ ...x, isAI: false }))), ...HISTORICAL_GHOSTS];
+  const dedupMap = new Map();
+  onlineScores.forEach(x => {
+    const k = x.id || `${x.name}_${x.timeMs}_${x.category}`;
+    dedupMap.set(k, { ...x, isAI: false });
+  });
+  localList.forEach(x => {
+    const k = x.id || `${x.name}_${x.timeMs}_${x.category}`;
+    if (!dedupMap.has(k)) dedupMap.set(k, { ...x, isAI: false });
+  });
+  const combined = [...Array.from(dedupMap.values()), ...HISTORICAL_GHOSTS];
 
   let filtered = combined.filter(e => {
     if (rankingFilter === 'mine') return !e.isAI && e.name === state.playerName;
@@ -3138,7 +3261,7 @@ function renderRanking() {
     if (!e) return `<div class="podium-card ${cls}"><div>${m}</div><div style="color:var(--text-muted); margin-top:6px;">Vacante</div></div>`;
     return `<div class="podium-card ${cls}">
       <div style="font-size:1.15rem; font-weight:800;">${m}</div>
-      <div style="font-family:var(--font-display); font-weight:700; margin:4px 0;">${e.name} ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</div>
+      <div style="font-family:var(--font-display); font-weight:700; margin:4px 0;">${escapeHtml(e.name)} ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</div>
       <div style="font-size:1.05rem; font-weight:800; color:var(--bronze);">${fmtTime(e.timeMs)}</div>
     </div>`;
   }).join('');
@@ -3151,11 +3274,11 @@ function renderRanking() {
   tbody.innerHTML = filtered.slice(0, 30).map((e, i) => `
     <tr>
       <td><strong>#${i + 1}</strong></td>
-      <td><strong>${e.name}</strong> ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</td>
+      <td><strong>${escapeHtml(e.name)}</strong> ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</td>
       <td><strong style="color:var(--bronze);">${fmtTime(e.timeMs)}</strong></td>
       <td>${e.category === 'puro' ? 'Sin Legado' : 'NG+ Legado'}</td>
       <td>${fmtMoney(e.worth || 0)}</td>
-      <td>${e.date || '-'}</td>
+      <td>${escapeHtml(e.date || '-')}</td>
     </tr>`).join('');
 }
 
@@ -3433,7 +3556,15 @@ function initUI() {
       }}
     ]);
   };
-  document.getElementById('btn-refresh-ranking').onclick = () => { renderRanking(); showToast('🔄 Ranking actualizado', 'Lista sincronizada.'); };
+  document.getElementById('btn-refresh-ranking').onclick = () => {
+    if (mqttRankReady && mqttRankClient) {
+      try { mqttRankClient.subscribe(ALGODON_MQTT_TOPIC + '+', { qos: 1 }); } catch (e) {}
+    } else if (!firebaseReady) {
+      connectMqttRanking(0);
+    }
+    renderRanking();
+    showToast('🔄 Ranking actualizado', mqttRankReady ? 'Sincronizado con el Ranking Global Online.' : 'Lista local actualizada.');
+  };
 
   document.getElementById('cfg-sfx').onchange = (e) => state.settings.sfx = e.target.checked;
   document.getElementById('cfg-music').onchange = (e) => { state.settings.music = e.target.checked; AudioEngine.toggleMusic(e.target.checked); };

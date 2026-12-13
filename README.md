@@ -9,9 +9,10 @@ Colección de prototipos, experimentos y minijuegos desarrollados en archivos HT
 ## ✨ Características
 
 - **100 % navegador:** cada minijuego vive en un único archivo `.html` listo para abrir en local o en GitHub Pages.
-- **Catálogo interactivo ([index.html](./index.html)):** buscador en tiempo real, filtros por categoría (*3D / FPS*, *Arcade*, *Puzles*, *Gestión*, *Multijugador*) y agrupación automática según compatibilidad con móvil o PC.
+- **Catálogo interactivo ([index.html](./index.html)):** buscador en tiempo real, filtros por categoría (*Favoritos*, *3D / FPS*, *Arcade*, *Puzles*, *Gestión*, *Multijugador*), récords guardados en vivo en cada tarjeta, historial de jugados recientemente y botón **Sorpréndeme**.
+- **Instalable como App (PWA):** incluye [`manifest.json`](./manifest.json), iconos propios y Service Worker ([`sw.js`](./sw.js)) para instalar **Arcade Lab** en la pantalla de inicio del móvil u ordenador y jugar offline a los títulos de un jugador.
 - **Detección de dispositivo móvil:** en teléfonos y tablets, los juegos exclusivos de teclado y ratón quedan marcados y bloqueados automáticamente para evitar malas experiencias táctiles.
-- **Multijugador online global:** los juegos multijugador funcionan tanto en local como **online desde distintas casas** (Wi-Fi o datos móviles 4G/5G) mediante códigos de sala de 4 caracteres o enlaces directos de invitación (`?sala=XXXX`).
+- **Multijugador y ranking online globales:** *Suika Game* y *MW: Shipment* funcionan online desde distintas casas mediante códigos o enlaces (`?sala=XXXX`), y *Algodón* incluye Ranking Global Online de Speedrun en tiempo real.
 
 ---
 

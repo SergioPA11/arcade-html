@@ -3,6 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="description" content="Arcade Lab: colección de minijuegos HTML5, prototipos 3D y duelos multijugador online jugables en el navegador." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Arcade Lab" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <title>Arcade Lab — Mis Minijuegos</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -280,6 +288,221 @@
 
     .btn-surprise:active {
       transform: translateY(0);
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.56rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.22));
+      color: #a7f3d0;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
+    }
+
+    .btn-install:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.42), rgba(56, 189, 248, 0.35));
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .fav-count-dot {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      padding: 0.08rem 0.4rem;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      color: #fde047;
+      border: 1px solid rgba(250, 204, 21, 0.35);
+    }
+
+    .filter-btn.active .fav-count-dot {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ================= RECENTLY PLAYED STRIP ================= */
+    .recents-section {
+      margin-bottom: 2rem;
+      padding: 1rem 1.15rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(16, 23, 41, 0.78), rgba(11, 16, 30, 0.86));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      backdrop-filter: blur(12px);
+    }
+
+    .recents-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .recents-title {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .btn-clear-recents {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear-recents:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .recents-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .recent-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 13px;
+      text-decoration: none;
+      color: inherit;
+      background: rgba(6, 10, 20, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .recent-chip:hover {
+      transform: translateY(-2px);
+      background: rgba(20, 30, 52, 0.85);
+      border-color: var(--card-accent, var(--accent));
+    }
+
+    .recent-chip.card-locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+      border-style: dashed;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .recent-chip.card-locked:hover {
+      transform: none;
+    }
+
+    .recent-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      background: color-mix(in srgb, var(--card-accent, #38bdf8) 18%, rgba(10, 15, 29, 0.8));
+      border: 1px solid color-mix(in srgb, var(--card-accent, #38bdf8) 38%, transparent);
+      flex-shrink: 0;
+    }
+
+    .recent-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recent-name {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 0.1rem;
+    }
+
+    /* Botón de favorito y barra de récord en cada tarjeta */
+    .fav-btn {
+      position: absolute;
+      top: 0.7rem;
+      left: 0.75rem;
+      z-index: 3;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(6, 10, 20, 0.72);
+      backdrop-filter: blur(8px);
+      color: #94a3b8;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      transform: scale(1.12);
+      border-color: rgba(250, 204, 21, 0.6);
+      color: #fde047;
+    }
+
+    .fav-btn.is-fav {
+      background: rgba(234, 179, 8, 0.24);
+      border-color: rgba(250, 204, 21, 0.72);
+      color: #fde047;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.3);
+    }
+
+    .record-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      margin-bottom: 0.95rem;
+      padding: 0.36rem 0.68rem;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(234, 179, 8, 0.11);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      max-width: 100%;
+    }
+
+    .record-strip span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .hero-stats {
@@ -661,7 +884,7 @@
       z-index: 1;
       width: 58px;
       height: 58px;
-      margin-top: 12px;
+      margin-top: 28px;
       border-radius: 16px;
       display: grid;
       place-items: center;
@@ -1029,6 +1252,10 @@
 
         <div class="hero-actions">
           <div id="device-badge" class="device-badge"></div>
+          <button type="button" id="btn-install-pwa" class="btn-install" title="Instalar Arcade Lab como aplicación">
+            <span>📲</span>
+            <span>Instalar App</span>
+          </button>
           <button type="button" id="btn-surprise" class="btn-surprise" title="Abrir un juego aleatorio compatible">
             <span>🎲</span>
             <span>Sorpréndeme</span>
@@ -1071,6 +1298,7 @@
     <div class="controls">
       <div class="filters" id="filters">
         <button type="button" class="filter-btn active" data-filter="Todos"><span>✨</span><span>Todos</span></button>
+        <button type="button" class="filter-btn" data-filter="Favoritos"><span>⭐</span><span>Favoritos</span><span id="fav-filter-count" class="fav-count-dot" style="display:none;">0</span></button>
         <button type="button" class="filter-btn" data-filter="3D / FPS"><span>🎯</span><span>3D / FPS</span></button>
         <button type="button" class="filter-btn" data-filter="Arcade"><span>🕹️</span><span>Arcade</span></button>
         <button type="button" class="filter-btn" data-filter="Puzles"><span>🧩</span><span>Puzles</span></button>
@@ -1094,6 +1322,8 @@
       <span id="filter-summary">Mostrando todo el catálogo</span>
       <span id="counter" class="result-pill"></span>
     </div>
+
+    <section id="recents-container" aria-label="Jugados recientemente"></section>
 
     <main class="catalog" id="catalog"></main>
 
@@ -1207,23 +1437,143 @@
     ];
 
     const catalog = document.getElementById("catalog");
+    const recentsContainer = document.getElementById("recents-container");
     const counter = document.getElementById("counter");
     const filterSummary = document.getElementById("filter-summary");
     const deviceBadge = document.getElementById("device-badge");
     const searchInput = document.getElementById("search");
     const filterButtons = document.querySelectorAll(".filter-btn");
+    const favFilterCount = document.getElementById("fav-filter-count");
     const btnSurprise = document.getElementById("btn-surprise");
+    const btnInstallPwa = document.getElementById("btn-install-pwa");
     const toast = document.getElementById("toast");
+
+    const FAV_STORAGE_KEY = "arcade_lab_favorites_v1";
+    const RECENTS_STORAGE_KEY = "arcade_lab_recents_v1";
 
     let activeFilter = "Todos";
     let searchQuery = "";
     let toastTimer = null;
+    let deferredInstallPrompt = null;
 
     // Estadísticas globales del Hero
     document.getElementById("stat-total").textContent = JUEGOS.length;
     document.getElementById("stat-mobile").textContent = JUEGOS.filter((j) => j.movil).length;
     document.getElementById("stat-pc").textContent = JUEGOS.filter((j) => !j.movil).length;
     document.getElementById("stat-online").textContent = JUEGOS.filter((j) => j.online).length;
+
+    // ================= FAVORITOS Y RECIENTES =================
+    function getFavorites() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? new Set(arr) : new Set();
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function toggleFavorite(archivo) {
+      const favs = getFavorites();
+      if (favs.has(archivo)) {
+        favs.delete(archivo);
+      } else {
+        favs.add(archivo);
+      }
+      try {
+        localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(Array.from(favs)));
+      } catch (e) {}
+      render();
+    }
+
+    function getRecents() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENTS_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordGamePlay(archivo) {
+      const next = [{ archivo, ts: Date.now() }, ...getRecents().filter((r) => r.archivo !== archivo)].slice(0, 4);
+      try {
+        localStorage.setItem(RECENTS_STORAGE_KEY, JSON.stringify(next));
+      } catch (e) {}
+    }
+
+    function clearRecents() {
+      try {
+        localStorage.removeItem(RECENTS_STORAGE_KEY);
+      } catch (e) {}
+      render();
+    }
+
+    function formatShortTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatCompactMoney(n) {
+      if (!isFinite(n) || n <= 0) return "$0";
+      if (n >= 1e9) return `$${(n / 1e9).toFixed(1)}B`;
+      if (n >= 1e6) return `$${(n / 1e6).toFixed(1)}M`;
+      if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`;
+      return `$${Math.floor(n)}`;
+    }
+
+    function formatRelativeTime(ts) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "Hace un momento";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `Hace ${diffMin} min`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `Hace ${diffHr} h`;
+      const diffDays = Math.floor(diffHr / 24);
+      return `Hace ${diffDays} d`;
+    }
+
+    // Lectura en vivo de récords guardados en localStorage por cada juego
+    function obtenerRecordJuego(archivo) {
+      try {
+        if (archivo === "snake.html") {
+          const score = parseInt(localStorage.getItem("snake_clasico_hd_highscore_v1") || "0", 10);
+          return score > 0 ? `Récord: ${score.toLocaleString("es-ES")} pts` : null;
+        }
+        if (archivo === "suika.html") {
+          const score = parseInt(localStorage.getItem("suika_complete_best_score_v1") || "0", 10);
+          return score > 0 ? `Récord: ${score.toLocaleString("es-ES")} pts` : null;
+        }
+        if (archivo === "mente-agil.html") {
+          const raw = localStorage.getItem("mente_agil_records_v1");
+          if (!raw) return null;
+          const d = JSON.parse(raw);
+          const partes = [];
+          if (d?.g2048?.bestScore > 0) partes.push(`2048: ${Number(d.g2048.bestScore).toLocaleString("es-ES")}`);
+          if (d?.flash?.bestScore > 0) partes.push(`Relámpago: ${d.flash.bestScore}`);
+          if (d?.target?.bestScore > 0) partes.push(`Objetivo: ${d.target.bestScore}`);
+          const sudBest = [d?.sudoku?.easy, d?.sudoku?.medium, d?.sudoku?.hard]
+            .filter((v) => typeof v === "number" && v > 0)
+            .sort((a, b) => a - b)[0];
+          if (sudBest) partes.push(`Sudoku: ${formatShortTime(sudBest)}`);
+          return partes.length > 0 ? partes.slice(0, 2).join(" · ") : null;
+        }
+        if (archivo === "algodon.html") {
+          const raw = localStorage.getItem("algodon_magnate_save_v2");
+          if (!raw) return null;
+          const s = JSON.parse(raw);
+          const rankNum = (Number(s?.rank) || 0) + 1;
+          const money = Number(s?.money) || 0;
+          const clicks = Number(s?.stats?.clicks) || 0;
+          if (rankNum <= 1 && money <= 0 && clicks <= 0) return null;
+          if (s?.splits?.r10) {
+            return `Rango 10 · Speedrun ${formatShortTime(s.splits.r10 / 1000)}`;
+          }
+          return `Rango ${rankNum}/10 · ${formatCompactMoney(money)}`;
+        }
+      } catch (e) {}
+      return null;
+    }
 
     function detectarMovil() {
       const uaMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -1233,17 +1583,76 @@
       return uaMovil || ipadOS || (punteroTactil && pantallaPequena);
     }
 
-    function mostrarAvisoBloqueo(titulo) {
-      toast.textContent = `🔒 "${titulo}" es exclusivo de PC. Ábrelo desde un ordenador con teclado y ratón.`;
+    function mostrarToast(mensaje, tipo = "error") {
+      toast.textContent = mensaje;
+      if (tipo === "info") {
+        toast.style.background = "rgba(12, 26, 46, 0.96)";
+        toast.style.color = "#bae6fd";
+        toast.style.borderColor = "rgba(56, 189, 248, 0.55)";
+      } else {
+        toast.style.background = "rgba(28, 14, 18, 0.96)";
+        toast.style.color = "#fecaca";
+        toast.style.borderColor = "rgba(239, 68, 68, 0.55)";
+      }
       toast.classList.add("visible");
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         toast.classList.remove("visible");
-      }, 3200);
+      }, 3600);
     }
 
-    function renderCard(juego, esMovil, index) {
+    function mostrarAvisoBloqueo(titulo) {
+      mostrarToast(`🔒 "${titulo}" es exclusivo de PC. Ábrelo desde un ordenador con teclado y ratón.`, "error");
+    }
+
+    function renderRecents(esMovil) {
+      const recents = getRecents()
+        .map((r) => ({ ...r, juego: JUEGOS.find((j) => j.archivo === r.archivo) }))
+        .filter((r) => r.juego);
+
+      if (recents.length === 0 || activeFilter !== "Todos" || searchQuery.trim() !== "") {
+        recentsContainer.innerHTML = "";
+        return;
+      }
+
+      recentsContainer.innerHTML = `
+        <div class="recents-section">
+          <div class="recents-header">
+            <div class="recents-title"><span>🕒</span><span>Jugados recientemente</span></div>
+            <button type="button" class="btn-clear-recents" id="btn-clear-recents">Limpiar historial</button>
+          </div>
+          <div class="recents-row">
+            ${recents
+              .map(({ juego, ts }) => {
+                const bloqueado = !juego.movil && esMovil;
+                const record = obtenerRecordJuego(juego.archivo);
+                const sub = record ? `🏆 ${record}` : formatRelativeTime(ts);
+                const inner = `
+                  <div class="recent-ico" aria-hidden="true">${juego.icono}</div>
+                  <div class="recent-info">
+                    <div class="recent-name">${juego.titulo}</div>
+                    <div class="recent-sub">${bloqueado ? "🔒 Requiere PC" : sub}</div>
+                  </div>
+                `;
+                if (bloqueado) {
+                  return `<div class="recent-chip card-locked" role="button" tabindex="0" data-locked-title="${juego.titulo.replace(/"/g, "&quot;")}" style="--card-accent: ${juego.color}">${inner}</div>`;
+                }
+                return `<a class="recent-chip" href="${juego.archivo}" data-game-link="${juego.archivo}" style="--card-accent: ${juego.color}">${inner}</a>`;
+              })
+              .join("")}
+          </div>
+        </div>
+      `;
+
+      const clearBtn = document.getElementById("btn-clear-recents");
+      if (clearBtn) clearBtn.addEventListener("click", clearRecents);
+    }
+
+    function renderCard(juego, esMovil, index, favs) {
       const bloqueado = !juego.movil && esMovil;
+      const isFav = favs.has(juego.archivo);
+      const recordTexto = obtenerRecordJuego(juego.archivo);
+
       const platformBadge = juego.movil
         ? `<span class="pill-badge pill-mobile">📱 Móvil y PC</span>`
         : bloqueado
@@ -1254,7 +1663,19 @@
         ? `<span class="pill-badge pill-online"><span class="online-dot"></span>Online</span>`
         : "";
 
+      const recordHtml = recordTexto
+        ? `<div class="record-strip"><span>🏆</span><span>${recordTexto}</span></div>`
+        : "";
+
       const contenido = `
+        <button
+          type="button"
+          class="fav-btn ${isFav ? "is-fav" : ""}"
+          data-fav-toggle="${juego.archivo}"
+          title="${isFav ? "Quitar de favoritos" : "Añadir a favoritos"}"
+          aria-label="${isFav ? "Quitar de favoritos" : "Añadir a favoritos"}"
+          aria-pressed="${isFav}"
+        >${isFav ? "★" : "☆"}</button>
         <div class="card-banner">
           <div class="card-icon-wrap" aria-hidden="true">${juego.icono}</div>
           <div class="banner-badges">
@@ -1269,6 +1690,7 @@
             </div>
             <h3>${juego.titulo}</h3>
             <p>${juego.descripcion}</p>
+            ${recordHtml}
           </div>
           <div class="card-footer">
             <span class="file-name">${juego.archivo}</span>
@@ -1299,7 +1721,7 @@
       }
 
       return `
-        <a class="card" href="${juego.archivo}" style="${styleVars}">
+        <a class="card" href="${juego.archivo}" data-game-link="${juego.archivo}" style="${styleVars}">
           ${contenido}
         </a>
       `;
@@ -1307,14 +1729,27 @@
 
     function render() {
       const esMovil = detectarMovil();
+      const favs = getFavorites();
+
+      if (favs.size > 0) {
+        favFilterCount.style.display = "inline-block";
+        favFilterCount.textContent = favs.size;
+      } else {
+        favFilterCount.style.display = "none";
+      }
 
       deviceBadge.className = `device-badge ${esMovil ? "is-mobile" : "is-desktop"}`;
       deviceBadge.textContent = esMovil ? "📱 Modo móvil" : "🖥️ Modo PC";
 
+      renderRecents(esMovil);
+
       const queryTrim = searchQuery.toLowerCase().trim();
       const filtrados = JUEGOS.filter((juego) => {
         const coincideCategoria =
-          activeFilter === "Todos" || juego.categorias.includes(activeFilter);
+          activeFilter === "Todos" ||
+          (activeFilter === "Favoritos"
+            ? favs.has(juego.archivo)
+            : juego.categorias.includes(activeFilter));
         const texto = `${juego.titulo} ${juego.descripcion} ${juego.categorias.join(" ")} ${juego.movil ? "movil táctil" : "pc ordenador teclado raton"} ${juego.online ? "online amigos sala" : ""}`.toLowerCase();
         const coincideTexto = texto.includes(queryTrim);
         return coincideCategoria && coincideTexto;
@@ -1326,17 +1761,20 @@
         filterSummary.textContent = "Mostrando todo el catálogo";
       } else {
         const partes = [];
-        if (activeFilter !== "Todos") partes.push(`Categoría: ${activeFilter}`);
+        if (activeFilter !== "Todos") partes.push(`Filtro: ${activeFilter}`);
         if (queryTrim) partes.push(`Búsqueda: "${searchQuery.trim()}"`);
         filterSummary.textContent = partes.join(" · ");
       }
 
       if (filtrados.length === 0) {
+        const emptyMsg = activeFilter === "Favoritos" && !queryTrim
+          ? "Todavía no has marcado ningún juego como favorito. Pulsa la estrella ☆ en cualquier tarjeta."
+          : "No hay juegos que coincidan con ese filtro.";
         catalog.innerHTML = `
           <div class="empty">
-            <div class="empty-ico">🕵️‍♂️</div>
-            <div>No hay juegos que coincidan con ese filtro.</div>
-            <button type="button" class="empty-reset" id="btn-reset-filters">Restablecer filtros</button>
+            <div class="empty-ico">${activeFilter === "Favoritos" ? "⭐" : "🕵️‍♂️"}</div>
+            <div>${emptyMsg}</div>
+            <button type="button" class="empty-reset" id="btn-reset-filters">Ver todos los juegos</button>
           </div>
         `;
         const resetBtn = document.getElementById("btn-reset-filters");
@@ -1371,7 +1809,7 @@
               <span>Adaptados a controles táctiles y pantallas pequeñas, y también jugables cómodamente desde navegador de ordenador.</span>
             </div>
             <div class="grid">
-              ${juegosMovil.map((j, idx) => renderCard(j, esMovil, idx)).join("")}
+              ${juegosMovil.map((j, idx) => renderCard(j, esMovil, idx, favs)).join("")}
             </div>
           </section>
         `);
@@ -1403,7 +1841,7 @@
             </div>
             ${avisoPC}
             <div class="grid">
-              ${juegosPC.map((j, idx) => renderCard(j, esMovil, idx)).join("")}
+              ${juegosPC.map((j, idx) => renderCard(j, esMovil, idx, favs)).join("")}
             </div>
           </section>
         `);
@@ -1421,18 +1859,35 @@
       card.style.setProperty("--my", `${e.clientY - rect.top}px`);
     });
 
-    catalog.addEventListener("click", (e) => {
+    function handleCatalogInteractions(e) {
+      const favBtn = e.target.closest("[data-fav-toggle]");
+      if (favBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFavorite(favBtn.dataset.favToggle);
+        return;
+      }
+
       const lockedCard = e.target.closest(".card-locked");
       if (lockedCard) {
         e.preventDefault();
         mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");
+        return;
       }
-    });
+
+      const gameLink = e.target.closest("[data-game-link]");
+      if (gameLink) {
+        recordGamePlay(gameLink.dataset.gameLink);
+      }
+    }
+
+    catalog.addEventListener("click", handleCatalogInteractions);
+    recentsContainer.addEventListener("click", handleCatalogInteractions);
 
     catalog.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         const lockedCard = e.target.closest(".card-locked");
-        if (lockedCard) {
+        if (lockedCard && !e.target.closest("[data-fav-toggle]")) {
           e.preventDefault();
           mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");
         }
@@ -1445,8 +1900,56 @@
       const disponibles = JUEGOS.filter((j) => (esMovil ? j.movil : true));
       if (disponibles.length === 0) return;
       const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+      recordGamePlay(elegido.archivo);
       window.location.href = elegido.archivo;
     });
+
+    // ================= PWA: SERVICE WORKER E INSTALACIÓN =================
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    if (isIOS && !isStandalone) {
+      btnInstallPwa.classList.add("visible");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandalone) {
+        btnInstallPwa.classList.add("visible");
+      }
+    });
+
+    btnInstallPwa.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          btnInstallPwa.classList.remove("visible");
+          mostrarToast("📲 ¡Instalando Arcade Lab en tu dispositivo!", "info");
+        }
+        deferredInstallPrompt = null;
+      } else if (isIOS) {
+        mostrarToast("📲 En Safari: pulsa Compartir (↑) y elige 'Añadir a pantalla de inicio'.", "info");
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      btnInstallPwa.classList.remove("visible");
+      deferredInstallPrompt = null;
+      mostrarToast("✅ ¡Arcade Lab instalada como app!", "info");
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    // Refrescar récords y recientes al volver de un juego
+    window.addEventListener("pageshow", render);
+    window.addEventListener("focus", render);
+    window.addEventListener("storage", render);
 
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
