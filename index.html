@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade Lab — Mis Minijuegos</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131824;
+      --surface-hover: #1a2132;
+      --border: #252f45;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --mobile-accent: #22c55e;
+      --pc-accent: #f59e0b;
+      --lock-accent: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1.25rem 4.5rem;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .device-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .device-badge.is-mobile {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .device-badge.is-desktop {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0.35rem;
+      font-size: 0.98rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text);
+      border-color: #3b4a6b;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #08101c;
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      min-width: 220px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .catalog {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .game-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .section-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+    }
+
+    .section-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: rgba(19, 24, 36, 0.85);
+      color: var(--muted);
+    }
+
+    .section-notice.notice-mobile-ok {
+      border-color: rgba(34, 197, 94, 0.28);
+      background: rgba(34, 197, 94, 0.07);
+      color: #cbd5e1;
+    }
+
+    .section-notice.notice-pc {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+    }
+
+    .section-notice.notice-locked {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.1);
+      color: #fecaca;
+    }
+
+    .notice-icon {
+      font-size: 1.1rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.35rem;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent, var(--accent));
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      background: var(--surface-hover);
+      border-color: var(--card-accent, var(--accent));
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .card.card-locked {
+      opacity: 0.62;
+      cursor: not-allowed;
+      filter: saturate(0.55);
+      border-style: dashed;
+      border-color: rgba(239, 68, 68, 0.38);
+    }
+
+    .card.card-locked::before {
+      background: #64748b;
+    }
+
+    .card.card-locked:hover {
+      transform: none;
+      background: var(--surface);
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .tag-platform-mobile {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    .tag-platform-pc {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+    }
+
+    .tag-platform-locked {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: var(--text);
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .file-name {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+    }
+
+    .play-label {
+      color: var(--card-accent, var(--accent));
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .play-label.locked-label {
+      color: #fca5a5;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e1418;
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      max-width: min(92vw, 440px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 1.4rem 1rem 4.5rem;
+      }
+
+      .search-box {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Arcade Lab</h1>
+        <p class="subtitle">Prototipos, experimentos y minijuegos jugables directo en el navegador.</p>
+      </div>
+      <div class="header-meta">
+        <div id="device-badge" class="device-badge"></div>
+        <div id="counter" class="tag"></div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="Todos">Todos</button>
+        <button class="filter-btn" data-filter="3D / FPS">3D / FPS</button>
+        <button class="filter-btn" data-filter="Arcade">Arcade</button>
+        <button class="filter-btn" data-filter="Puzles">Puzles</button>
+        <button class="filter-btn" data-filter="Gestión">Gestión</button>
+        <button class="filter-btn" data-filter="Multijugador">Multijugador</button>
+      </div>
+      <input
+        type="search"
+        id="search"
+        class="search-box"
+        placeholder="Buscar juego..."
+        aria-label="Buscar juego"
+      />
+    </div>
+
+    <main class="catalog" id="catalog"></main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // PARA AÑADIR UN JUEGO NUEVO:
+    // 1. Sube el archivo .html al repositorio.
+    // 2. Copia uno de los bloques de abajo, pégalo al principio y cambia sus datos.
+    // 3. Indica `movil: true` si tiene controles táctiles/adaptados o `movil: false` si es exclusivo de PC.
+    // =========================================================================
+    const JUEGOS = [
+      {
+        titulo: "Algodón: De esclavo a magnate",
+        archivo: "algodon.html",
+        icono: "🌾",
+        color: "#d4ae56",
+        categorias: ["Gestión"],
+        movil: true,
+        descripcion: "Incremental y gestión económica del siglo XIX con mercado dinámico, 4 eras tecnológicas, sistema de legado y ranking de speedrun."
+      },
+      {
+        titulo: "Suika Game: Edición Completa",
+        archivo: "suika.html",
+        icono: "🍉",
+        color: "#22c55e",
+        categorias: ["Arcade", "Puzles", "Multijugador"],
+        movil: true,
+        descripcion: "Física de fusión de frutas con modo solitario clásico, duelo contra IA, pantalla dividida y sala online."
+      },
+      {
+        titulo: "Mente Ágil",
+        archivo: "mente-agil.html",
+        icono: "🧠",
+        color: "#14b8a6",
+        categorias: ["Puzles"],
+        movil: true,
+        descripcion: "Colección de lógica y cálculo mental con Sudoku 9x9, 2048, Cálculo Relámpago y Objetivo Numérico."
+      },
+      {
+        titulo: "Snake: Edición Clásica HD",
+        archivo: "snake.html",
+        icono: "🐍",
+        color: "#84cc16",
+        categorias: ["Arcade"],
+        movil: true,
+        descripcion: "El clásico arcade con movimiento interpolado a 60 FPS, aspectos desbloqueables, controles táctiles y modo sin paredes."
+      },
+      {
+        titulo: "GACHA CHAOS 3D",
+        archivo: "gacha3d.html",
+        icono: "🤪",
+        color: "#f59e0b",
+        categorias: ["3D / FPS", "Arcade"],
+        movil: false,
+        descripcion: "FPS 3D frenético en arena con doble salto, dash y 15 armas absurdas desbloqueables por gachapón."
+      },
+      {
+        titulo: "Bastión Nocturno 3D",
+        archivo: "bastion.html",
+        icono: "🏰",
+        color: "#ef4444",
+        categorias: ["3D / FPS"],
+        movil: false,
+        descripcion: "Supervivencia y construcción táctica de defensas de día para resistir oleadas de Luna Carmesí."
+      },
+      {
+        titulo: "MW: Shipment Tactical FPS",
+        archivo: "shipment.html",
+        icono: "🎯",
+        color: "#38bdf8",
+        categorias: ["3D / FPS", "Multijugador"],
+        movil: false,
+        descripcion: "Combate táctico en primera persona en mapa cerrado con soporte de hasta 4 jugadores y relleno con bots."
+      },
+      {
+        titulo: "GachaGun Arena",
+        archivo: "gachagun.html",
+        icono: "🔫",
+        color: "#a855f7",
+        categorias: ["Arcade"],
+        movil: false,
+        descripcion: "Shooter cenital 2D por oleadas con 15 armas, progresión de personaje de 20 niveles y habilidades en Q/E."
+      }
+    ];
+
+    const catalog = document.getElementById("catalog");
+    const counter = document.getElementById("counter");
+    const deviceBadge = document.getElementById("device-badge");
+    const searchInput = document.getElementById("search");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const toast = document.getElementById("toast");
+
+    let activeFilter = "Todos";
+    let searchQuery = "";
+    let toastTimer = null;
+
+    function detectarMovil() {
+      const uaMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const ipadOS = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      const punteroTactil = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      const pantallaPequena = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+      return uaMovil || ipadOS || (punteroTactil && pantallaPequena);
+    }
+
+    function mostrarAvisoBloqueo(titulo) {
+      toast.textContent = `🔒 "${titulo}" es exclusivo de PC. Ábrelo desde un ordenador con teclado y ratón.`;
+      toast.classList.add("visible");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("visible");
+      }, 3200);
+    }
+
+    function renderCard(juego, esMovil) {
+      const bloqueado = !juego.movil && esMovil;
+      const platformTag = juego.movil
+        ? `<span class="tag tag-platform-mobile">📱 Móvil y PC</span>`
+        : bloqueado
+          ? `<span class="tag tag-platform-locked">🔒 Solo PC</span>`
+          : `<span class="tag tag-platform-pc">🖥️ Solo PC</span>`;
+
+      const contenido = `
+        <div>
+          <div class="card-top">
+            <div class="icon">${juego.icono}</div>
+            <div class="tags">
+              ${platformTag}
+              ${juego.categorias.map((cat) => `<span class="tag">${cat}</span>`).join("")}
+            </div>
+          </div>
+          <h2>${juego.titulo}</h2>
+          <p>${juego.descripcion}</p>
+        </div>
+        <div class="card-footer">
+          <span class="file-name">${juego.archivo}</span>
+          ${
+            bloqueado
+              ? `<span class="play-label locked-label">🔒 Requiere PC</span>`
+              : `<span class="play-label">Jugar →</span>`
+          }
+        </div>
+      `;
+
+      if (bloqueado) {
+        return `
+          <div
+            class="card card-locked"
+            role="button"
+            tabindex="0"
+            aria-disabled="true"
+            data-locked-title="${juego.titulo.replace(/"/g, "&quot;")}"
+            style="--card-accent: ${juego.color}"
+          >
+            ${contenido}
+          </div>
+        `;
+      }
+
+      return `
+        <a class="card" href="${juego.archivo}" style="--card-accent: ${juego.color}">
+          ${contenido}
+        </a>
+      `;
+    }
+
+    function render() {
+      const esMovil = detectarMovil();
+
+      deviceBadge.className = `device-badge ${esMovil ? "is-mobile" : "is-desktop"}`;
+      deviceBadge.textContent = esMovil ? "📱 Modo móvil" : "🖥️ Modo PC";
+
+      const filtrados = JUEGOS.filter((juego) => {
+        const coincideCategoria =
+          activeFilter === "Todos" || juego.categorias.includes(activeFilter);
+        const texto = `${juego.titulo} ${juego.descripcion} ${juego.categorias.join(" ")} ${juego.movil ? "movil táctil" : "pc ordenador teclado raton"}`.toLowerCase();
+        const coincideTexto = texto.includes(searchQuery.toLowerCase().trim());
+        return coincideCategoria && coincideTexto;
+      });
+
+      counter.textContent = `${filtrados.length} ${filtrados.length === 1 ? "juego" : "juegos"}`;
+
+      if (filtrados.length === 0) {
+        catalog.innerHTML = `<div class="empty">No hay juegos que coincidan con ese filtro.</div>`;
+        return;
+      }
+
+      const juegosMovil = filtrados.filter((j) => j.movil);
+      const juegosPC = filtrados.filter((j) => !j.movil);
+
+      const secciones = [];
+
+      if (juegosMovil.length > 0) {
+        secciones.push(`
+          <section class="game-section" aria-labelledby="sec-movil">
+            <div class="section-header">
+              <div class="section-title-group">
+                <h2 class="section-title" id="sec-movil">📱 Jugables en Móvil y PC</h2>
+                <span class="section-count">${juegosMovil.length}</span>
+              </div>
+            </div>
+            <div class="section-notice notice-mobile-ok">
+              <span class="notice-icon">✅</span>
+              <span>Estos juegos están adaptados a controles táctiles y pantallas pequeñas, y también se pueden jugar desde navegador de PC.</span>
+            </div>
+            <div class="grid">
+              ${juegosMovil.map((j) => renderCard(j, esMovil)).join("")}
+            </div>
+          </section>
+        `);
+      }
+
+      if (juegosPC.length > 0) {
+        const avisoPC = esMovil
+          ? `
+            <div class="section-notice notice-locked">
+              <span class="notice-icon">🔒</span>
+              <span><strong>Bloqueados en móvil:</strong> estos juegos son exclusivos para navegador de PC porque requieren teclado y ratón (WASD, apuntado o Pointer Lock) y no tienen adaptación táctil. Ábrelos desde un ordenador para jugar.</span>
+            </div>
+          `
+          : `
+            <div class="section-notice notice-pc">
+              <span class="notice-icon">⌨️</span>
+              <span><strong>Exclusivos de navegador para PC:</strong> estos juegos requieren teclado y ratón para moverse y apuntar, por lo que no son jugables desde dispositivos móviles.</span>
+            </div>
+          `;
+
+        secciones.push(`
+          <section class="game-section" aria-labelledby="sec-pc">
+            <div class="section-header">
+              <div class="section-title-group">
+                <h2 class="section-title" id="sec-pc">🖥️ Exclusivos de Navegador para PC</h2>
+                <span class="section-count">${juegosPC.length}</span>
+              </div>
+            </div>
+            ${avisoPC}
+            <div class="grid">
+              ${juegosPC.map((j) => renderCard(j, esMovil)).join("")}
+            </div>
+          </section>
+        `);
+      }
+
+      catalog.innerHTML = secciones.join("");
+    }
+
+    catalog.addEventListener("click", (e) => {
+      const lockedCard = e.target.closest(".card-locked");
+      if (lockedCard) {
+        e.preventDefault();
+        mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");
+      }
+    });
+
+    catalog.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        const lockedCard = e.target.closest(".card-locked");
+        if (lockedCard) {
+          e.preventDefault();
+          mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");
+        }
+      }
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    window.addEventListener("resize", render);
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(pointer: coarse)");
+      if (mq.addEventListener) mq.addEventListener("change", render);
+    }
+
+    render();
+  </script>
+</body>
+</html>

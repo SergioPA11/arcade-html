@@ -1,0 +1,3351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Suika Game: Edición Completa — El Juego de la Sandía y Duelos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================================
+           1. RESET ESTRICTO Y VARIABLES DE ESTÉTICA HUERTO JAPONÉS
+           ========================================================================= */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --bg-cream-top: #FFF8EB;
+            --bg-cream-bottom: #FDEBD0;
+            --wood-dark: #8B4513;
+            --wood-mid: #A0522D;
+            --wood-light: #D28B46;
+            --wood-border: #6E340D;
+            --card-bg: #FFFFFF;
+            --card-soft: #FFFDF8;
+            --text-main: #4A2508;
+            --text-muted: #855329;
+            --accent-orange: #FF7A1A;
+            --accent-orange-dark: #D95A00;
+            --accent-emerald: #22A05B;
+            --accent-emerald-dark: #157540;
+            --accent-sky: #0EA5E9;
+            --accent-sky-dark: #0369A1;
+            --accent-amber: #F59E0B;
+            --accent-amber-dark: #B45309;
+            --shadow-card: 0 8px 22px rgba(110, 52, 13, 0.12);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            background: linear-gradient(180deg, var(--bg-cream-top) 0%, var(--bg-cream-bottom) 100%);
+            user-select: none;
+        }
+
+        /* Fondo decorativo sutil de hojas en el huerto */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 12% 16%, rgba(255, 196, 112, 0.25) 0%, transparent 28%),
+                radial-gradient(circle at 88% 82%, rgba(134, 214, 148, 0.22) 0%, transparent 32%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =========================================================================
+           2. GESTIÓN ESTRICTA DE PANTALLAS (.screen / .screen.active)
+           ========================================================================= */
+        .screen {
+            display: none;
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Botones estilo madera/caramelo táctil */
+        .btn {
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+            text-decoration: none;
+            line-height: 1.1;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.04);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-orange {
+            background: linear-gradient(180deg, #FF943D 0%, var(--accent-orange) 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--accent-orange-dark), 0 6px 14px rgba(217, 90, 0, 0.25);
+        }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #34C373 0%, var(--accent-emerald) 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--accent-emerald-dark), 0 6px 14px rgba(21, 117, 64, 0.25);
+        }
+
+        .btn-sky {
+            background: linear-gradient(180deg, #38BDF8 0%, var(--accent-sky) 100%);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--accent-sky-dark), 0 6px 14px rgba(3, 105, 161, 0.25);
+        }
+
+        .btn-wood {
+            background: linear-gradient(180deg, #FFF3DF 0%, #F7DFBA 100%);
+            color: var(--text-main);
+            border: 2px solid var(--wood-light);
+            box-shadow: 0 3px 0 #C47D3B;
+        }
+
+        .icon-sound-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 2px solid var(--wood-light);
+            color: var(--text-main);
+            box-shadow: 0 3px 0 #C47D3B;
+            font-size: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease;
+        }
+
+        .icon-sound-btn:hover {
+            transform: scale(1.06);
+        }
+
+        /* =========================================================================
+           3. PANTALLA 1: MENÚ PRINCIPAL (#menu-screen)
+           ========================================================================= */
+        #menu-screen {
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px 18px;
+            overflow-y: auto;
+        }
+
+        .menu-header {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .menu-header-spacer {
+            width: 44px;
+            flex-shrink: 0;
+        }
+
+        .menu-title-block {
+            text-align: center;
+            flex: 1;
+        }
+
+        .menu-title {
+            margin: 0;
+            font-size: clamp(26px, 4.2vw, 42px);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--wood-dark);
+            text-shadow: 0 3px 0 #F4CE9B;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-subtitle {
+            margin: 2px 0 0;
+            font-size: clamp(13px, 1.8vw, 16px);
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Barra de configuración rápida (Nombre, Récord y Regla de Tiempo de Duelos) */
+        .menu-config-bar {
+            width: 100%;
+            max-width: 960px;
+            background: var(--card-bg);
+            border: 2px solid #ECC697;
+            border-radius: 18px;
+            padding: 10px 16px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .config-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .config-input {
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #FFF9EF;
+            border: 2px solid var(--wood-light);
+            border-radius: 10px;
+            padding: 6px 10px;
+            width: 135px;
+            outline: none;
+        }
+
+        .config-input:focus {
+            border-color: var(--accent-orange);
+        }
+
+        .record-pill {
+            background: #FEF3C7;
+            border: 2px solid #F59E0B;
+            color: #92400E;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rule-segmented {
+            display: inline-flex;
+            background: #F5E6D0;
+            padding: 3px;
+            border-radius: 12px;
+            border: 1.5px solid #DFB786;
+        }
+
+        .rule-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .rule-btn.active {
+            background: #FFFFFF;
+            color: var(--wood-dark);
+            box-shadow: 0 2px 6px rgba(110, 52, 13, 0.15);
+        }
+
+        /* Cuadrícula limpia 2x2 de tarjetas de modo */
+        .modes-grid {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: auto 0;
+        }
+
+        @media (max-width: 699px) {
+            .modes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border: 2.5px solid #ECC697;
+            border-radius: 22px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            position: relative;
+        }
+
+        .mode-card.featured {
+            border-color: var(--accent-orange);
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF9F0 100%);
+        }
+
+        .featured-badge {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: #FFEDD5;
+            color: #C2410C;
+            border: 1.5px solid #FB923C;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .mode-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mode-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            flex-shrink: 0;
+        }
+
+        .mode-icon.solo { background: #FFEDD5; border: 2px solid #FDBA74; }
+        .mode-icon.ai { background: #FEF3C7; border: 2px solid #FCD34D; }
+        .mode-icon.local { background: #DCFCE7; border: 2px solid #86EFAC; }
+        .mode-icon.online { background: #E0F2FE; border: 2px solid #7DD3FC; }
+
+        .mode-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .mode-desc {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+
+        .diff-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .diff-option {
+            border: 2px solid #E5C396;
+            background: #FFF8EB;
+            color: var(--text-muted);
+            border-radius: 10px;
+            padding: 6px 4px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .diff-option.active {
+            background: var(--accent-amber);
+            border-color: var(--accent-amber-dark);
+            color: #FFFFFF;
+        }
+
+        .keys-hint-box {
+            background: #F6FBF7;
+            border: 1.5px solid #BBF7D0;
+            border-radius: 12px;
+            padding: 7px 10px;
+            font-size: 12px;
+            color: #166534;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .online-actions-row {
+            display: flex;
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        .room-code-input {
+            width: 96px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #F0F9FF;
+            border: 2px solid #7DD3FC;
+            border-radius: 12px;
+            padding: 8px 6px;
+            outline: none;
+        }
+
+        .room-code-input:focus {
+            border-color: var(--accent-sky);
+        }
+
+        .mode-card .btn {
+            padding: 11px 16px;
+            font-size: 14.5px;
+            width: 100%;
+        }
+
+        .online-actions-row .btn {
+            padding: 10px 12px;
+            font-size: 13.5px;
+        }
+
+        /* =========================================================================
+           4. PANTALLA 2: MODO SOLITARIO (#solo-screen) - 3 COLUMNAS EQUILIBRADAS
+           ========================================================================= */
+        #solo-screen {
+            align-items: center;
+            justify-content: center;
+            padding: 14px 18px;
+            gap: 20px;
+        }
+
+        .solo-side-col {
+            width: 220px;
+            flex-shrink: 0;
+            height: calc(100vh - 28px);
+            max-height: 620px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .panel-card {
+            background: var(--card-bg);
+            border: 2.5px solid #ECC697;
+            border-radius: 20px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .stat-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--wood-dark);
+            text-align: center;
+            line-height: 1.1;
+            margin-top: 2px;
+        }
+
+        .stat-value.record {
+            font-size: 24px;
+            color: #B45309;
+        }
+
+        .wheel-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-height: 0;
+            padding: 10px;
+        }
+
+        .wheel-canvas-wrap {
+            width: 176px;
+            height: 176px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        #wheel-canvas {
+            width: 176px;
+            height: 176px;
+            display: block;
+        }
+
+        .solo-nav-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .solo-nav-buttons .btn {
+            padding: 10px 8px;
+            font-size: 13.5px;
+        }
+
+        /* Columna central del Modo Solitario */
+        .solo-center-col {
+            height: calc(100vh - 28px);
+            max-height: 620px;
+            aspect-ratio: 420 / 620;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .wood-box-frame {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 22px;
+            padding: 8px;
+            background: linear-gradient(180deg, var(--wood-light) 0%, var(--wood-mid) 55%, var(--wood-dark) 100%);
+            border: 3px solid var(--wood-border);
+            box-shadow: 0 14px 32px rgba(92, 41, 8, 0.25), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+        }
+
+        .wood-box-frame canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border-radius: 15px;
+            background: linear-gradient(180deg, rgba(255, 252, 244, 0.96) 0%, rgba(254, 243, 222, 0.92) 100%);
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* Columna derecha del Modo Solitario: Siguiente Fruta + Leyenda de 11 frutas */
+        .next-preview-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .next-circle-well {
+            width: 76px;
+            height: 76px;
+            border-radius: 18px;
+            background: #FFF6E5;
+            border: 2px solid #E8C08E;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .next-circle-well canvas {
+            width: 64px;
+            height: 64px;
+            display: block;
+        }
+
+        .next-fruit-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--wood-dark);
+        }
+
+        .legend-card {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 10px 12px;
+        }
+
+        .legend-list {
+            margin-top: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex: 1;
+            gap: 2px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: #FFF9EE;
+        }
+
+        .legend-row-left {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-row canvas {
+            width: 18px;
+            height: 18px;
+            display: block;
+        }
+
+        .legend-pts {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 11px;
+        }
+
+        /* Adaptación responsiva de pantalla estrecha en Modo Solitario */
+        @media (max-width: 920px) {
+            #solo-screen {
+                flex-direction: column;
+                padding: 8px 10px;
+                gap: 8px;
+            }
+            .solo-side-col {
+                width: 100%;
+                max-width: 460px;
+                height: auto;
+                max-height: none;
+                flex-direction: row;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .solo-side-col .panel-card {
+                flex: 1;
+                padding: 8px 10px;
+            }
+            .wheel-card, .legend-card {
+                display: none;
+            }
+            .solo-nav-buttons {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                width: 110px;
+            }
+            .solo-center-col {
+                height: calc(100vh - 185px);
+                max-height: none;
+            }
+            .next-circle-well {
+                width: 48px;
+                height: 48px;
+            }
+            .next-circle-well canvas {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        /* =========================================================================
+           5. PANTALLA 3: MODO DUELO COMPETITIVO (#duel-screen)
+           ========================================================================= */
+        #duel-screen {
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 16px 12px;
+            gap: 10px;
+        }
+
+        /* Barra superior HUD de 64px de altura */
+        .duel-hud {
+            width: 100%;
+            max-width: 1160px;
+            height: 64px;
+            margin: 0 auto;
+            flex-shrink: 0;
+            background: var(--card-bg);
+            border: 2.5px solid #ECC697;
+            border-radius: 18px;
+            padding: 0 14px;
+            box-shadow: var(--shadow-card);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-player {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .hud-player.p2 {
+            justify-content: flex-end;
+            text-align: right;
+        }
+
+        .hud-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .hud-avatar.p1 { background: #FFEDD5; border: 2px solid #FB923C; color: #9A3412; }
+        .hud-avatar.p2 { background: #E0F2FE; border: 2px solid #38BDF8; color: #075985; }
+
+        .hud-player-meta {
+            min-width: 0;
+        }
+
+        .hud-player-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hud-player-score {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--wood-dark);
+            line-height: 1.05;
+        }
+
+        /* Centro del HUD: Barra de ventaja + Reloj + Código + Menú */
+        .hud-center {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .advantage-wrapper {
+            width: 170px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .advantage-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .advantage-track {
+            width: 100%;
+            height: 10px;
+            background: #E0F2FE;
+            border-radius: 999px;
+            border: 1.5px solid #D6B082;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .advantage-fill-p1 {
+            height: 100%;
+            width: 50%;
+            background: linear-gradient(90deg, #FB923C, #F97316);
+            transition: width 0.25s ease;
+        }
+
+        .hud-pill {
+            background: #FFF6E5;
+            border: 2px solid #E5BE8A;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--wood-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .hud-pill.code-copy {
+            background: #E0F2FE;
+            border-color: #38BDF8;
+            color: #0369A1;
+            cursor: pointer;
+        }
+
+        .duel-hud .btn-wood {
+            padding: 7px 12px;
+            font-size: 13px;
+        }
+
+        /* Arena central con 2 cajas simétricas lado a lado (400x580) */
+        .duel-arena {
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .duel-lane {
+            height: 100%;
+            max-height: calc(100vh - 96px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .lane-subbar {
+            width: 100%;
+            background: var(--card-bg);
+            border: 2px solid #ECC697;
+            border-radius: 14px;
+            padding: 5px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .lane-status-tag {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .lane-next-mini {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .lane-next-mini canvas {
+            width: 28px;
+            height: 28px;
+            background: #FFF6E5;
+            border-radius: 8px;
+            border: 1.5px solid #E5BE8A;
+        }
+
+        .duel-box-wrap {
+            flex: 1;
+            min-height: 0;
+            aspect-ratio: 400 / 580;
+            max-width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Superposiciones dentro de la caja (Peligro, Bloqueo por desborde, Espera online) */
+        .danger-pill {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #DC2626;
+            color: #FFFFFF;
+            border: 2px solid #FFFFFF;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+            z-index: 5;
+            pointer-events: none;
+            display: none;
+            white-space: nowrap;
+            animation: pulseScale 0.55s infinite alternate;
+        }
+
+        .danger-pill.visible {
+            display: block;
+        }
+
+        @keyframes pulseScale {
+            from { transform: translateX(-50%) scale(0.97); }
+            to { transform: translateX(-50%) scale(1.04); }
+        }
+
+        .box-overlay-mask {
+            position: absolute;
+            inset: 8px;
+            border-radius: 15px;
+            background: rgba(58, 26, 6, 0.76);
+            backdrop-filter: blur(3px);
+            color: #FFFFFF;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            z-index: 6;
+            gap: 8px;
+        }
+
+        .box-overlay-mask.visible {
+            display: flex;
+        }
+
+        .overlay-badge {
+            background: #EF4444;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
+        .overlay-badge.waiting {
+            background: var(--accent-sky);
+        }
+
+        .overlay-big-code {
+            font-size: 32px;
+            letter-spacing: 5px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.14);
+            border: 2px dashed #7DD3FC;
+            padding: 6px 16px;
+            border-radius: 14px;
+            color: #BAE6FD;
+        }
+
+        @media (max-width: 780px) {
+            .advantage-wrapper {
+                display: none;
+            }
+            .duel-arena {
+                gap: 10px;
+            }
+        }
+
+        /* =========================================================================
+           6. MODAL DE FIN DE PARTIDA Y PODIO (#gameover-modal)
+           ========================================================================= */
+        #gameover-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(54, 24, 5, 0.68);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        #gameover-modal.active {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card-bg);
+            border: 3px solid var(--wood-light);
+            border-radius: 26px;
+            padding: 24px 22px;
+            box-shadow: 0 20px 50px rgba(45, 19, 3, 0.4);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            animation: popModal 0.22s ease-out;
+        }
+
+        @keyframes popModal {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-trophy {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .new-record-ribbon {
+            display: none;
+            align-self: center;
+            background: linear-gradient(90deg, #FBBF24, #F59E0B);
+            color: #451A03;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 2px solid #FEF3C7;
+        }
+
+        .new-record-ribbon.visible {
+            display: inline-block;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--wood-dark);
+        }
+
+        .modal-subtitle {
+            margin: -6px 0 0;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .summary-panel {
+            background: #FFF8EB;
+            border: 2px solid #EBD0A8;
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14.5px;
+            font-weight: 700;
+        }
+
+        .summary-row.highlight {
+            padding: 8px 10px;
+            background: #FFFFFF;
+            border-radius: 12px;
+            border: 1.5px solid #FDBA74;
+        }
+
+        .fruit-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #FFFFFF;
+            border: 1.5px solid #E5C396;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .fruit-chip canvas {
+            width: 24px;
+            height: 24px;
+            display: block;
+        }
+
+        .modal-actions {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .modal-actions .btn {
+            padding: 12px 14px;
+            font-size: 15px;
+        }
+
+        /* Notificación flotante ligera (Toast) sin usar alert() */
+        .toast-banner {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #4A2508;
+            color: #FFF8EB;
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 100;
+        }
+
+        .toast-banner.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================================
+         PANTALLA 1: MENÚ PRINCIPAL (#menu-screen)
+         ======================================================================== -->
+    <section id="menu-screen" class="screen active">
+        <header class="menu-header">
+            <div class="menu-header-spacer"></div>
+            <div class="menu-title-block">
+                <h1 class="menu-title">🍉 SUIKA GAME</h1>
+                <p class="menu-subtitle">El Juego de la Sandía — Solitario y Duelo 1 vs 1</p>
+            </div>
+            <button id="btn-sound-toggle" class="icon-sound-btn" title="Activar o silenciar sonido" aria-label="Sonido">
+                🔊
+            </button>
+        </header>
+
+        <!-- Barra de ajustes rápidos -->
+        <div class="menu-config-bar">
+            <div class="config-group">
+                <label for="player-name-input">👤 Jugador:</label>
+                <input id="player-name-input" class="config-input" type="text" maxlength="14" value="Jugador 1">
+            </div>
+
+            <div class="record-pill">
+                👑 Récord Solitario: <span id="menu-best-score">0</span> pts
+            </div>
+
+            <div class="config-group">
+                <span>⏱️ Regla Duelos:</span>
+                <div class="rule-segmented" id="duel-rule-selector">
+                    <button type="button" class="rule-btn active" data-rule="classic">Clásico (hasta desbordar)</button>
+                    <button type="button" class="rule-btn" data-rule="timed">Contrarreloj (3:00 min)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuadrícula 2x2 de modos de juego -->
+        <div class="modes-grid">
+            <!-- 1. Modo Solitario (1 Jugador) [Destacado] -->
+            <article class="mode-card featured">
+                <span class="featured-badge">⭐ Destacado</span>
+                <div>
+                    <div class="mode-card-header">
+                        <div class="mode-icon solo">🍉</div>
+                        <h2 class="mode-title">Modo Solitario (1 Jugador)</h2>
+                    </div>
+                    <p class="mode-desc" style="margin-top: 8px;">
+                        Juega clásico a tu ritmo en una caja grande, supera tu récord personal y fusiona frutas hasta conseguir la Sandía.
+                    </p>
+                </div>
+                <button id="btn-start-solo" class="btn btn-orange">
+                    ▶ Jugar Modo Solitario
+                </button>
+            </article>
+
+            <!-- 2. Duelo contra la IA (1 vs CPU) -->
+            <article class="mode-card">
+                <div>
+                    <div class="mode-card-header">
+                        <div class="mode-icon ai">🤖</div>
+                        <h2 class="mode-title">Duelo contra la IA (1 vs CPU)</h2>
+                    </div>
+                    <p class="mode-desc" style="margin-top: 8px;">
+                        Compite en pantalla dividida contra la IA con análisis de columnas y selección de nivel de dificultad.
+                    </p>
+                </div>
+                <div class="diff-selector" id="ai-diff-selector">
+                    <button type="button" class="diff-option" data-diff="easy">Fácil</button>
+                    <button type="button" class="diff-option active" data-diff="normal">Normal</button>
+                    <button type="button" class="diff-option" data-diff="expert">Experto</button>
+                </div>
+                <button id="btn-start-ai" class="btn btn-orange">
+                    ⚔️ Desafiar a la CPU
+                </button>
+            </article>
+
+            <!-- 3. Duelo Local (2 Jugadores) -->
+            <article class="mode-card">
+                <div>
+                    <div class="mode-card-header">
+                        <div class="mode-icon local">👥</div>
+                        <h2 class="mode-title">Duelo Local (2 Jugadores)</h2>
+                    </div>
+                    <p class="mode-desc" style="margin-top: 8px;">
+                        Dos cajas lado a lado en la misma pantalla para competir frente a frente.
+                    </p>
+                </div>
+                <div class="keys-hint-box">
+                    <div><strong>J1:</strong> Teclas <b>A / D + Espacio</b> o <b>Clic Izquierdo</b> en su caja</div>
+                    <div><strong>J2:</strong> <b>Flechas Izq/Der + Abajo/Enter</b> o <b>Clic Derecho</b> en su caja</div>
+                </div>
+                <button id="btn-start-local" class="btn btn-emerald">
+                    🎮 Jugar 2 Jugadores
+                </button>
+            </article>
+
+            <!-- 4. Multijugador Online (Sala 1 vs 1) -->
+            <article class="mode-card">
+                <div>
+                    <div class="mode-card-header">
+                        <div class="mode-icon online">🌐</div>
+                        <h2 class="mode-title">Multijugador Online (Sala 1 vs 1)</h2>
+                    </div>
+                    <p class="mode-desc" style="margin-top: 8px;">
+                        Crea una sala con código de 4 caracteres o únete a la sala de un amigo en tiempo real (o entre dos pestañas).
+                    </p>
+                </div>
+                <div class="online-actions-row">
+                    <button id="btn-create-online" class="btn btn-sky" style="flex: 1.2;">
+                        ➕ Crear Sala
+                    </button>
+                    <input id="join-code-input" class="room-code-input" type="text" maxlength="4" placeholder="CÓDIGO">
+                    <button id="btn-join-online" class="btn btn-wood" style="flex: 0.9;">
+                        Unirse
+                    </button>
+                </div>
+            </article>
+        </div>
+
+        <div style="height: 2px;"></div>
+    </section>
+
+    <!-- ========================================================================
+         PANTALLA 2: MODO SOLITARIO (#solo-screen)
+         ======================================================================== -->
+    <section id="solo-screen" class="screen">
+        <!-- Columna izquierda (220px): Puntuación, Récord, Rueda de Evolución y Botones -->
+        <aside class="solo-side-col">
+            <div class="panel-card">
+                <div class="stat-label">Puntuación</div>
+                <div id="solo-score-val" class="stat-value">0</div>
+            </div>
+
+            <div class="panel-card">
+                <div class="stat-label">👑 Mejor Récord</div>
+                <div id="solo-best-val" class="stat-value record">0</div>
+            </div>
+
+            <div class="panel-card wheel-card">
+                <div class="stat-label">Rueda de Evolución</div>
+                <div class="wheel-canvas-wrap">
+                    <canvas id="wheel-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="solo-nav-buttons">
+                <button id="btn-solo-restart" class="btn btn-orange">🔄 Reiniciar</button>
+                <button id="btn-solo-menu" class="btn btn-wood">🏠 Menú</button>
+            </div>
+        </aside>
+
+        <!-- Columna central: Caja única grande de madera y cristal (420x620) -->
+        <main class="solo-center-col">
+            <div class="wood-box-frame">
+                <div id="solo-danger-pill" class="danger-pill">
+                    ⚠️ ¡LÍMITE!: <span id="solo-danger-time">2.5</span>s
+                </div>
+                <canvas id="solo-canvas"></canvas>
+            </div>
+        </main>
+
+        <!-- Columna derecha (220px): Siguiente Fruta y Leyenda de las 11 frutas -->
+        <aside class="solo-side-col">
+            <div class="panel-card next-preview-box">
+                <div class="stat-label">Siguiente Fruta</div>
+                <div class="next-circle-well">
+                    <canvas id="solo-next-canvas"></canvas>
+                </div>
+                <div id="solo-next-name" class="next-fruit-title">Cereza</div>
+            </div>
+
+            <div class="panel-card legend-card">
+                <div class="stat-label">11 Frutas y Puntos</div>
+                <div id="solo-legend-list" class="legend-list"></div>
+            </div>
+        </aside>
+    </section>
+
+    <!-- ========================================================================
+         PANTALLA 3: MODO DUELO COMPETITIVO (#duel-screen)
+         ======================================================================== -->
+    <section id="duel-screen" class="screen">
+        <!-- Barra superior HUD limpia (64px) -->
+        <header class="duel-hud">
+            <!-- Jugador 1 -->
+            <div class="hud-player p1">
+                <div class="hud-avatar p1">J1</div>
+                <div class="hud-player-meta">
+                    <div id="hud-p1-name" class="hud-player-name">Jugador 1</div>
+                    <div id="hud-p1-score" class="hud-player-score">0</div>
+                </div>
+            </div>
+
+            <!-- Centro HUD -->
+            <div class="hud-center">
+                <div class="advantage-wrapper">
+                    <div id="hud-advantage-text" class="advantage-label">Empate</div>
+                    <div class="advantage-track">
+                        <div id="hud-advantage-fill" class="advantage-fill-p1"></div>
+                    </div>
+                </div>
+
+                <div id="hud-timer-pill" class="hud-pill" style="display: none;">
+                    ⏱️ <span id="hud-timer-val">03:00</span>
+                </div>
+
+                <button id="hud-room-code-btn" class="hud-pill code-copy" style="display: none;" title="Copiar código de sala">
+                    📋 <span id="hud-room-code-val">ABCD</span>
+                </button>
+
+                <button id="btn-duel-menu" class="btn btn-wood">🏠 Menú</button>
+            </div>
+
+            <!-- Jugador 2 / CPU -->
+            <div class="hud-player p2">
+                <div class="hud-player-meta">
+                    <div id="hud-p2-name" class="hud-player-name">CPU Normal</div>
+                    <div id="hud-p2-score" class="hud-player-score">0</div>
+                </div>
+                <div class="hud-avatar p2">J2</div>
+            </div>
+        </header>
+
+        <!-- Arena central con dos cajas simétricas lado a lado (400x580) -->
+        <main class="duel-arena">
+            <!-- Carril Jugador 1 -->
+            <div class="duel-lane">
+                <div class="lane-subbar">
+                    <span id="lane-p1-tag" class="lane-status-tag">Tu Caja</span>
+                    <div class="lane-next-mini">
+                        <span>Siguiente:</span>
+                        <canvas id="duel-p1-next"></canvas>
+                    </div>
+                </div>
+                <div class="duel-box-wrap">
+                    <div class="wood-box-frame">
+                        <div id="duel-p1-danger" class="danger-pill">
+                            ⚠️ ¡LÍMITE!: <span id="duel-p1-danger-time">2.5</span>s
+                        </div>
+                        <div id="duel-p1-locked" class="box-overlay-mask">
+                            <span class="overlay-badge">Caja Desbordada</span>
+                            <div style="font-size: 16px; font-weight: 700;">Puntuación bloqueada</div>
+                            <div id="duel-p1-locked-pts" style="font-size: 26px; font-weight: 700; color: #FDE047;">0 pts</div>
+                            <div style="font-size: 12px; opacity: 0.9;">Esperando a que termine el rival...</div>
+                        </div>
+                        <canvas id="duel-p1-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carril Jugador 2 / Rival -->
+            <div class="duel-lane">
+                <div class="lane-subbar">
+                    <span id="lane-p2-tag" class="lane-status-tag">Rival</span>
+                    <div class="lane-next-mini">
+                        <span>Siguiente:</span>
+                        <canvas id="duel-p2-next"></canvas>
+                    </div>
+                </div>
+                <div class="duel-box-wrap">
+                    <div class="wood-box-frame">
+                        <div id="duel-p2-danger" class="danger-pill">
+                            ⚠️ ¡LÍMITE!: <span id="duel-p2-danger-time">2.5</span>s
+                        </div>
+                        <div id="duel-p2-locked" class="box-overlay-mask">
+                            <span class="overlay-badge">Caja Desbordada</span>
+                            <div style="font-size: 16px; font-weight: 700;">Puntuación bloqueada</div>
+                            <div id="duel-p2-locked-pts" style="font-size: 26px; font-weight: 700; color: #FDE047;">0 pts</div>
+                            <div style="font-size: 12px; opacity: 0.9;">¡Sigue sumando puntos para ganar!</div>
+                        </div>
+                        <div id="duel-p2-waiting" class="box-overlay-mask">
+                            <span class="overlay-badge waiting">Sala Online Lista</span>
+                            <div style="font-size: 14px; font-weight: 600;">Comparte este código con tu amigo:</div>
+                            <div id="overlay-code-display" class="overlay-big-code">ABCD</div>
+                            <button id="btn-overlay-copy" class="btn btn-sky" style="padding: 8px 14px; font-size: 13px;">
+                                📋 Copiar Código
+                            </button>
+                        </div>
+                        <canvas id="duel-p2-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- ========================================================================
+         MODAL DE FIN DE PARTIDA Y PODIO (#gameover-modal)
+         ======================================================================== -->
+    <div id="gameover-modal">
+        <div class="modal-card">
+            <div id="modal-trophy-icon" class="modal-trophy">🏆</div>
+            <div id="modal-new-record" class="new-record-ribbon">✨ ¡Nuevo Récord Personal! ✨</div>
+            <h2 id="modal-title-text" class="modal-title">¡Fin de la Partida!</h2>
+            <p id="modal-subtitle-text" class="modal-subtitle">Resumen de tu cosecha en el huerto</p>
+
+            <!-- Contenido dinámico para Solitario o Podio de Duelo -->
+            <div id="modal-summary-body" class="summary-panel"></div>
+
+            <div class="modal-actions">
+                <button id="btn-modal-replay" class="btn btn-orange">🔄 Volver a Jugar</button>
+                <button id="btn-modal-menu" class="btn btn-wood">🏠 Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-banner" class="toast-banner"></div>
+
+    <!-- ========================================================================
+         LÓGICA COMPLETA: AUDIO, 11 FRUTAS, FÍSICAS 2D, IA Y MULTIJUGADOR
+         ======================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =====================================================================
+        // 1. INICIALIZACIÓN SEGURA DE FIREBASE (CON RESPALDO BROADCASTCHANNEL)
+        // =====================================================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'suika-edicion-completa';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let firebaseReady = false;
+
+        async function initFirebaseSafely() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const cfg = JSON.parse(__firebase_config);
+                    const app = initializeApp(cfg);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
+                    firebaseReady = true;
+                }
+            } catch (err) {
+                console.warn('Modo multijugador usando respaldo local BroadcastChannel:', err);
+                firebaseReady = false;
+            }
+        }
+        initFirebaseSafely();
+
+        // =====================================================================
+        // 2. SINTETIZADOR DE AUDIO PROCEDURAL (WEB AUDIO API)
+        // =====================================================================
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            ensureContext() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playDrop() {
+                if (this.muted) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(160, now + 0.11);
+
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            }
+
+            playMerge(level) {
+                if (this.muted) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const baseFreq = 260 + level * 42;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(baseFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.55, now + 0.18);
+
+                gain.gain.setValueAtTime(0.22, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            }
+
+            playWarning() {
+                if (this.muted) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, now);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            }
+
+            playVictory() {
+                if (this.muted) return;
+                this.ensureContext();
+                if (!this.ctx) return;
+
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((freq, idx) => {
+                    const start = this.ctx.currentTime + idx * 0.09;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.18, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.28);
+                });
+            }
+        }
+
+        const sfx = new SoundEffects();
+
+        // =====================================================================
+        // 3. CATÁLOGO DE LAS 11 FRUTAS EVOLUTIVAS E ILUSTRACIÓN VECTORIAL
+        // =====================================================================
+        const FRUITS = [
+            { level: 1,  name: 'Cereza',    radius: 15,  points: 2,   c1: '#FF2E55', c2: '#A30022', hi: '#FFA8B8', face: 'happy' },
+            { level: 2,  name: 'Fresa',     radius: 21,  points: 4,   c1: '#FF5252', c2: '#C6182E', hi: '#FFA8A8', face: 'cute' },
+            { level: 3,  name: 'Uva',       radius: 28,  points: 8,   c1: '#9B51E0', c2: '#5B1E96', hi: '#D7B2FA', face: 'wink' },
+            { level: 4,  name: 'Dekopon',   radius: 35,  points: 12,  c1: '#FF9F1C', c2: '#D96B00', hi: '#FFD699', face: 'cat' },
+            { level: 5,  name: 'Caqui',     radius: 43,  points: 18,  c1: '#FF6B1A', c2: '#C23B00', hi: '#FFB78A', face: 'smile' },
+            { level: 6,  name: 'Manzana',   radius: 52,  points: 26,  c1: '#E62229', c2: '#960812', hi: '#FF9195', face: 'cheerful' },
+            { level: 7,  name: 'Pera',      radius: 62,  points: 36,  c1: '#D4E122', c2: '#8FA305', hi: '#F1F79E', face: 'sleepy' },
+            { level: 8,  name: 'Melocotón', radius: 73,  points: 48,  c1: '#FF9EBB', c2: '#DB4F7A', hi: '#FFDBE6', face: 'blush' },
+            { level: 9,  name: 'Piña',      radius: 85,  points: 64,  c1: '#F7C911', c2: '#C48400', hi: '#FFF099', face: 'starry' },
+            { level: 10, name: 'Melón',     radius: 98,  points: 85,  c1: '#8CD95B', c2: '#4A9621', hi: '#D4F5BE', face: 'proud' },
+            { level: 11, name: 'Sandía',    radius: 114, points: 120, c1: '#28A745', c2: '#105722', hi: '#82E89B', face: 'king' }
+        ];
+
+        function drawFruitArtwork(ctx, index, x, y, r, angle = 0, isNervous = false, showFace = true) {
+            const spec = FRUITS[index];
+            if (!spec) return;
+
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            // Esfera base con degradado radial cálido
+            const grad = ctx.createRadialGradient(-r * 0.28, -r * 0.28, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, spec.hi);
+            grad.addColorStop(0.38, spec.c1);
+            grad.addColorStop(1, spec.c2);
+
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Detalles característicos por especie
+            if (index === 0) {
+                // Cereza: tallito verde curvo
+                ctx.strokeStyle = '#3B7A2A';
+                ctx.lineWidth = Math.max(1.5, r * 0.12);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(0, -r * 0.85);
+                ctx.quadraticCurveTo(r * 0.25, -r * 1.35, r * 0.55, -r * 1.15);
+                ctx.stroke();
+            } else if (index === 1) {
+                // Fresa: semillas amarillas y hojitas superiores
+                ctx.fillStyle = '#FFE885';
+                const seeds = [[-0.4, -0.15], [0.4, -0.15], [-0.45, 0.3], [0.45, 0.3], [0, 0.52]];
+                for (const [sx, sy] of seeds) {
+                    ctx.beginPath();
+                    ctx.ellipse(sx * r, sy * r, r * 0.06, r * 0.09, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#2E8B57';
+                ctx.beginPath();
+                ctx.moveTo(-r * 0.45, -r * 0.82);
+                ctx.lineTo(0, -r * 0.58);
+                ctx.lineTo(r * 0.45, -r * 0.82);
+                ctx.lineTo(0, -r * 1.04);
+                ctx.closePath();
+                ctx.fill();
+            } else if (index === 3) {
+                // Dekopon: protuberancia superior típica
+                ctx.fillStyle = spec.c1;
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.92, r * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#2E8B57';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.22, -r * 1.02, r * 0.22, r * 0.1, -0.4, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (index === 4 || index === 5 || index === 6) {
+                // Caqui, Manzana, Pera: hoja verde
+                ctx.fillStyle = '#2E8B57';
+                ctx.beginPath();
+                ctx.ellipse(r * 0.22, -r * 0.94, r * 0.24, r * 0.11, -0.35, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (index === 7) {
+                // Melocotón: hendidura sutil
+                ctx.strokeStyle = 'rgba(180, 40, 85, 0.35)';
+                ctx.lineWidth = Math.max(1.5, r * 0.06);
+                ctx.beginPath();
+                ctx.arc(r * 0.15, 0, r * 0.72, -Math.PI * 0.45, Math.PI * 0.25);
+                ctx.stroke();
+            } else if (index === 8) {
+                // Piña: malla romboidal y corona de hojas
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.strokeStyle = 'rgba(166, 98, 0, 0.32)';
+                ctx.lineWidth = Math.max(1.5, r * 0.04);
+                const step = r * 0.42;
+                for (let d = -r * 2; d <= r * 2; d += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(d - r, -r);
+                    ctx.lineTo(d + r, r);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(d + r, -r);
+                    ctx.lineTo(d - r, r);
+                    ctx.stroke();
+                }
+                ctx.restore();
+                ctx.fillStyle = '#248232';
+                for (let k = -1; k <= 1; k++) {
+                    ctx.beginPath();
+                    ctx.moveTo(k * r * 0.18, -r * 0.85);
+                    ctx.lineTo(k * r * 0.34, -r * 1.24);
+                    ctx.lineTo((k + 0.4) * r * 0.15, -r * 0.88);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            } else if (index === 9) {
+                // Melón: retícula clara
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.strokeStyle = 'rgba(235, 255, 220, 0.45)';
+                ctx.lineWidth = Math.max(1.5, r * 0.045);
+                for (let k = -2; k <= 2; k++) {
+                    ctx.beginPath();
+                    ctx.arc(k * r * 0.32, 0, r * 0.88, -Math.PI * 0.5, Math.PI * 0.5);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(-r, k * r * 0.35);
+                    ctx.lineTo(r, k * r * 0.35);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            } else if (index === 10) {
+                // Sandía: rayas verde oscuro onduladas
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(0, 0, r * 0.97, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.strokeStyle = '#0D471B';
+                ctx.lineWidth = Math.max(3, r * 0.09);
+                for (let s = -2; s <= 2; s++) {
+                    ctx.beginPath();
+                    ctx.moveTo(s * r * 0.36, -r);
+                    ctx.quadraticCurveTo(s * r * 0.44, 0, s * r * 0.36, r);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Contorno limpio y brillo especular
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(74, 37, 8, 0.28)';
+            ctx.lineWidth = Math.max(1.5, r * 0.04);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fill();
+
+            // Carita expresiva animada
+            if (showFace && r >= 13) {
+                const eyeX = r * 0.28;
+                const eyeY = r * 0.04;
+                const eyeR = Math.max(1.6, r * 0.085);
+
+                ctx.strokeStyle = '#3B1D08';
+                ctx.fillStyle = '#3B1D08';
+                ctx.lineWidth = Math.max(1.6, r * 0.06);
+                ctx.lineCap = 'round';
+
+                // Mejillas rosadas
+                ctx.fillStyle = 'rgba(255, 105, 135, 0.38)';
+                ctx.beginPath();
+                ctx.ellipse(-eyeX * 1.25, eyeY + r * 0.16, r * 0.13, r * 0.07, 0, 0, Math.PI * 2);
+                ctx.ellipse(eyeX * 1.25, eyeY + r * 0.16, r * 0.13, r * 0.07, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#3B1D08';
+
+                if (isNervous) {
+                    // Ojos nerviosos (> <) cerca de la línea límite
+                    ctx.beginPath();
+                    ctx.moveTo(-eyeX - eyeR, eyeY - eyeR);
+                    ctx.lineTo(-eyeX + eyeR * 0.5, eyeY);
+                    ctx.lineTo(-eyeX - eyeR, eyeY + eyeR);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(eyeX + eyeR, eyeY - eyeR);
+                    ctx.lineTo(eyeX - eyeR * 0.5, eyeY);
+                    ctx.lineTo(eyeX + eyeR, eyeY + eyeR);
+                    ctx.stroke();
+
+                    // Boquita ondulada preocupada
+                    ctx.beginPath();
+                    ctx.arc(0, eyeY + r * 0.22, r * 0.1, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    // Ojos normales con brillo
+                    ctx.beginPath();
+                    ctx.arc(-eyeX, eyeY, eyeR, 0, Math.PI * 2);
+                    ctx.arc(eyeX, eyeY, eyeR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(-eyeX - eyeR * 0.28, eyeY - eyeR * 0.28, eyeR * 0.35, 0, Math.PI * 2);
+                    ctx.arc(eyeX - eyeR * 0.28, eyeY - eyeR * 0.28, eyeR * 0.35, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Sonrisa
+                    ctx.beginPath();
+                    ctx.arc(0, eyeY + r * 0.08, r * 0.15, 0.15 * Math.PI, 0.85 * Math.PI);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // =====================================================================
+        // 4. MOTOR DE FÍSICAS 2D Y RENDERIZADO DE CAJA SUIKA
+        // =====================================================================
+        class SuikaArena {
+            constructor(options) {
+                this.canvas = options.canvas;
+                this.ctx = this.canvas.getContext('2d');
+                this.logicalWidth = options.logicalWidth || 420;
+                this.logicalHeight = options.logicalHeight || 620;
+
+                this.nextCanvas = options.nextCanvas || null;
+                this.nextCtx = this.nextCanvas ? this.nextCanvas.getContext('2d') : null;
+                this.nextNameEl = options.nextNameEl || null;
+
+                this.dangerPillEl = options.dangerPillEl || null;
+                this.dangerTimeEl = options.dangerTimeEl || null;
+
+                this.isRemote = Boolean(options.isRemote);
+                this.playAudio = options.playAudio !== false;
+                this.onScoreUpdate = options.onScoreUpdate || null;
+                this.onOverflow = options.onOverflow || null;
+
+                // Límites internos de la caja
+                this.wallPad = 14;
+                this.floorPad = 14;
+                this.dropY = 56;
+                this.dangerLineY = 122;
+
+                this.setupHiDPICanvas();
+                this.reset();
+            }
+
+            setupHiDPICanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                this.canvas.width = Math.round(this.logicalWidth * dpr);
+                this.canvas.height = Math.round(this.logicalHeight * dpr);
+                this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (this.nextCanvas && this.nextCtx) {
+                    const nw = this.nextCanvas.clientWidth || 64;
+                    const nh = this.nextCanvas.clientHeight || 64;
+                    this.nextCanvas.width = Math.round(nw * dpr);
+                    this.nextCanvas.height = Math.round(nh * dpr);
+                    this.nextCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            }
+
+            reset() {
+                this.fruits = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                this.score = 0;
+                this.highestFruitIndex = 0;
+                this.currentFruitIndex = this.pickRandomStarterFruit();
+                this.nextFruitIndex = this.pickRandomStarterFruit();
+                this.dropperX = this.logicalWidth / 2;
+                this.dropCooldown = 0;
+                this.dangerTimer = 0;
+                this.warningBeepAccumulator = 0;
+                this.isOverflowed = false;
+                this.nextId = 1;
+
+                if (this.dangerPillEl) this.dangerPillEl.classList.remove('visible');
+                this.renderNextPreview();
+                if (this.onScoreUpdate) this.onScoreUpdate(this);
+            }
+
+            pickRandomStarterFruit() {
+                // Solo aparecen las 5 primeras frutas (Cereza a Caqui) en la nube
+                return Math.floor(Math.random() * 5);
+            }
+
+            clampDropperX(x) {
+                const r = FRUITS[this.currentFruitIndex].radius;
+                const minX = this.wallPad + r + 2;
+                const maxX = this.logicalWidth - this.wallPad - r - 2;
+                return Math.max(minX, Math.min(maxX, x));
+            }
+
+            setDropperX(x) {
+                if (this.isRemote || this.isOverflowed) return;
+                this.dropperX = this.clampDropperX(x);
+            }
+
+            moveDropper(dx) {
+                this.setDropperX(this.dropperX + dx);
+            }
+
+            dropFruit() {
+                if (this.isRemote || this.isOverflowed || this.dropCooldown > 0) return false;
+
+                const idx = this.currentFruitIndex;
+                const spec = FRUITS[idx];
+                const x = this.clampDropperX(this.dropperX);
+
+                this.fruits.push({
+                    id: this.nextId++,
+                    index: idx,
+                    x,
+                    y: this.dropY,
+                    vx: 0,
+                    vy: 40,
+                    radius: spec.radius,
+                    mass: spec.radius * spec.radius,
+                    angle: (Math.random() - 0.5) * 0.3,
+                    omega: 0,
+                    spawnGrace: 0.75,
+                    scaleAnim: 0.45
+                });
+
+                if (idx > this.highestFruitIndex) {
+                    this.highestFruitIndex = idx;
+                }
+
+                this.currentFruitIndex = this.nextFruitIndex;
+                this.nextFruitIndex = this.pickRandomStarterFruit();
+                this.dropperX = this.clampDropperX(this.dropperX);
+                this.dropCooldown = 0.42;
+
+                if (this.playAudio) sfx.playDrop();
+                this.renderNextPreview();
+                return true;
+            }
+
+            renderNextPreview() {
+                const spec = FRUITS[this.nextFruitIndex];
+                if (!spec) return;
+
+                if (this.nextCanvas && this.nextCtx) {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    const w = this.nextCanvas.width / dpr;
+                    const h = this.nextCanvas.height / dpr;
+                    this.nextCtx.clearRect(0, 0, w, h);
+                    const previewR = Math.min(w * 0.38, Math.max(9, spec.radius * (w / 105)));
+                    drawFruitArtwork(this.nextCtx, this.nextFruitIndex, w / 2, h / 2 + 1, previewR, 0, false, true);
+                }
+
+                if (this.nextNameEl) {
+                    this.nextNameEl.textContent = spec.name;
+                }
+            }
+
+            spawnMergeEffects(x, y, newIndex, points) {
+                const spec = FRUITS[newIndex];
+                for (let i = 0; i < 14; i++) {
+                    const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.3;
+                    const spd = 70 + Math.random() * 140;
+                    this.particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 30,
+                        r: 3 + Math.random() * 4,
+                        color: i % 2 === 0 ? spec.c1 : spec.hi,
+                        life: 0.45 + Math.random() * 0.2,
+                        maxLife: 0.65
+                    });
+                }
+
+                this.floatingTexts.push({
+                    x,
+                    y: y - 10,
+                    text: `+${points}`,
+                    life: 0.85,
+                    maxLife: 0.85
+                });
+            }
+
+            step(dt, isPaused) {
+                // Actualizar partículas y textos flotantes incluso tras desbordar
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    const p = this.particles[i];
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.vy += 320 * dt;
+                    p.life -= dt;
+                    if (p.life <= 0) this.particles.splice(i, 1);
+                }
+
+                for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                    const t = this.floatingTexts[i];
+                    t.y -= 38 * dt;
+                    t.life -= dt;
+                    if (t.life <= 0) this.floatingTexts.splice(i, 1);
+                }
+
+                if (isPaused || this.isOverflowed || this.isRemote) return;
+
+                if (this.dropCooldown > 0) {
+                    this.dropCooldown = Math.max(0, this.dropCooldown - dt);
+                }
+
+                // 8 sub-pasos por fotograma para apilamiento sólido sin vibraciones
+                const subSteps = 8;
+                const subDt = dt / subSteps;
+                const gravity = 1180;
+                const leftWall = this.wallPad;
+                const rightWall = this.logicalWidth - this.wallPad;
+                const floorY = this.logicalHeight - this.floorPad;
+
+                for (let step = 0; step < subSteps; step++) {
+                    // Integración de velocidad y posición
+                    for (const f of this.fruits) {
+                        f.vy += gravity * subDt;
+                        f.x += f.vx * subDt;
+                        f.y += f.vy * subDt;
+                        f.angle += f.omega * subDt;
+
+                        // Amortiguación suave para estabilizar pilas
+                        f.vx *= 0.996;
+                        f.omega *= 0.985;
+
+                        if (f.spawnGrace > 0) f.spawnGrace = Math.max(0, f.spawnGrace - subDt);
+                        if (f.scaleAnim < 1) f.scaleAnim = Math.min(1, f.scaleAnim + subDt * 6.5);
+
+                        // Colisión con suelo
+                        if (f.y + f.radius > floorY) {
+                            f.y = floorY - f.radius;
+                            if (f.vy > 0) f.vy *= -0.14;
+                            f.omega = (f.vx / f.radius) * 0.65;
+                            f.vx *= 0.92;
+                        }
+
+                        // Colisión con paredes izquierda y derecha
+                        if (f.x - f.radius < leftWall) {
+                            f.x = leftWall + f.radius;
+                            if (f.vx < 0) f.vx *= -0.2;
+                        } else if (f.x + f.radius > rightWall) {
+                            f.x = rightWall - f.radius;
+                            if (f.vx > 0) f.vx *= -0.2;
+                        }
+                    }
+
+                    // Colisiones entre pares de frutas y fusiones
+                    const mergedIds = new Set();
+                    const newFruitsToSpawn = [];
+
+                    for (let i = 0; i < this.fruits.length; i++) {
+                        const a = this.fruits[i];
+                        if (mergedIds.has(a.id)) continue;
+
+                        for (let j = i + 1; j < this.fruits.length; j++) {
+                            const b = this.fruits[j];
+                            if (mergedIds.has(b.id)) continue;
+
+                            const dx = b.x - a.x;
+                            const dy = b.y - a.y;
+                            const distSq = dx * dx + dy * dy;
+                            const minDist = a.radius + b.radius;
+
+                            if (distSq < minDist * minDist) {
+                                // ¿Mismo nivel y menor que Sandía? -> ¡Fusión!
+                                if (a.index === b.index && a.index < FRUITS.length - 1) {
+                                    mergedIds.add(a.id);
+                                    mergedIds.add(b.id);
+
+                                    const nextIdx = a.index + 1;
+                                    const nextSpec = FRUITS[nextIdx];
+                                    const mx = (a.x + b.x) * 0.5;
+                                    const my = (a.y + b.y) * 0.5;
+
+                                    newFruitsToSpawn.push({
+                                        id: this.nextId++,
+                                        index: nextIdx,
+                                        x: Math.max(leftWall + nextSpec.radius, Math.min(rightWall - nextSpec.radius, mx)),
+                                        y: Math.min(floorY - nextSpec.radius, my),
+                                        vx: (a.vx + b.vx) * 0.25,
+                                        vy: -55,
+                                        radius: nextSpec.radius,
+                                        mass: nextSpec.radius * nextSpec.radius,
+                                        angle: 0,
+                                        omega: 0,
+                                        spawnGrace: 0.45,
+                                        scaleAnim: 0.55
+                                    });
+
+                                    this.score += nextSpec.points;
+                                    if (nextIdx > this.highestFruitIndex) {
+                                        this.highestFruitIndex = nextIdx;
+                                    }
+
+                                    if (this.playAudio) sfx.playMerge(nextIdx);
+                                    this.spawnMergeEffects(mx, my, nextIdx, nextSpec.points);
+                                    if (this.onScoreUpdate) this.onScoreUpdate(this);
+                                    break;
+                                } else {
+                                    // Resolución elástica con fricción tangencial
+                                    const dist = Math.sqrt(distSq) || 0.001;
+                                    const nx = dx / dist;
+                                    const ny = dy / dist;
+                                    const overlap = minDist - dist;
+
+                                    const totalMass = a.mass + b.mass;
+                                    const ratioA = b.mass / totalMass;
+                                    const ratioB = a.mass / totalMass;
+
+                                    a.x -= nx * overlap * ratioA * 0.92;
+                                    a.y -= ny * overlap * ratioA * 0.92;
+                                    b.x += nx * overlap * ratioB * 0.92;
+                                    b.y += ny * overlap * ratioB * 0.92;
+
+                                    const rvx = b.vx - a.vx;
+                                    const rvy = b.vy - a.vy;
+                                    const velAlongNormal = rvx * nx + rvy * ny;
+
+                                    if (velAlongNormal < 0) {
+                                        const restitution = 0.12;
+                                        const impulse = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+                                        a.vx -= (impulse / a.mass) * nx;
+                                        a.vy -= (impulse / a.mass) * ny;
+                                        b.vx += (impulse / b.mass) * nx;
+                                        b.vy += (impulse / b.mass) * ny;
+
+                                        // Fricción tangencial para rodar naturalmente
+                                        const tx = -ny;
+                                        const ty = nx;
+                                        const vt = rvx * tx + rvy * ty;
+                                        const frictionImpulse = vt * 0.04;
+                                        a.vx += frictionImpulse * tx * ratioA;
+                                        b.vx -= frictionImpulse * tx * ratioB;
+                                        a.omega += (frictionImpulse / a.radius) * 0.35;
+                                        b.omega -= (frictionImpulse / b.radius) * 0.35;
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (mergedIds.size > 0) {
+                        this.fruits = this.fruits.filter(f => !mergedIds.has(f.id));
+                        for (const nf of newFruitsToSpawn) {
+                            this.fruits.push(nf);
+                            // Empuje radial suave para frutas vecinas
+                            for (const other of this.fruits) {
+                                if (other.id === nf.id) continue;
+                                const dx = other.x - nf.x;
+                                const dy = other.y - nf.y;
+                                const d = Math.sqrt(dx * dx + dy * dy) || 1;
+                                if (d < nf.radius + other.radius + 26) {
+                                    other.vx += (dx / d) * 65;
+                                    other.vy += (dy / d) * 45 - 20;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Comprobación de desbordamiento (2.5 segundos por encima de dangerLineY)
+                let anyAboveLimit = false;
+                for (const f of this.fruits) {
+                    if (f.spawnGrace <= 0 && (f.y - f.radius) < this.dangerLineY) {
+                        anyAboveLimit = true;
+                        break;
+                    }
+                }
+
+                if (anyAboveLimit) {
+                    this.dangerTimer += dt;
+                    this.warningBeepAccumulator += dt;
+                    if (this.warningBeepAccumulator >= 0.65) {
+                        this.warningBeepAccumulator = 0;
+                        if (this.playAudio) sfx.playWarning();
+                    }
+
+                    const remaining = Math.max(0, 2.5 - this.dangerTimer);
+                    if (this.dangerPillEl && this.dangerTimeEl) {
+                        this.dangerPillEl.classList.add('visible');
+                        this.dangerTimeEl.textContent = remaining.toFixed(1);
+                    }
+
+                    if (this.dangerTimer >= 2.5) {
+                        this.triggerOverflow();
+                    }
+                } else {
+                    this.dangerTimer = Math.max(0, this.dangerTimer - dt * 1.6);
+                    if (this.dangerTimer === 0 && this.dangerPillEl) {
+                        this.dangerPillEl.classList.remove('visible');
+                    }
+                }
+            }
+
+            triggerOverflow() {
+                if (this.isOverflowed) return;
+                this.isOverflowed = true;
+                if (this.dangerPillEl) this.dangerPillEl.classList.remove('visible');
+                if (this.onOverflow) this.onOverflow(this);
+            }
+
+            render(isPaused) {
+                const ctx = this.ctx;
+                const w = this.logicalWidth;
+                const h = this.logicalHeight;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // Fondo interior de cristal translúcido cálido
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                bgGrad.addColorStop(0, '#FFFDF7');
+                bgGrad.addColorStop(1, '#FCECD3');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Paredes interiores de madera clara
+                ctx.fillStyle = '#E8BE86';
+                ctx.fillRect(0, 0, this.wallPad, h);
+                ctx.fillRect(w - this.wallPad, 0, this.wallPad, h);
+                ctx.fillRect(0, h - this.floorPad, w, this.floorPad);
+
+                // Línea límite punteada superior
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([7, 6]);
+                ctx.moveTo(this.wallPad, this.dangerLineY);
+                ctx.lineTo(w - this.wallPad, this.dangerLineY);
+                ctx.strokeStyle = this.dangerTimer > 0 ? '#DC2626' : 'rgba(217, 90, 0, 0.45)';
+                ctx.lineWidth = this.dangerTimer > 0 ? 2.5 : 1.8;
+                ctx.stroke();
+                ctx.restore();
+
+                // Nube lanzadora y línea guía punteada vertical
+                if (!this.isOverflowed && !isPaused) {
+                    const dropX = this.clampDropperX(this.dropperX);
+
+                    // Línea guía vertical
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.setLineDash([4, 5]);
+                    ctx.moveTo(dropX, this.dropY + 12);
+                    ctx.lineTo(dropX, h - this.floorPad);
+                    ctx.strokeStyle = 'rgba(133, 83, 41, 0.28)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Nube dibujada encima de la fruta actual
+                    this.drawCloud(ctx, dropX, 24);
+
+                    // Fruta lista para caer
+                    if (this.dropCooldown <= 0.15) {
+                        const spec = FRUITS[this.currentFruitIndex];
+                        drawFruitArtwork(ctx, this.currentFruitIndex, dropX, this.dropY, spec.radius, 0, false, true);
+                    }
+                }
+
+                // Dibujar todas las frutas apiladas
+                for (const f of this.fruits) {
+                    const nearLimit = (f.y - f.radius) < this.dangerLineY + 26;
+                    const drawR = f.radius * (f.scaleAnim || 1);
+                    drawFruitArtwork(ctx, f.index, f.x, f.y, drawR, f.angle, nearLimit, true);
+                }
+
+                // Partículas de fusión
+                for (const p of this.particles) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Textos flotantes de puntuación
+                for (const t of this.floatingTexts) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+                    ctx.font = '700 17px Fredoka, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.strokeStyle = '#FFFFFF';
+                    ctx.lineWidth = 4;
+                    ctx.strokeText(t.text, t.x, t.y);
+                    ctx.fillStyle = '#D95A00';
+                    ctx.fillText(t.text, t.x, t.y);
+                    ctx.restore();
+                }
+            }
+
+            drawCloud(ctx, cx, cy) {
+                ctx.save();
+                ctx.fillStyle = '#FFFFFF';
+                ctx.strokeStyle = '#E2C29B';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.arc(cx - 16, cy + 2, 11, 0, Math.PI * 2);
+                ctx.arc(cx, cy - 3, 14, 0, Math.PI * 2);
+                ctx.arc(cx + 16, cy + 2, 11, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Ojitos de la nube
+                ctx.fillStyle = '#6E340D';
+                ctx.beginPath();
+                ctx.arc(cx - 5, cy, 1.8, 0, Math.PI * 2);
+                ctx.arc(cx + 5, cy, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            serializeSnapshot() {
+                return {
+                    score: this.score,
+                    highestFruitIndex: this.highestFruitIndex,
+                    currentFruitIndex: this.currentFruitIndex,
+                    nextFruitIndex: this.nextFruitIndex,
+                    dropperX: Math.round(this.dropperX),
+                    isOverflowed: this.isOverflowed,
+                    fruits: this.fruits.map(f => ({
+                        index: f.index,
+                        x: Math.round(f.x * 10) / 10,
+                        y: Math.round(f.y * 10) / 10,
+                        angle: Math.round(f.angle * 100) / 100
+                    }))
+                };
+            }
+
+            applyRemoteSnapshot(snap) {
+                if (!snap) return;
+                this.score = snap.score || 0;
+                this.highestFruitIndex = snap.highestFruitIndex || 0;
+                this.currentFruitIndex = snap.currentFruitIndex || 0;
+                if (this.nextFruitIndex !== snap.nextFruitIndex) {
+                    this.nextFruitIndex = snap.nextFruitIndex || 0;
+                    this.renderNextPreview();
+                }
+                this.dropperX = snap.dropperX || (this.logicalWidth / 2);
+                this.isOverflowed = Boolean(snap.isOverflowed);
+                this.fruits = (snap.fruits || []).map((f, idx) => ({
+                    id: idx + 1,
+                    index: f.index,
+                    x: f.x,
+                    y: f.y,
+                    radius: FRUITS[f.index]?.radius || 15,
+                    angle: f.angle || 0,
+                    scaleAnim: 1
+                }));
+            }
+        }
+
+        // =====================================================================
+        // 5. INTELIGENCIA ARTIFICIAL PARA DUELO CONTRA LA CPU
+        // =====================================================================
+        class SuikaAIPlayer {
+            constructor(board, difficulty = 'normal') {
+                this.board = board;
+                this.difficulty = difficulty;
+                this.thinkTimer = 0.5;
+                this.targetX = board.logicalWidth / 2;
+                this.readyToDrop = false;
+            }
+
+            chooseBestTargetX() {
+                const idx = this.board.currentFruitIndex;
+                const spec = FRUITS[idx];
+                const minX = this.board.wallPad + spec.radius + 4;
+                const maxX = this.board.logicalWidth - this.board.wallPad - spec.radius - 4;
+
+                if (this.difficulty === 'easy') {
+                    return minX + Math.random() * (maxX - minX);
+                }
+
+                // Evaluar columnas candidatas buscando frutas iguales arriba o espacios bajos
+                let bestX = (minX + maxX) / 2;
+                let bestScore = -Infinity;
+
+                for (let step = 0; step <= 14; step++) {
+                    const candX = minX + ((maxX - minX) * step) / 14;
+                    let colHighestY = this.board.logicalHeight - this.board.floorPad;
+                    let topFruit = null;
+
+                    for (const f of this.board.fruits) {
+                        if (Math.abs(f.x - candX) < (f.radius + spec.radius) * 0.78) {
+                            if (f.y - f.radius < colHighestY) {
+                                colHighestY = f.y - f.radius;
+                                topFruit = f;
+                            }
+                        }
+                    }
+
+                    let score = colHighestY * 0.5;
+                    if (topFruit && topFruit.index === idx) {
+                        score += this.difficulty === 'expert' ? 320 : 180;
+                    } else if (topFruit && Math.abs(topFruit.index - idx) === 1 && this.difficulty === 'expert') {
+                        score += 70;
+                    }
+
+                    score += (Math.random() - 0.5) * (this.difficulty === 'expert' ? 18 : 65);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestX = candX;
+                    }
+                }
+
+                return bestX;
+            }
+
+            update(dt) {
+                if (this.board.isOverflowed) return;
+
+                if (this.board.dropCooldown > 0) {
+                    this.readyToDrop = false;
+                    return;
+                }
+
+                if (!this.readyToDrop) {
+                    this.thinkTimer -= dt;
+                    if (this.thinkTimer <= 0) {
+                        this.targetX = this.chooseBestTargetX();
+                        this.readyToDrop = true;
+                    }
+                    return;
+                }
+
+                const speed = this.difficulty === 'expert' ? 420 : (this.difficulty === 'normal' ? 300 : 210);
+                const diff = this.targetX - this.board.dropperX;
+                if (Math.abs(diff) > 4) {
+                    this.board.moveDropper(Math.sign(diff) * Math.min(Math.abs(diff), speed * dt));
+                } else {
+                    this.board.dropFruit();
+                    this.readyToDrop = false;
+                    this.thinkTimer = this.difficulty === 'expert' ? 0.25 : (this.difficulty === 'normal' ? 0.52 : 0.85);
+                }
+            }
+        }
+
+        // =====================================================================
+        // 6. ESTADO GLOBAL, PANTALLAS Y CONTROLADORES DE JUEGO
+        // =====================================================================
+        const STORAGE_BEST_KEY = 'suika_complete_best_score_v1';
+        let bestSoloScore = parseInt(localStorage.getItem(STORAGE_BEST_KEY) || '0', 10) || 0;
+
+        let activeMode = null; // 'solo' | 'ai' | 'local' | 'online'
+        let selectedAiDifficulty = 'normal';
+        let duelRule = 'classic'; // 'classic' | 'timed'
+        let duelTimeLeft = 180;
+        let isMatchOver = false;
+        let aiController = null;
+
+        // Estado Multijugador Online (Firestore + BroadcastChannel automático)
+        let onlineRoomCode = null;
+        let onlineRole = null; // 'host' | 'guest'
+        let unsubscribeOnline = null;
+        let lastNetPushTime = 0;
+        let localRoomCache = null;
+        const broadcastBus = typeof BroadcastChannel !== 'undefined'
+            ? new BroadcastChannel('suika_complete_online_rooms')
+            : null;
+        const memoryRooms = new Map();
+
+        if (broadcastBus) {
+            broadcastBus.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg || !msg.code) return;
+                if (msg.type === 'sync') {
+                    memoryRooms.set(msg.code, msg.room);
+                    if (activeMode === 'online' && onlineRoomCode === msg.code) {
+                        applyOnlineRoomUpdate(msg.room);
+                    }
+                } else if (msg.type === 'query' && activeMode === 'online' && onlineRoomCode === msg.code && onlineRole === 'host' && localRoomCache) {
+                    broadcastBus.postMessage({ type: 'sync', code: msg.code, room: localRoomCache });
+                }
+            };
+        }
+
+        // Referencias de pantallas
+        const screens = {
+            menu: document.getElementById('menu-screen'),
+            solo: document.getElementById('solo-screen'),
+            duel: document.getElementById('duel-screen')
+        };
+        const gameoverModal = document.getElementById('gameover-modal');
+
+        function showScreen(name) {
+            Object.entries(screens).forEach(([key, el]) => {
+                if (key === name) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+            gameoverModal.classList.remove('active');
+        }
+
+        let toastTimeout = null;
+        function showToast(text) {
+            const el = document.getElementById('toast-banner');
+            el.textContent = text;
+            el.classList.add('visible');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => el.classList.remove('visible'), 2500);
+        }
+
+        function copyToClipboard(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Código "${text}" copiado al portapapeles`);
+            } catch (e) {
+                showToast(`Código de sala: ${text}`);
+            }
+            document.body.removeChild(temp);
+        }
+
+        function saveBestScore(val) {
+            bestSoloScore = val;
+            localStorage.setItem(STORAGE_BEST_KEY, String(val));
+            document.getElementById('menu-best-score').textContent = bestSoloScore.toLocaleString('es-ES');
+            document.getElementById('solo-best-val').textContent = bestSoloScore.toLocaleString('es-ES');
+        }
+
+        // =====================================================================
+        // 7. INSTANCIACIÓN DE TABLEROS (SOLITARIO Y DUELO)
+        // =====================================================================
+        const soloArena = new SuikaArena({
+            canvas: document.getElementById('solo-canvas'),
+            logicalWidth: 420,
+            logicalHeight: 620,
+            nextCanvas: document.getElementById('solo-next-canvas'),
+            nextNameEl: document.getElementById('solo-next-name'),
+            dangerPillEl: document.getElementById('solo-danger-pill'),
+            dangerTimeEl: document.getElementById('solo-danger-time'),
+            playAudio: true,
+            onScoreUpdate: (b) => {
+                document.getElementById('solo-score-val').textContent = b.score.toLocaleString('es-ES');
+                if (b.score > bestSoloScore) {
+                    saveBestScore(b.score);
+                }
+            },
+            onOverflow: (b) => {
+                endSoloMatch(b);
+            }
+        });
+
+        let duelP1Arena = null;
+        let duelP2Arena = null;
+
+        duelP1Arena = new SuikaArena({
+            canvas: document.getElementById('duel-p1-canvas'),
+            logicalWidth: 400,
+            logicalHeight: 580,
+            nextCanvas: document.getElementById('duel-p1-next'),
+            dangerPillEl: document.getElementById('duel-p1-danger'),
+            dangerTimeEl: document.getElementById('duel-p1-danger-time'),
+            playAudio: true,
+            onScoreUpdate: () => updateDuelHUD(),
+            onOverflow: (b) => {
+                const lockedMask = document.getElementById('duel-p1-locked');
+                lockedMask.classList.add('visible');
+                document.getElementById('duel-p1-locked-pts').textContent = `${b.score.toLocaleString('es-ES')} pts`;
+                if (activeMode === 'online') pushOnlineState(true);
+                checkDuelCompletion();
+            }
+        });
+
+        duelP2Arena = new SuikaArena({
+            canvas: document.getElementById('duel-p2-canvas'),
+            logicalWidth: 400,
+            logicalHeight: 580,
+            nextCanvas: document.getElementById('duel-p2-next'),
+            dangerPillEl: document.getElementById('duel-p2-danger'),
+            dangerTimeEl: document.getElementById('duel-p2-danger-time'),
+            playAudio: false,
+            onScoreUpdate: () => updateDuelHUD(),
+            onOverflow: (b) => {
+                const lockedMask = document.getElementById('duel-p2-locked');
+                lockedMask.classList.add('visible');
+                document.getElementById('duel-p2-locked-pts').textContent = `${b.score.toLocaleString('es-ES')} pts`;
+                checkDuelCompletion();
+            }
+        });
+
+        // Dibujar Rueda de Evolución y Leyenda en el Modo Solitario
+        function renderEvolutionWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const size = 176;
+            canvas.width = size * dpr;
+            canvas.height = size * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const ringR = 64;
+
+            ctx.clearRect(0, 0, size, size);
+
+            // Aro guía punteado
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(210, 139, 70, 0.5)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+            ctx.restore();
+
+            // Texto central
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#855329';
+            ctx.font = '700 10px Fredoka, sans-serif';
+            ctx.fillText('2 IGUALES', cx, cy - 4);
+            ctx.fillStyle = '#22A05B';
+            ctx.fillText('EVOLUCIONAN', cx, cy + 9);
+
+            // Las 11 frutas alrededor
+            FRUITS.forEach((f, idx) => {
+                const ang = -Math.PI / 2 + (Math.PI * 2 * idx) / FRUITS.length;
+                const fx = cx + Math.cos(ang) * ringR;
+                const fy = cy + Math.sin(ang) * ringR;
+                const iconR = 8.5 + idx * 0.65;
+                drawFruitArtwork(ctx, idx, fx, fy, iconR, 0, false, false);
+            });
+        }
+
+        function buildSoloLegend() {
+            const list = document.getElementById('solo-legend-list');
+            list.innerHTML = '';
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            FRUITS.forEach((f, idx) => {
+                const row = document.createElement('div');
+                row.className = 'legend-row';
+
+                const left = document.createElement('div');
+                left.className = 'legend-row-left';
+
+                const c = document.createElement('canvas');
+                c.width = 18 * dpr;
+                c.height = 18 * dpr;
+                const cctx = c.getContext('2d');
+                cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                drawFruitArtwork(cctx, idx, 9, 9.5, 7.5, 0, false, false);
+
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = `${f.level}. ${f.name}`;
+
+                left.appendChild(c);
+                left.appendChild(nameSpan);
+
+                const ptsSpan = document.createElement('span');
+                ptsSpan.className = 'legend-pts';
+                ptsSpan.textContent = `+${f.points}`;
+
+                row.appendChild(left);
+                row.appendChild(ptsSpan);
+                list.appendChild(row);
+            });
+        }
+
+        // =====================================================================
+        // 8. INICIO Y GESTIÓN DE PARTIDAS (SOLITARIO, IA, LOCAL, ONLINE)
+        // =====================================================================
+        function getPlayerName() {
+            return document.getElementById('player-name-input').value.trim() || 'Jugador 1';
+        }
+
+        function startSoloGame() {
+            activeMode = 'solo';
+            isMatchOver = false;
+            aiController = null;
+            showScreen('solo');
+            soloArena.setupHiDPICanvas();
+            soloArena.reset();
+            renderEvolutionWheel();
+            document.getElementById('solo-best-val').textContent = bestSoloScore.toLocaleString('es-ES');
+        }
+
+        function endSoloMatch(board) {
+            if (isMatchOver) return;
+            isMatchOver = true;
+
+            const finalPts = board.score;
+            const isRecord = finalPts > 0 && finalPts >= bestSoloScore;
+            if (finalPts > bestSoloScore) saveBestScore(finalPts);
+
+            if (isRecord) sfx.playVictory();
+
+            document.getElementById('modal-trophy-icon').textContent = isRecord ? '🏆' : '🍉';
+            const ribbon = document.getElementById('modal-new-record');
+            ribbon.classList.toggle('visible', isRecord);
+
+            document.getElementById('modal-title-text').textContent = '¡Caja Desbordada!';
+            document.getElementById('modal-subtitle-text').textContent = 'Las frutas superaron el límite superior durante 2.5s';
+
+            const bestSpec = FRUITS[board.highestFruitIndex] || FRUITS[0];
+            const body = document.getElementById('modal-summary-body');
+            body.innerHTML = `
+                <div class="summary-row highlight">
+                    <span>Puntuación Final</span>
+                    <span style="font-size: 24px; color: #D95A00;">${finalPts.toLocaleString('es-ES')} pts</span>
+                </div>
+                <div class="summary-row">
+                    <span>👑 Mejor Récord</span>
+                    <span style="color: #B45309;">${bestSoloScore.toLocaleString('es-ES')} pts</span>
+                </div>
+                <div class="summary-row">
+                    <span>Fruta Máxima Alcanzada</span>
+                    <div class="fruit-chip">
+                        <canvas id="modal-fruit-icon"></canvas>
+                        <span>${bestSpec.name}</span>
+                    </div>
+                </div>
+            `;
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const fc = document.getElementById('modal-fruit-icon');
+            fc.width = 24 * dpr;
+            fc.height = 24 * dpr;
+            const fctx = fc.getContext('2d');
+            fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawFruitArtwork(fctx, board.highestFruitIndex, 12, 12.5, 9.5, 0, false, true);
+
+            gameoverModal.classList.add('active');
+        }
+
+        function prepareDuelArenaUI(p1Name, p2Name, p1Tag, p2Tag, roomCode = null) {
+            isMatchOver = false;
+            duelTimeLeft = 180;
+
+            document.getElementById('hud-p1-name').textContent = p1Name;
+            document.getElementById('hud-p2-name').textContent = p2Name;
+            document.getElementById('lane-p1-tag').textContent = p1Tag;
+            document.getElementById('lane-p2-tag').textContent = p2Tag;
+
+            document.getElementById('duel-p1-locked').classList.remove('visible');
+            document.getElementById('duel-p2-locked').classList.remove('visible');
+            document.getElementById('duel-p2-waiting').classList.remove('visible');
+
+            const timerPill = document.getElementById('hud-timer-pill');
+            if (duelRule === 'timed') {
+                timerPill.style.display = 'inline-flex';
+                document.getElementById('hud-timer-val').textContent = '03:00';
+            } else {
+                timerPill.style.display = 'none';
+            }
+
+            const codeBtn = document.getElementById('hud-room-code-btn');
+            if (roomCode) {
+                codeBtn.style.display = 'inline-flex';
+                document.getElementById('hud-room-code-val').textContent = roomCode;
+            } else {
+                codeBtn.style.display = 'none';
+            }
+
+            showScreen('duel');
+            duelP1Arena.setupHiDPICanvas();
+            duelP2Arena.setupHiDPICanvas();
+            duelP1Arena.reset();
+            duelP2Arena.reset();
+            updateDuelHUD();
+        }
+
+        function startAiDuel() {
+            activeMode = 'ai';
+            const p1Name = getPlayerName();
+            const diffNames = { easy: 'CPU Fácil', normal: 'CPU Normal', expert: 'CPU Experto' };
+
+            duelP1Arena.isRemote = false;
+            duelP2Arena.isRemote = false;
+
+            prepareDuelArenaUI(p1Name, diffNames[selectedAiDifficulty], 'Tu Caja (Ratón / A-D)', diffNames[selectedAiDifficulty]);
+            aiController = new SuikaAIPlayer(duelP2Arena, selectedAiDifficulty);
+        }
+
+        function startLocalDuel() {
+            activeMode = 'local';
+            aiController = null;
+            const p1Name = getPlayerName();
+
+            duelP1Arena.isRemote = false;
+            duelP2Arena.isRemote = false;
+
+            prepareDuelArenaUI(
+                `${p1Name} (J1)`,
+                'Jugador 2 (J2)',
+                'J1: A/D + Espacio o Clic Izq.',
+                'J2: Flechas + Abajo o Clic Der.'
+            );
+        }
+
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        async function createOnlineDuel() {
+            const btn = document.getElementById('btn-create-online');
+            btn.disabled = true;
+
+            try {
+                const code = generateRoomCode();
+                const hostName = getPlayerName();
+
+                activeMode = 'online';
+                aiController = null;
+                onlineRoomCode = code;
+                onlineRole = 'host';
+
+                duelP1Arena.isRemote = false;
+                duelP2Arena.isRemote = true;
+
+                prepareDuelArenaUI(hostName, 'Esperando rival...', `${hostName} (Tú)`, 'Rival Online', code);
+
+                const waitMask = document.getElementById('duel-p2-waiting');
+                waitMask.classList.add('visible');
+                document.getElementById('overlay-code-display').textContent = code;
+
+                const roomObj = {
+                    code,
+                    rule: duelRule,
+                    rematchCount: 0,
+                    host: {
+                        uid: currentUser?.uid || 'local-host',
+                        name: hostName,
+                        state: duelP1Arena.serializeSnapshot()
+                    },
+                    guest: null
+                };
+
+                localRoomCache = roomObj;
+                memoryRooms.set(code, roomObj);
+                if (broadcastBus) {
+                    broadcastBus.postMessage({ type: 'sync', code, room: roomObj });
+                }
+
+                if (firebaseReady && db && currentUser) {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', code);
+                    await setDoc(ref, roomObj);
+                    subscribeOnlineRoom(code);
+                }
+
+                copyToClipboard(code);
+            } catch (err) {
+                console.error(err);
+                showToast('Error al crear la sala online.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function joinOnlineDuel() {
+            const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+            if (code.length !== 4) {
+                showToast('Introduce un código válido de 4 caracteres.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-join-online');
+            btn.disabled = true;
+
+            try {
+                let roomObj = null;
+                let ref = null;
+
+                if (firebaseReady && db && currentUser) {
+                    ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', code);
+                    const snap = await getDoc(ref);
+                    if (snap.exists()) roomObj = snap.data();
+                }
+
+                if (!roomObj && broadcastBus) {
+                    broadcastBus.postMessage({ type: 'query', code });
+                    await new Promise(r => setTimeout(r, 180));
+                    roomObj = memoryRooms.get(code) || null;
+                }
+
+                if (!roomObj) {
+                    showToast(`No se encontró la sala "${code}".`);
+                    return;
+                }
+
+                const guestName = getPlayerName();
+                duelRule = roomObj.rule || 'classic';
+                activeMode = 'online';
+                aiController = null;
+                onlineRoomCode = code;
+                onlineRole = 'guest';
+
+                duelP1Arena.isRemote = false;
+                duelP2Arena.isRemote = true;
+
+                prepareDuelArenaUI(guestName, roomObj.host?.name || 'Anfitrión', `${guestName} (Tú)`, roomObj.host?.name || 'Anfitrión', code);
+
+                const guestData = {
+                    uid: currentUser?.uid || 'local-guest',
+                    name: guestName,
+                    state: duelP1Arena.serializeSnapshot()
+                };
+
+                roomObj.guest = guestData;
+                localRoomCache = roomObj;
+                memoryRooms.set(code, roomObj);
+
+                if (broadcastBus) {
+                    broadcastBus.postMessage({ type: 'sync', code, room: roomObj });
+                }
+
+                if (firebaseReady && db && ref) {
+                    await updateDoc(ref, { guest: guestData });
+                    subscribeOnlineRoom(code);
+                }
+
+                showToast(`¡Conectado a la sala ${code}!`);
+            } catch (err) {
+                console.error(err);
+                showToast('No se pudo unir a la sala.');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        let observedRematchCount = 0;
+
+        function applyOnlineRoomUpdate(data) {
+            if (!data) return;
+
+            if (typeof data.rematchCount === 'number' && data.rematchCount > observedRematchCount) {
+                observedRematchCount = data.rematchCount;
+                isMatchOver = false;
+                duelTimeLeft = 180;
+                duelP1Arena.reset();
+                duelP2Arena.reset();
+                document.getElementById('duel-p1-locked').classList.remove('visible');
+                document.getElementById('duel-p2-locked').classList.remove('visible');
+                gameoverModal.classList.remove('active');
+                pushOnlineState(true);
+                showToast('¡Nueva revancha iniciada!');
+            }
+
+            const rivalData = onlineRole === 'host' ? data.guest : data.host;
+            if (rivalData) {
+                const waitMask = document.getElementById('duel-p2-waiting');
+                if (waitMask.classList.contains('visible')) {
+                    waitMask.classList.remove('visible');
+                    showToast(`¡${rivalData.name} entró al duelo!`);
+                }
+                document.getElementById('hud-p2-name').textContent = rivalData.name || 'Rival';
+                document.getElementById('lane-p2-tag').textContent = rivalData.name || 'Rival';
+
+                const wasOverflowed = duelP2Arena.isOverflowed;
+                duelP2Arena.applyRemoteSnapshot(rivalData.state);
+                updateDuelHUD();
+
+                if (!wasOverflowed && duelP2Arena.isOverflowed) {
+                    const lockedMask = document.getElementById('duel-p2-locked');
+                    lockedMask.classList.add('visible');
+                    document.getElementById('duel-p2-locked-pts').textContent = `${duelP2Arena.score.toLocaleString('es-ES')} pts`;
+                    checkDuelCompletion();
+                }
+            }
+        }
+
+        function subscribeOnlineRoom(code) {
+            if (unsubscribeOnline) unsubscribeOnline();
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', code);
+            unsubscribeOnline = onSnapshot(ref, (snap) => {
+                if (snap.exists()) applyOnlineRoomUpdate(snap.data());
+            });
+        }
+
+        async function pushOnlineState(force = false) {
+            if (activeMode !== 'online' || !onlineRoomCode) return;
+            const now = performance.now();
+            if (!force && now - lastNetPushTime < 220) return;
+            lastNetPushTime = now;
+
+            const state = duelP1Arena.serializeSnapshot();
+            if (localRoomCache) {
+                if (onlineRole === 'host' && localRoomCache.host) localRoomCache.host.state = state;
+                if (onlineRole === 'guest' && localRoomCache.guest) localRoomCache.guest.state = state;
+                if (broadcastBus) {
+                    broadcastBus.postMessage({ type: 'sync', code: onlineRoomCode, room: localRoomCache });
+                }
+            }
+
+            if (firebaseReady && db) {
+                try {
+                    const ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', onlineRoomCode);
+                    const key = onlineRole === 'host' ? 'host.state' : 'guest.state';
+                    await updateDoc(ref, { [key]: state });
+                } catch (e) {
+                    // Ignorar errores intermitentes de red
+                }
+            }
+        }
+
+        function updateDuelHUD() {
+            if (!duelP1Arena || !duelP2Arena) return;
+            const s1 = duelP1Arena.score;
+            const s2 = duelP2Arena.score;
+
+            document.getElementById('hud-p1-score').textContent = s1.toLocaleString('es-ES');
+            document.getElementById('hud-p2-score').textContent = s2.toLocaleString('es-ES');
+
+            const total = s1 + s2;
+            const ratio = total === 0 ? 50 : Math.max(10, Math.min(90, (s1 / total) * 100));
+            document.getElementById('hud-advantage-fill').style.width = `${ratio}%`;
+
+            const advText = document.getElementById('hud-advantage-text');
+            if (s1 === s2) {
+                advText.textContent = 'Empate';
+            } else if (s1 > s2) {
+                advText.textContent = `J1 +${(s1 - s2).toLocaleString('es-ES')}`;
+            } else {
+                advText.textContent = `J2 +${(s2 - s1).toLocaleString('es-ES')}`;
+            }
+        }
+
+        function checkDuelCompletion() {
+            if (isMatchOver) return;
+
+            // Si un jugador desbordó y el otro ya tiene mayor puntuación, o ambos desbordaron, termina el duelo
+            const p1Out = duelP1Arena.isOverflowed;
+            const p2Out = duelP2Arena.isOverflowed;
+
+            if ((p1Out && p2Out) || (p1Out && duelP2Arena.score > duelP1Arena.score) || (p2Out && duelP1Arena.score > duelP2Arena.score)) {
+                finishDuelMatch('Fin del Duelo por Desbordamiento');
+            }
+        }
+
+        function finishDuelMatch(reason) {
+            if (isMatchOver) return;
+            isMatchOver = true;
+            sfx.playVictory();
+
+            const name1 = document.getElementById('hud-p1-name').textContent;
+            const name2 = document.getElementById('hud-p2-name').textContent;
+            const s1 = duelP1Arena.score;
+            const s2 = duelP2Arena.score;
+
+            document.getElementById('modal-new-record').classList.remove('visible');
+            document.getElementById('modal-trophy-icon').textContent = '🏆';
+
+            if (s1 === s2) {
+                document.getElementById('modal-title-text').textContent = '¡Empate Técnico!';
+            } else if (s1 > s2) {
+                document.getElementById('modal-title-text').textContent = `¡Victoria de ${name1}!`;
+            } else {
+                document.getElementById('modal-title-text').textContent = `¡Victoria de ${name2}!`;
+            }
+            document.getElementById('modal-subtitle-text').textContent = reason;
+
+            const first = s1 >= s2 ? { name: name1, score: s1 } : { name: name2, score: s2 };
+            const second = s1 >= s2 ? { name: name2, score: s2 } : { name: name1, score: s1 };
+
+            document.getElementById('modal-summary-body').innerHTML = `
+                <div class="summary-row highlight">
+                    <span>🥇 1º ${first.name}</span>
+                    <span style="font-size: 20px; color: #D95A00;">${first.score.toLocaleString('es-ES')} pts</span>
+                </div>
+                <div class="summary-row">
+                    <span>🥈 2º ${second.name}</span>
+                    <span>${second.score.toLocaleString('es-ES')} pts</span>
+                </div>
+            `;
+
+            gameoverModal.classList.add('active');
+        }
+
+        function returnToMainMenu() {
+            if (unsubscribeOnline) {
+                unsubscribeOnline();
+                unsubscribeOnline = null;
+            }
+            activeMode = null;
+            aiController = null;
+            onlineRoomCode = null;
+            onlineRole = null;
+            localRoomCache = null;
+            showScreen('menu');
+        }
+
+        // =====================================================================
+        // 9. CONTROLES UNIFICADOS (RATÓN, PANTALLA TÁCTIL Y TECLADO)
+        // =====================================================================
+        function bindCanvasPointer(board, mouseButtonFilter = null) {
+            const c = board.canvas;
+            let activePointerId = null;
+
+            const clientXToLogical = (clientX) => {
+                const rect = c.getBoundingClientRect();
+                return ((clientX - rect.left) / rect.width) * board.logicalWidth;
+            };
+
+            c.addEventListener('contextmenu', (e) => {
+                if (activeMode === 'local') e.preventDefault();
+            });
+
+            c.addEventListener('pointerdown', (e) => {
+                if (isMatchOver || board.isRemote || board.isOverflowed) return;
+                if (mouseButtonFilter !== null && e.pointerType === 'mouse' && e.button !== mouseButtonFilter) return;
+
+                activePointerId = e.pointerId;
+                c.setPointerCapture(e.pointerId);
+                board.setDropperX(clientXToLogical(e.clientX));
+            });
+
+            c.addEventListener('pointermove', (e) => {
+                if (isMatchOver || board.isRemote || board.isOverflowed) return;
+                if (e.pointerType === 'mouse' && activePointerId === null) {
+                    board.setDropperX(clientXToLogical(e.clientX));
+                } else if (e.pointerId === activePointerId) {
+                    board.setDropperX(clientXToLogical(e.clientX));
+                }
+            });
+
+            c.addEventListener('pointerup', (e) => {
+                if (e.pointerId !== activePointerId) return;
+                activePointerId = null;
+                if (isMatchOver || board.isRemote || board.isOverflowed) return;
+                board.setDropperX(clientXToLogical(e.clientX));
+                board.dropFruit();
+            });
+
+            c.addEventListener('pointercancel', () => {
+                activePointerId = null;
+            });
+        }
+
+        bindCanvasPointer(soloArena, null);
+        bindCanvasPointer(duelP1Arena, 0);
+        bindCanvasPointer(duelP2Arena, 2);
+
+        const keysHeld = {};
+        window.addEventListener('keydown', (e) => {
+            if (!activeMode || isMatchOver) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            keysHeld[e.code] = true;
+
+            if (activeMode === 'solo') {
+                if (e.code === 'Space' || e.code === 'KeyW' || e.code === 'ArrowDown') {
+                    e.preventDefault();
+                    soloArena.dropFruit();
+                }
+                return;
+            }
+
+            // Jugador 1: Espacio o W
+            if (e.code === 'Space' || e.code === 'KeyW') {
+                e.preventDefault();
+                duelP1Arena.dropFruit();
+            }
+
+            // Jugador 2 en Duelo Local: Flecha Abajo o Enter
+            if (activeMode === 'local' && (e.code === 'ArrowDown' || e.code === 'Enter')) {
+                e.preventDefault();
+                duelP2Arena.dropFruit();
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keysHeld[e.code] = false;
+        });
+
+        function processKeyboardMovement(dt) {
+            if (!activeMode || isMatchOver) return;
+            const speed = 340 * dt;
+
+            if (activeMode === 'solo') {
+                if (keysHeld['KeyA'] || keysHeld['ArrowLeft']) soloArena.moveDropper(-speed);
+                if (keysHeld['KeyD'] || keysHeld['ArrowRight']) soloArena.moveDropper(speed);
+                return;
+            }
+
+            if (keysHeld['KeyA'] || (activeMode !== 'local' && keysHeld['ArrowLeft'])) {
+                duelP1Arena.moveDropper(-speed);
+            }
+            if (keysHeld['KeyD'] || (activeMode !== 'local' && keysHeld['ArrowRight'])) {
+                duelP1Arena.moveDropper(speed);
+            }
+
+            if (activeMode === 'local') {
+                if (keysHeld['ArrowLeft']) duelP2Arena.moveDropper(-speed);
+                if (keysHeld['ArrowRight']) duelP2Arena.moveDropper(speed);
+            }
+        }
+
+        // =====================================================================
+        // 10. EVENTOS DE INTERFAZ Y BUCLE PRINCIPAL (60 FPS)
+        // =====================================================================
+        document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+            const muted = sfx.toggleMute();
+            e.currentTarget.textContent = muted ? '🔇' : '🔊';
+            showToast(muted ? 'Sonido silenciado' : 'Sonido activado');
+        });
+
+        document.querySelectorAll('#duel-rule-selector .rule-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#duel-rule-selector .rule-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                duelRule = btn.dataset.rule;
+            });
+        });
+
+        document.querySelectorAll('#ai-diff-selector .diff-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#ai-diff-selector .diff-option').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedAiDifficulty = btn.dataset.diff;
+            });
+        });
+
+        document.getElementById('btn-start-solo').addEventListener('click', startSoloGame);
+        document.getElementById('btn-start-ai').addEventListener('click', startAiDuel);
+        document.getElementById('btn-start-local').addEventListener('click', startLocalDuel);
+        document.getElementById('btn-create-online').addEventListener('click', createOnlineDuel);
+        document.getElementById('btn-join-online').addEventListener('click', joinOnlineDuel);
+
+        document.getElementById('btn-solo-restart').addEventListener('click', startSoloGame);
+        document.getElementById('btn-solo-menu').addEventListener('click', returnToMainMenu);
+        document.getElementById('btn-duel-menu').addEventListener('click', returnToMainMenu);
+
+        document.getElementById('hud-room-code-btn').addEventListener('click', () => {
+            if (onlineRoomCode) copyToClipboard(onlineRoomCode);
+        });
+        document.getElementById('btn-overlay-copy').addEventListener('click', () => {
+            if (onlineRoomCode) copyToClipboard(onlineRoomCode);
+        });
+
+        document.getElementById('btn-modal-menu').addEventListener('click', returnToMainMenu);
+        document.getElementById('btn-modal-replay').addEventListener('click', async () => {
+            if (activeMode === 'solo') {
+                startSoloGame();
+            } else if (activeMode === 'ai') {
+                startAiDuel();
+            } else if (activeMode === 'local') {
+                startLocalDuel();
+            } else if (activeMode === 'online' && onlineRoomCode) {
+                observedRematchCount += 1;
+                isMatchOver = false;
+                duelTimeLeft = 180;
+                duelP1Arena.reset();
+                duelP2Arena.reset();
+                document.getElementById('duel-p1-locked').classList.remove('visible');
+                document.getElementById('duel-p2-locked').classList.remove('visible');
+                gameoverModal.classList.remove('active');
+
+                if (localRoomCache) {
+                    localRoomCache.rematchCount = observedRematchCount;
+                    if (onlineRole === 'host' && localRoomCache.host) localRoomCache.host.state = duelP1Arena.serializeSnapshot();
+                    if (onlineRole === 'guest' && localRoomCache.guest) localRoomCache.guest.state = duelP1Arena.serializeSnapshot();
+                    if (broadcastBus) {
+                        broadcastBus.postMessage({ type: 'sync', code: onlineRoomCode, room: localRoomCache });
+                    }
+                }
+
+                if (firebaseReady && db) {
+                    try {
+                        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', onlineRoomCode);
+                        const key = onlineRole === 'host' ? 'host.state' : 'guest.state';
+                        await updateDoc(ref, {
+                            rematchCount: observedRematchCount,
+                            [key]: duelP1Arena.serializeSnapshot()
+                        });
+                    } catch (e) {
+                        // Ignorar error transitorio
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (activeMode === 'solo') {
+                soloArena.setupHiDPICanvas();
+                soloArena.renderNextPreview();
+                renderEvolutionWheel();
+            } else if (activeMode) {
+                duelP1Arena.setupHiDPICanvas();
+                duelP2Arena.setupHiDPICanvas();
+                duelP1Arena.renderNextPreview();
+                duelP2Arena.renderNextPreview();
+            }
+        });
+
+        let lastTime = performance.now();
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (activeMode === 'solo') {
+                processKeyboardMovement(dt);
+                soloArena.step(dt, isMatchOver);
+                soloArena.render(isMatchOver);
+            } else if (activeMode) {
+                processKeyboardMovement(dt);
+
+                if (activeMode === 'ai' && aiController && !isMatchOver) {
+                    aiController.update(dt);
+                }
+
+                duelP1Arena.step(dt, isMatchOver);
+                duelP2Arena.step(dt, isMatchOver);
+
+                duelP1Arena.render(isMatchOver);
+                duelP2Arena.render(isMatchOver);
+
+                if (activeMode === 'online' && !isMatchOver) {
+                    pushOnlineState(false);
+                }
+
+                if (duelRule === 'timed' && !isMatchOver) {
+                    const waitingGuest = activeMode === 'online' && document.getElementById('duel-p2-waiting').classList.contains('visible');
+                    if (!waitingGuest) {
+                        duelTimeLeft = Math.max(0, duelTimeLeft - dt);
+                        const mins = Math.floor(duelTimeLeft / 60);
+                        const secs = Math.floor(duelTimeLeft % 60);
+                        document.getElementById('hud-timer-val').textContent =
+                            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                        if (duelTimeLeft <= 0) {
+                            finishDuelMatch('¡Tiempo agotado (3:00 min)!');
+                        }
+                    }
+                }
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            document.getElementById('menu-best-score').textContent = bestSoloScore.toLocaleString('es-ES');
+            buildSoloLegend();
+            renderEvolutionWheel();
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GachaGun Arena — Shooter 2D, Progresión & Gachapón</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-bg: #111827;
+      --rarity-common: #9ca3af;
+      --rarity-rare: #3b82f6;
+      --rarity-epic: #a855f7;
+      --rarity-legendary: #f59e0b;
+      --rarity-level: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Animaciones de cápsulas y destellos Gachapón de alta visibilidad */
+    @keyframes capsuleShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      20% { transform: translate(-5px, -4px) rotate(-8deg) scale(1.06); }
+      40% { transform: translate(5px, 3px) rotate(8deg) scale(1.08); }
+      60% { transform: translate(-4px, 4px) rotate(-6deg) scale(1.05); }
+      80% { transform: translate(4px, -3px) rotate(6deg) scale(1.07); }
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.35) translateY(30px) rotateY(90deg);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06) translateY(-4px) rotateY(0deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0) rotateY(0deg);
+      }
+    }
+
+    @keyframes spinRays {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    @keyframes pulseGlowLegendary {
+      0%, 100% {
+        box-shadow: 0 0 22px rgba(245, 158, 11, 0.7), inset 0 0 16px rgba(251, 191, 36, 0.35);
+        border-color: #fbbf24;
+      }
+      50% {
+        box-shadow: 0 0 42px rgba(251, 191, 36, 1), inset 0 0 24px rgba(253, 224, 71, 0.6);
+        border-color: #fef08a;
+      }
+    }
+
+    @keyframes pulseGlowEpic {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(168, 85, 247, 0.65), inset 0 0 14px rgba(192, 132, 252, 0.3);
+        border-color: #a855f7;
+      }
+      50% {
+        box-shadow: 0 0 34px rgba(192, 132, 252, 0.95), inset 0 0 20px rgba(216, 180, 254, 0.5);
+        border-color: #d8b4fe;
+      }
+    }
+
+    @keyframes toastSlideIn {
+      0% { opacity: 0; transform: translateY(-20px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-15px) scale(0.95); }
+    }
+
+    .capsule-shaking {
+      animation: capsuleShake 0.42s ease-in-out infinite;
+    }
+
+    .card-reveal {
+      animation: cardPopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .glow-legendary {
+      animation: pulseGlowLegendary 1.8s infinite;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.28), rgba(9, 13, 22, 0.96) 75%) !important;
+    }
+
+    .glow-epic {
+      animation: pulseGlowEpic 2.1s infinite;
+      background: radial-gradient(circle at top, rgba(168, 85, 247, 0.25), rgba(9, 13, 22, 0.96) 75%) !important;
+    }
+
+    .radial-rays-legendary {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220%;
+      height: 220%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(251, 191, 36, 0.22) 0deg 15deg,
+        transparent 15deg 30deg
+      );
+      animation: spinRays 12s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .radial-rays-epic {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 220%;
+      height: 220%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(168, 85, 247, 0.18) 0deg 18deg,
+        transparent 18deg 36deg
+      );
+      animation: spinRays 16s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .toast-anim {
+      animation: toastSlideIn 3.4s ease-in-out forwards;
+    }
+
+    /* Scrollbar personalizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b101d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      background-color: #070b14;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 select-none">
+
+  <!-- ==================== NOTIFICACIONES FLOTANTES (TOASTS) ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full"></div>
+
+  <!-- ==================== BARRA SUPERIOR FIJA ==================== -->
+  <header class="w-full bg-slate-900/95 border-b border-slate-800 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-30 shadow-lg shrink-0">
+    <!-- Logo y Nivel del Personaje -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex items-center justify-center shadow-md shadow-orange-500/30 shrink-0">
+        <svg class="w-5 h-5 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-display font-black text-sm sm:text-base tracking-wider bg-gradient-to-r from-white via-slate-200 to-amber-300 bg-clip-text text-transparent leading-tight">
+          GACHAGUN ARENA
+        </h1>
+        <!-- Mini Barra de Nivel y XP en Header -->
+        <div onclick="switchTab('progression')" title="Clic para abrir Progresión y Habilidades" class="cursor-pointer flex items-center gap-2 mt-0.5">
+          <span id="top-player-lvl" class="text-[11px] font-display font-extrabold text-emerald-400">NVL 1/20</span>
+          <div class="w-20 sm:w-28 h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+            <div id="top-xp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-200" style="width: 0%"></div>
+          </div>
+          <span id="top-xp-text" class="text-[10px] text-slate-400 hidden md:inline">0/100 XP</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación por Pestañas -->
+    <nav class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800 gap-1 order-3 lg:order-2 w-full lg:w-auto justify-center overflow-x-auto">
+      <button onclick="switchTab('menu')" id="tab-btn-menu" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0">
+        <span>🏠</span><span>Inicio</span>
+      </button>
+      <button onclick="switchTab('gacha')" id="tab-btn-gacha" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0">
+        <span>🎰</span><span>Gachapón</span>
+      </button>
+      <button onclick="switchTab('progression')" id="tab-btn-progression" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0">
+        <span>⚡</span><span>Progresión & Q/E</span>
+      </button>
+      <button onclick="switchTab('inventory')" id="tab-btn-inventory" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0">
+        <span>🎒</span><span>Arsenal</span>
+        <span id="nav-inv-count" class="text-[10px] bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded-md">1/15</span>
+      </button>
+      <button onclick="switchTab('combat')" id="tab-btn-combat" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 shrink-0">
+        <span>⚔️</span><span>Combate</span>
+      </button>
+    </nav>
+
+    <!-- Estado Global: Arma Equipada, Gemas y Audio -->
+    <div class="flex items-center gap-2 order-2 lg:order-3">
+      <!-- Arma Equipada Actual -->
+      <div onclick="switchTab('inventory')" title="Clic para cambiar de arma en el Arsenal" class="cursor-pointer bg-slate-950/90 hover:bg-slate-800/90 border border-slate-800 px-2.5 py-1 rounded-xl flex items-center gap-2 transition">
+        <span id="top-weapon-dot" class="w-2.5 h-2.5 rounded-full bg-gray-400 shrink-0"></span>
+        <div class="text-left leading-tight">
+          <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Equipada</div>
+          <div class="flex items-center gap-1">
+            <span id="top-weapon-name" class="text-xs font-bold text-gray-300 truncate max-w-[105px] sm:max-w-[140px]">Pistola Oxidada</span>
+            <span id="top-weapon-lvl" class="text-[10px] font-extrabold px-1 py-0.2 rounded bg-slate-800 text-amber-400">Nv.1</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contador de Gemas -->
+      <div class="bg-gradient-to-r from-cyan-950/90 to-blue-950/90 border border-cyan-500/40 px-2.5 py-1 rounded-xl flex items-center gap-1.5 shadow-inner">
+        <span class="text-sm sm:text-base">💎</span>
+        <div class="leading-tight">
+          <div class="text-[9px] uppercase tracking-wider text-cyan-300/80 font-semibold">Gemas</div>
+          <div id="top-gems-display" class="font-display font-extrabold text-xs sm:text-sm text-cyan-300">1000</div>
+        </div>
+      </div>
+
+      <!-- Botón Silenciar / Activar Audio -->
+      <button id="btn-audio-toggle" onclick="toggleAudio()" title="Activar o silenciar efectos de sonido" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+        <span id="audio-icon" class="text-sm">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL DE VISTAS ==================== -->
+  <main class="flex-1 relative overflow-hidden w-full">
+
+    <!-- ==================== 1. PESTAÑA: MENÚ PRINCIPAL ==================== -->
+    <section id="view-menu" class="view-section w-full h-full overflow-y-auto p-4 sm:p-6 flex flex-col items-center justify-start">
+      <div class="max-w-5xl w-full space-y-5 my-auto">
+
+        <!-- Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 border border-slate-800 p-6 sm:p-8 shadow-2xl">
+          <div class="absolute -right-16 -top-16 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="space-y-3.5 text-center lg:text-left max-w-xl">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                ⚡ Shooter 2D + 20 Niveles + Gachapón con Pity
+              </span>
+              <h2 class="font-display text-2xl sm:text-4xl font-black text-white leading-tight">
+                Sube de Nivel. Desbloquea Poderes. <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-amber-400">Domina la Arena.</span>
+              </h2>
+              <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                Combate contra oleadas infinitas para ganar <strong>XP y Gemas</strong>. Sube hasta el <strong>Nivel 20</strong> para obtener hasta <strong>5.000 gemas</strong> extra, 5 armas exclusivas de nivel y 4 habilidades activas para equipar en <strong>[Q]</strong> y <strong>[E]</strong>.
+              </p>
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+                <button onclick="switchTab('combat')" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-emerald-500/25 transform hover:-translate-y-0.5 transition flex items-center gap-2">
+                  <span>⚔️</span> ¡ENTRAR AL COMBATE!
+                </button>
+                <button onclick="switchTab('gacha')" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-amber-500/25 transform hover:-translate-y-0.5 transition flex items-center gap-2">
+                  <span>🎰</span> GACHAPÓN
+                </button>
+                <button onclick="switchTab('progression')" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-display font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                  <span>⚡</span> HABILIDADES Q/E
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjeta Vista Previa del Arma Equipada -->
+            <div id="menu-equipped-card" class="w-full max-w-sm rounded-2xl bg-slate-950/90 border-2 border-slate-700 p-4 shadow-xl space-y-3">
+              <!-- Rellenado dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Estadísticas y Ranuras Q/E Activas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Estadísticas del Jugador -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-3.5">
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-200 flex items-center gap-2">
+              <span>📊</span> Progreso del Comandante
+            </h3>
+            <div class="grid grid-cols-4 gap-2">
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] text-slate-400 font-semibold">Nivel</div>
+                <div id="stat-player-lvl" class="font-display font-black text-lg sm:text-xl text-emerald-400 mt-0.5">1</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] text-slate-400 font-semibold">Oleada</div>
+                <div id="stat-best-wave" class="font-display font-black text-lg sm:text-xl text-amber-400 mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] text-slate-400 font-semibold">Bajas</div>
+                <div id="stat-total-kills" class="font-display font-black text-lg sm:text-xl text-rose-400 mt-0.5">0</div>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5 text-center">
+                <div class="text-[10px] text-slate-400 font-semibold">Arsenal</div>
+                <div id="stat-unlocked-weapons" class="font-display font-black text-lg sm:text-xl text-cyan-400 mt-0.5">1/15</div>
+              </div>
+            </div>
+
+            <!-- Resumen Ranuras Q y E -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1" id="menu-skills-preview">
+              <!-- Rellenado dinámicamente -->
+            </div>
+          </div>
+
+          <!-- Guía de Controles y Enemigos -->
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-3.5">
+            <h3 class="font-display font-bold text-sm sm:text-base text-slate-200 flex items-center gap-2">
+              <span>🎮</span> Controles y Amenazas
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 font-mono font-bold text-cyan-300">WASD / ◀▲▼▶</span>
+                <span class="text-slate-300">Moverse</span>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-800 font-mono font-bold text-amber-300">Ratón + Clic</span>
+                <span class="text-slate-300">Disparar</span>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-500/40 font-mono font-bold text-emerald-300">Tecla [Q]</span>
+                <span class="text-slate-300">Habilidad 1</span>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-purple-950 border border-purple-500/40 font-mono font-bold text-purple-300">Tecla [E]</span>
+                <span class="text-slate-300">Habilidad 2</span>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="w-3 h-3 bg-rose-500 inline-block rounded-xs shrink-0"></span>
+                <span class="text-slate-300"><strong>Normal / Rápido</strong></span>
+              </div>
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2 flex items-center gap-2">
+                <span class="w-3 h-3 bg-purple-500 rotate-45 inline-block shrink-0"></span>
+                <span class="text-slate-300"><strong>Tanque / Jefe (x5)</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PESTAÑA: GACHAPÓN (ALTA VISIBILIDAD + PITY) ==================== -->
+    <section id="view-gacha" class="view-section hidden w-full h-full overflow-y-auto p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-5 pb-8">
+
+        <!-- Cabecera, Tabla de Probabilidades y Contadores Pity -->
+        <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/80 to-slate-900 border border-slate-800 p-5 shadow-xl space-y-4">
+          <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="space-y-1 text-center lg:text-left">
+              <h2 class="font-display text-2xl sm:text-3xl font-black text-white flex items-center justify-center lg:justify-start gap-2.5">
+                <span>🎰</span> CÁMARA DE INVOCACIÓN CUÁNTICA
+              </h2>
+              <p class="text-slate-300 text-xs sm:text-sm">
+                Invoca armas de 4 rarezas. Las repetidas suben de nivel automáticamente (<strong>+15% daño/nivel</strong>).
+              </p>
+            </div>
+
+            <!-- Tabla de Probabilidades Visible -->
+            <div class="bg-slate-950/95 border border-slate-800 rounded-2xl p-3 w-full lg:w-auto">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5 text-center lg:text-left">
+                Probabilidades Oficiales del Banner
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+                <div class="px-2.5 py-1.5 rounded-xl bg-gray-500/20 border border-gray-400/50 text-gray-200 flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>Común</span>
+                  <span class="font-display">60%</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-blue-500/20 border border-blue-400/60 text-blue-200 flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>Rara</span>
+                  <span class="font-display">25%</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-purple-500/25 border border-purple-400/80 text-purple-200 flex items-center justify-between gap-2 shadow-sm shadow-purple-500/20">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Épica</span>
+                  <span class="font-display">12%</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 flex items-center justify-between gap-2 shadow-sm shadow-amber-500/30">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Legendaria</span>
+                  <span class="font-display">3%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicadores de Piedad (Pity System) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="bg-purple-950/40 border border-purple-500/40 rounded-2xl px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">🟣</span>
+                <div>
+                  <div class="text-xs font-bold text-purple-200">Piedad Épica+ Garantizada</div>
+                  <div class="text-[11px] text-purple-300/80">1 Épica o Legendaria cada 10 tiradas</div>
+                </div>
+              </div>
+              <div class="font-display font-black text-sm sm:text-base text-purple-300 bg-purple-950/90 px-3 py-1 rounded-xl border border-purple-500/40">
+                <span id="pity-epic-counter">0</span> / 10
+              </div>
+            </div>
+
+            <div class="bg-amber-950/40 border border-amber-500/50 rounded-2xl px-4 py-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="text-lg">👑</span>
+                <div>
+                  <div class="text-xs font-bold text-amber-200">Piedad Legendaria Garantizada</div>
+                  <div class="text-[11px] text-amber-300/80">1 Legendaria asegurada cada 30 tiradas</div>
+                </div>
+              </div>
+              <div class="font-display font-black text-sm sm:text-base text-amber-300 bg-amber-950/90 px-3 py-1 rounded-xl border border-amber-500/50">
+                <span id="pity-legendary-counter">0</span> / 30
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Botones de Tirada -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <button id="btn-pull-1" onclick="triggerGachaPull(1)" class="group relative px-7 py-3.5 rounded-2xl bg-gradient-to-b from-cyan-400 to-blue-600 hover:from-cyan-300 hover:to-blue-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-display font-black shadow-lg shadow-blue-600/30 transform hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-3">
+            <span class="text-2xl group-hover:rotate-12 transition-transform">🔮</span>
+            <div class="text-left">
+              <div class="text-sm sm:text-base leading-tight">TIRAR x1</div>
+              <div class="text-xs font-sans font-extrabold text-slate-900">100 Gemas 💎</div>
+            </div>
+          </button>
+
+          <button id="btn-pull-10" onclick="triggerGachaPull(10)" class="group relative px-8 py-3.5 rounded-2xl bg-gradient-to-b from-amber-300 via-orange-500 to-rose-600 hover:from-amber-200 hover:via-orange-400 hover:to-rose-500 disabled:opacity-40 disabled:pointer-events-none text-slate-950 font-display font-black shadow-lg shadow-orange-500/35 transform hover:-translate-y-0.5 active:translate-y-0 transition flex items-center gap-3">
+            <span class="absolute -top-2.5 right-3 bg-emerald-400 text-slate-950 text-[10px] font-sans font-black px-2 py-0.5 rounded-full shadow">
+              ÉPICA+ GARANTIZADA
+            </span>
+            <span class="text-2xl group-hover:scale-110 transition-transform">✨</span>
+            <div class="text-left">
+              <div class="text-sm sm:text-base leading-tight">TIRAR x10</div>
+              <div class="text-xs font-sans font-extrabold text-slate-900">900 Gemas 💎</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Aviso si faltan gemas -->
+        <div id="gacha-message" class="hidden text-center text-sm font-bold text-rose-300 bg-rose-950/70 border border-rose-500/50 py-2.5 px-4 rounded-xl max-w-lg mx-auto">
+          ¡No tienes suficientes gemas! Combate en la Arena o sube de nivel para ganar más gemas.
+        </div>
+
+        <!-- Escenario de Animación y Resultados del Gachapón (Alta Visibilidad) -->
+        <div id="gacha-stage" class="min-h-[340px] rounded-3xl bg-slate-900/95 border-2 border-slate-800 p-5 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden shadow-2xl">
+          <!-- Estado Inicial -->
+          <div id="gacha-idle-state" class="text-center space-y-3 py-8">
+            <div class="w-20 h-20 mx-auto rounded-full bg-slate-800 border-2 border-dashed border-amber-400/50 flex items-center justify-center text-4xl shadow-inner">
+              📦
+            </div>
+            <h3 class="font-display font-bold text-lg text-white">Cámara Lista para Invocar</h3>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+              Pulsa <strong>Tirar x1</strong> o <strong>Tirar x10</strong>. Las cápsulas Épicas y Legendarias emitirán haces de luz radiantes al abrirse.
+            </p>
+          </div>
+
+          <!-- Animación de Apertura de Cápsulas -->
+          <div id="gacha-anim-state" class="hidden flex-col items-center justify-center space-y-5 py-8 w-full">
+            <div id="gacha-capsules-container" class="flex flex-wrap items-center justify-center gap-4 max-w-3xl">
+              <!-- Cápsulas animadas generadas por JS -->
+            </div>
+            <div id="gacha-anim-label" class="font-display font-black text-sm sm:text-base tracking-widest uppercase text-amber-300 animate-pulse">
+              Abriendo cápsulas cuánticas...
+            </div>
+          </div>
+
+          <!-- Resultados Revelados con Scroll Fluido y Rayos Radiales -->
+          <div id="gacha-results-state" class="hidden w-full space-y-4 z-10">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-black text-sm sm:text-base text-white">
+                  🎉 Armas Invocadas
+                </h3>
+                <span id="gacha-best-pull-badge" class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <button onclick="switchTab('inventory')" class="text-xs font-bold text-cyan-400 hover:text-cyan-300 bg-cyan-950/60 border border-cyan-500/30 px-3 py-1.5 rounded-xl transition">
+                Ver en Arsenal →
+              </button>
+            </div>
+
+            <!-- Cuadrícula con scroll suave si se necesita en pantallas pequeñas -->
+            <div id="gacha-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5 max-h-[540px] overflow-y-auto p-1">
+              <!-- Tarjetas de armas obtenidas -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Catálogo Completo del Banner Visible -->
+        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="font-display font-bold text-base text-white flex items-center gap-2">
+                <span>📜</span> Catálogo del Banner (10 Armas Obtenibles)
+              </h3>
+              <p class="text-xs text-slate-400">Todas las armas disponibles en este banner clasificadas por su rareza y probabilidad.</p>
+            </div>
+          </div>
+          <div id="gacha-banner-catalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 3. PESTAÑA: PROGRESIÓN Y HABILIDADES Q / E ==================== -->
+    <section id="view-progression" class="view-section hidden w-full h-full overflow-y-auto p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-6 pb-8">
+
+        <!-- Cabecera Nivel del Personaje y Barra XP -->
+        <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-emerald-950/50 to-slate-900 border border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex items-center gap-3">
+                <span id="prog-level-badge" class="px-3.5 py-1 rounded-xl bg-emerald-500 text-slate-950 font-display font-black text-sm sm:text-base">
+                  NIVEL 1 / 20
+                </span>
+                <h2 class="font-display text-xl sm:text-2xl font-black text-white">
+                  PROGRESIÓN Y HABILIDADES
+                </h2>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300">
+                Gana XP derrotando enemigos en la Arena. Cada nivel otorga <strong>+5 HP Máx</strong> y mejora tu velocidad.
+              </p>
+            </div>
+
+            <!-- Bonificaciones actuales del personaje -->
+            <div class="flex items-center gap-3 bg-slate-950/90 border border-slate-800 px-4 py-3 rounded-2xl">
+              <div class="text-center">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Vida Máx</div>
+                <div id="prog-stat-hp" class="font-display font-black text-base text-emerald-400">100 HP</div>
+              </div>
+              <div class="h-7 w-px bg-slate-800"></div>
+              <div class="text-center">
+                <div class="text-[10px] text-slate-400 uppercase font-bold">Velocidad</div>
+                <div id="prog-stat-spd" class="font-display font-black text-base text-cyan-400">270</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra de Progreso XP Detallada -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-emerald-300">Experiencia Actual</span>
+              <span id="prog-xp-label" class="font-display text-slate-200">0 / 100 XP</span>
+            </div>
+            <div class="w-full h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+              <div id="prog-xp-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ranuras de Equipamiento Activo [Q] y [E] -->
+        <div class="rounded-3xl bg-slate-900/95 border border-slate-800 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                <span>🎮</span> Ranuras de Habilidades Activas ([Q] y [E])
+              </h3>
+              <p class="text-xs text-slate-400">
+                Equipa hasta 2 habilidades desbloqueadas para usarlas en combate pulsando las teclas <strong>Q</strong> y <strong>E</strong>.
+              </p>
+            </div>
+            <button onclick="swapSkillSlots()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition flex items-center gap-1.5">
+              <span>⇄</span> Intercambiar Q ↔ E
+            </button>
+          </div>
+
+          <!-- Dos Ranuras Principales Q y E -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="skill-slots-container">
+            <!-- Rellenado dinámicamente -->
+          </div>
+
+          <!-- Lista de las 4 Habilidades Desbloqueables (Niveles 5, 10, 15, 20) -->
+          <div class="pt-2">
+            <h4 class="text-xs uppercase tracking-wider font-bold text-slate-400 mb-3">
+              Habilidades de Hito (Niveles 5, 10, 15 y 20)
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" id="skills-catalog-grid">
+              <!-- Rellenado dinámicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Ruta Completa de Niveles 1 al 20 -->
+        <div class="rounded-3xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+              <span>🗺️</span> Ruta de Recompensas (Nivel 1 → Nivel 20)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Desbloquea 5 armas exclusivas por nivel y recibe <strong>500, 1000, 1500 y 2000 gemas</strong> en los hitos cada 5 niveles.
+            </p>
+          </div>
+          <div id="progression-roadmap-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+            <!-- Tarjetas de Nivel 1 a 20 -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 4. PESTAÑA: ARSENAL E INVENTARIO (15 ARMAS) ==================== -->
+    <section id="view-inventory" class="view-section hidden w-full h-full overflow-y-auto p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-6 pb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 p-4 sm:p-5 rounded-2xl">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-black text-white flex items-center gap-2">
+              <span>🎒</span> ARSENAL COMPLETO (15 ARMAS)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Haz clic en cualquier arma desbloqueada para equiparla. Incluye <strong>10 Armas de Gachapón</strong> y <strong>5 Armas de Progresión</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400 font-semibold">Desbloqueadas:</span>
+            <span id="inv-progress-badge" class="font-display font-bold text-sm px-3 py-1 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              1 / 15
+            </span>
+          </div>
+        </div>
+
+        <!-- Sección 1: Armas de Progresión por Nivel (5 Armas) -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-display font-bold text-xs">
+              ⚡ ARMAS DE PROGRESIÓN (DESBLOQUEO POR NIVEL)
+            </span>
+          </div>
+          <div id="inventory-level-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Sección 2: Armas de Gachapón (10 Armas) -->
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-display font-bold text-xs">
+              🎰 ARMAS DE GACHAPÓN (SUBEN DE NIVEL CON DUPLICADOS)
+            </span>
+          </div>
+          <div id="inventory-gacha-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+            <!-- Rellenado dinámicamente -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PESTAÑA: COMBATE (ARENA 2D) ==================== -->
+    <section id="view-combat" class="view-section hidden w-full h-full relative bg-slate-950">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- HUD Superior de Combate -->
+      <div class="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2.5 pointer-events-none z-10">
+        <!-- Barra de Vida y XP del Jugador -->
+        <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 shadow-xl min-w-[220px] sm:min-w-[260px] space-y-2">
+          <div>
+            <div class="flex items-center justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300 flex items-center gap-1.5">❤️ INTEGRIDAD</span>
+              <span id="hud-hp-text" class="font-display text-emerald-400">100 / 100</span>
+            </div>
+            <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+              <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-150" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Barra de Nivel y XP en Combate -->
+          <div>
+            <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+              <span id="hud-lvl-label" class="font-display text-cyan-300">NVL 1 / 20</span>
+              <span id="hud-xp-text" class="text-slate-400">0 / 100 XP</span>
+            </div>
+            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+              <div id="hud-xp-bar" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-400 rounded-full transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contador de Oleada y Puntuación -->
+        <div class="bg-slate-900/90 backdrop-blur-md border border-slate-700/80 rounded-2xl px-4 py-2.5 shadow-xl flex items-center gap-4 sm:gap-5">
+          <div class="text-center">
+            <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Oleada</div>
+            <div id="hud-wave" class="font-display font-black text-lg sm:text-2xl text-white leading-none mt-0.5">1</div>
+          </div>
+          <div class="h-7 w-px bg-slate-800"></div>
+          <div class="text-center">
+            <div class="text-[10px] uppercase tracking-wider text-cyan-400 font-bold">Puntos</div>
+            <div id="hud-score" class="font-display font-black text-lg sm:text-2xl text-white leading-none mt-0.5">0</div>
+          </div>
+          <div class="h-7 w-px bg-slate-800"></div>
+          <div class="text-center">
+            <div class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">Enemigos</div>
+            <div id="hud-enemies-left" class="font-display font-black text-lg sm:text-2xl text-rose-300 leading-none mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Botón Retirarse / Volver al Menú -->
+        <button onclick="abortCombatToMenu()" class="pointer-events-auto bg-slate-900/90 hover:bg-rose-950/90 border border-slate-700 hover:border-rose-500/50 text-slate-200 hover:text-rose-200 px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-xl transition flex items-center gap-1.5">
+          <span>🚪</span> Salir al Menú
+        </button>
+      </div>
+
+      <!-- HUD Inferior de Habilidades [Q] y [E] -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 sm:gap-4 pointer-events-none z-10">
+        <!-- Indicador Habilidad Q -->
+        <div id="hud-skill-q" class="bg-slate-900/90 backdrop-blur-md border-2 border-slate-700 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center gap-3 min-w-[165px] sm:min-w-[195px] relative overflow-hidden">
+          <div id="hud-skill-q-cd-overlay" class="absolute inset-0 bg-slate-950/80 transition-all duration-75" style="height: 0%"></div>
+          <div class="relative z-10 w-9 h-9 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-lg font-display font-black text-emerald-300 shrink-0">
+            Q
+          </div>
+          <div class="relative z-10 leading-tight">
+            <div id="hud-skill-q-name" class="text-xs font-bold text-slate-200">Ranura Vacía</div>
+            <div id="hud-skill-q-status" class="text-[10px] font-display font-bold text-slate-400 mt-0.5">Nvl. 5 req.</div>
+          </div>
+        </div>
+
+        <!-- Indicador Habilidad E -->
+        <div id="hud-skill-e" class="bg-slate-900/90 backdrop-blur-md border-2 border-slate-700 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center gap-3 min-w-[165px] sm:min-w-[195px] relative overflow-hidden">
+          <div id="hud-skill-e-cd-overlay" class="absolute inset-0 bg-slate-950/80 transition-all duration-75" style="height: 0%"></div>
+          <div class="relative z-10 w-9 h-9 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center text-lg font-display font-black text-purple-300 shrink-0">
+            E
+          </div>
+          <div class="relative z-10 leading-tight">
+            <div id="hud-skill-e-name" class="text-xs font-bold text-slate-200">Ranura Vacía</div>
+            <div id="hud-skill-e-status" class="text-[10px] font-display font-bold text-slate-400 mt-0.5">Nvl. 10 req.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Anuncio de Nueva Oleada -->
+      <div id="wave-announcement" class="pointer-events-none absolute inset-x-0 top-28 flex justify-center z-10 opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900/90 border border-amber-500/50 px-6 py-2 rounded-full shadow-2xl">
+          <span id="wave-announcement-text" class="font-display font-black text-sm sm:text-lg tracking-widest text-amber-300 uppercase">
+            OLEADA 1
+          </span>
+        </div>
+      </div>
+
+      <!-- Pantalla Modal de GAME OVER -->
+      <div id="gameover-modal" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-md z-20 flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-slate-900 border-2 border-rose-500/50 rounded-3xl p-6 sm:p-7 text-center space-y-5 shadow-2xl">
+          <div class="space-y-1.5">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-3xl">
+              💀
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-black text-rose-400 tracking-wide">GAME OVER</h2>
+            <p class="text-xs text-slate-400">
+              Conservas todo tu nivel, experiencia, habilidades, armas y gemas ganadas.
+            </p>
+          </div>
+
+          <!-- Resumen de la Partida -->
+          <div class="grid grid-cols-2 gap-2.5 bg-slate-950/90 border border-slate-800 p-3.5 rounded-2xl text-center">
+            <div>
+              <div class="text-[11px] text-slate-400">Oleada Alcanzada</div>
+              <div id="go-wave" class="font-display font-black text-lg text-amber-400">1</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Enemigos Abatidos</div>
+              <div id="go-kills" class="font-display font-black text-lg text-rose-400">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">XP Ganada</div>
+              <div id="go-xp" class="font-display font-black text-lg text-emerald-400">+0 XP</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-slate-400">Gemas Ganadas</div>
+              <div id="go-gems" class="font-display font-black text-lg text-cyan-400">+0 💎</div>
+            </div>
+          </div>
+
+          <!-- Acciones Post-Partida -->
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button onclick="startNewCombat()" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-display font-black text-xs shadow-lg transition">
+              🔄 REINTENTAR
+            </button>
+            <button onclick="switchTab('gacha')" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-display font-black text-xs shadow-lg transition">
+              🎰 GACHAPÓN
+            </button>
+          </div>
+          <div class="flex gap-2.5">
+            <button onclick="switchTab('progression')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-bold transition">
+              ⚡ Habilidades Q/E
+            </button>
+            <button onclick="switchTab('menu')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+              🏠 Menú Principal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== LÓGICA COMPLETA DEL JUEGO ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. CONFIGURACIÓN DE RAREZAS Y CATÁLOGO DE 15 ARMAS (10 GACHA + 5 NIVEL)
+     * =========================================================================
+     */
+    const RARITY_CONFIG = {
+      common: {
+        id: 'common',
+        label: 'Común',
+        prob: 0.60,
+        color: '#9ca3af',
+        textClass: 'text-gray-200',
+        borderClass: 'border-gray-500/70',
+        bgClass: 'bg-gray-500/20',
+        badgeBg: 'bg-gray-600 text-white',
+        glowClass: ''
+      },
+      rare: {
+        id: 'rare',
+        label: 'Rara',
+        prob: 0.25,
+        color: '#3b82f6',
+        textClass: 'text-blue-300',
+        borderClass: 'border-blue-500/80',
+        bgClass: 'bg-blue-500/20',
+        badgeBg: 'bg-blue-600 text-white',
+        glowClass: ''
+      },
+      epic: {
+        id: 'epic',
+        label: 'Épica',
+        prob: 0.12,
+        color: '#a855f7',
+        textClass: 'text-purple-200',
+        borderClass: 'border-purple-400',
+        bgClass: 'bg-purple-500/25',
+        badgeBg: 'bg-purple-600 text-white shadow shadow-purple-500/50',
+        glowClass: 'glow-epic'
+      },
+      legendary: {
+        id: 'legendary',
+        label: 'Legendaria',
+        prob: 0.03,
+        color: '#f59e0b',
+        textClass: 'text-amber-200',
+        borderClass: 'border-amber-400',
+        bgClass: 'bg-amber-500/25',
+        badgeBg: 'bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-black shadow shadow-amber-500/50',
+        glowClass: 'glow-legendary'
+      },
+      level: {
+        id: 'level',
+        label: 'Progresión',
+        prob: 0,
+        color: '#10b981',
+        textClass: 'text-emerald-300',
+        borderClass: 'border-emerald-500/80',
+        bgClass: 'bg-emerald-500/20',
+        badgeBg: 'bg-emerald-500 text-slate-950 font-black',
+        glowClass: ''
+      }
+    };
+
+    // 10 Armas del Gachapón + 5 Armas Exclusivas de Nivel = 15 Armas
+    const WEAPONS_CATALOG = [
+      // --- ARMAS DE GACHAPÓN (10) ---
+      {
+        id: 'rusty_pistol',
+        source: 'gacha',
+        name: 'Pistola Oxidada',
+        rarity: 'common',
+        icon: '🔫',
+        baseDamage: 18,
+        fireRate: 3.6,
+        bulletSpeed: 620,
+        projectiles: 1,
+        spread: 0.04,
+        bulletColor: '#cbd5e1',
+        bulletRadius: 4,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Arma inicial fiable con disparo único.'
+      },
+      {
+        id: 'scrap_carbine',
+        source: 'gacha',
+        name: 'Carabina de Chatarra',
+        rarity: 'common',
+        icon: '🛠️',
+        baseDamage: 15,
+        fireRate: 5.6,
+        bulletSpeed: 680,
+        projectiles: 1,
+        spread: 0.08,
+        bulletColor: '#a3e635',
+        bulletRadius: 3.5,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Ensamblada con piezas recicladas. Alta cadencia.'
+      },
+      {
+        id: 'sawed_off',
+        source: 'gacha',
+        name: 'Recortada Casera',
+        rarity: 'common',
+        icon: '💥',
+        baseDamage: 12,
+        fireRate: 1.7,
+        bulletSpeed: 540,
+        projectiles: 4,
+        spread: 0.28,
+        bulletColor: '#fb923c',
+        bulletRadius: 3.5,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.1,
+        desc: 'Dispara 4 perdigones a corta distancia.'
+      },
+      {
+        id: 'tactical_smg',
+        source: 'gacha',
+        name: 'Subfusil Táctico',
+        rarity: 'rare',
+        icon: '⚡',
+        baseDamage: 16,
+        fireRate: 8.6,
+        bulletSpeed: 760,
+        projectiles: 1,
+        spread: 0.07,
+        bulletColor: '#38bdf8',
+        bulletRadius: 3.8,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Ráfaga automática veloz de precisión media.'
+      },
+      {
+        id: 'heavy_burst',
+        source: 'gacha',
+        name: 'Rifle de Ráfaga Pesado',
+        rarity: 'rare',
+        icon: '🎯',
+        baseDamage: 25,
+        fireRate: 3.3,
+        bulletSpeed: 840,
+        projectiles: 2,
+        spread: 0.05,
+        bulletColor: '#60a5fa',
+        bulletRadius: 4.5,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.6,
+        desc: 'Dispara dos proyectiles paralelos de alto calibre.'
+      },
+      {
+        id: 'combat_shotgun',
+        source: 'gacha',
+        name: 'Escopeta de Combate',
+        rarity: 'rare',
+        icon: '🛡️',
+        baseDamage: 16,
+        fireRate: 2.2,
+        bulletSpeed: 640,
+        projectiles: 5,
+        spread: 0.24,
+        bulletColor: '#2dd4bf',
+        bulletRadius: 4,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.2,
+        desc: 'Abanico preciso de 5 postas energéticas.'
+      },
+      {
+        id: 'plasma_shotgun',
+        source: 'gacha',
+        name: 'Escopeta de Plasma',
+        rarity: 'epic',
+        icon: '🟣',
+        baseDamage: 24,
+        fireRate: 2.4,
+        bulletSpeed: 710,
+        projectiles: 6,
+        spread: 0.26,
+        bulletColor: '#e879f9',
+        bulletRadius: 5,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.3,
+        desc: 'Libera 6 esferas de plasma morado sobrecalentado.'
+      },
+      {
+        id: 'vulcan_minigun',
+        source: 'gacha',
+        name: 'Rotativa Vulcan',
+        rarity: 'epic',
+        icon: '🔥',
+        baseDamage: 17,
+        fireRate: 13.8,
+        bulletSpeed: 860,
+        projectiles: 1,
+        spread: 0.12,
+        bulletColor: '#c084fc',
+        bulletRadius: 4.2,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Torrente continuo de proyectiles hiperacelerados.'
+      },
+      {
+        id: 'orbital_laser',
+        source: 'gacha',
+        name: 'Cañón Láser Orbital',
+        rarity: 'legendary',
+        icon: '☀️',
+        baseDamage: 74,
+        fireRate: 2.7,
+        bulletSpeed: 1180,
+        projectiles: 1,
+        spread: 0.01,
+        bulletColor: '#fbbf24',
+        bulletRadius: 6.5,
+        piercing: true,
+        explosive: false,
+        maxLife: 1.6,
+        desc: 'Haz dorado perforante que atraviesa filas enteras.'
+      },
+      {
+        id: 'omega_storm',
+        source: 'gacha',
+        name: 'Tormenta Estelar Omega',
+        rarity: 'legendary',
+        icon: '👑',
+        baseDamage: 27,
+        fireRate: 6.6,
+        bulletSpeed: 930,
+        projectiles: 5,
+        spread: 0.19,
+        bulletColor: '#fde047',
+        bulletRadius: 5,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Lluvia estelar de 5 proyectiles a gran velocidad.'
+      },
+
+      // --- ARMAS EXCLUSIVAS DE PROGRESIÓN POR NIVEL (5) ---
+      {
+        id: 'recruit_carbine',
+        source: 'level',
+        unlockLevel: 2,
+        name: 'Carabina de Recluta',
+        rarity: 'level',
+        icon: '🎖️',
+        baseDamage: 20,
+        fireRate: 4.2,
+        bulletSpeed: 760,
+        projectiles: 2,
+        spread: 0.04,
+        bulletColor: '#34d399',
+        bulletRadius: 4,
+        piercing: false,
+        explosive: false,
+        maxLife: 1.5,
+        desc: 'Desbloqueada al Nvl. 2. Ráfaga precisa de 2 balas.'
+      },
+      {
+        id: 'plasma_flamethrower',
+        source: 'level',
+        unlockLevel: 6,
+        name: 'Lanzallamas de Plasma',
+        rarity: 'level',
+        icon: '🌋',
+        baseDamage: 11,
+        fireRate: 16.0,
+        bulletSpeed: 460,
+        projectiles: 3,
+        spread: 0.34,
+        bulletColor: '#fb7185',
+        bulletRadius: 5.5,
+        piercing: true,
+        explosive: false,
+        maxLife: 0.42, // Corto alcance continuo
+        desc: 'Desbloqueada al Nvl. 6. Cono de fuego continuo de corto alcance.'
+      },
+      {
+        id: 'gauss_piercer',
+        source: 'level',
+        unlockLevel: 9,
+        name: 'Rifle Gauss Perforante',
+        rarity: 'level',
+        icon: '💠',
+        baseDamage: 62,
+        fireRate: 2.3,
+        bulletSpeed: 1280,
+        projectiles: 1,
+        spread: 0.01,
+        bulletColor: '#22d3ee',
+        bulletRadius: 5,
+        piercing: true,
+        explosive: false,
+        maxLife: 1.6,
+        desc: 'Desbloqueada al Nvl. 9. Proyectiles hipersónicos que atraviesan enemigos.'
+      },
+      {
+        id: 'frag_cannon',
+        source: 'level',
+        unlockLevel: 13,
+        name: 'Cañón de Fragmentación',
+        rarity: 'level',
+        icon: '💣',
+        baseDamage: 56,
+        fireRate: 1.9,
+        bulletSpeed: 640,
+        projectiles: 1,
+        spread: 0.05,
+        bulletColor: '#f97316',
+        bulletRadius: 7,
+        piercing: false,
+        explosive: true, // Daño en área al impactar
+        explosionRadius: 95,
+        maxLife: 1.6,
+        desc: 'Desbloqueada al Nvl. 13. Proyectiles explosivos con daño en área.'
+      },
+      {
+        id: 'quantum_annihilator',
+        source: 'level',
+        unlockLevel: 18,
+        name: 'Aniquilador Cuántico',
+        rarity: 'level',
+        icon: '❇️',
+        baseDamage: 48,
+        fireRate: 4.5,
+        bulletSpeed: 1100,
+        projectiles: 3,
+        spread: 0.09,
+        bulletColor: '#10b981',
+        bulletRadius: 5.5,
+        piercing: true,
+        explosive: false,
+        maxLife: 1.6,
+        desc: 'Desbloqueada al Nvl. 18. Haz triple devastador de energía esmeralda.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. CATÁLOGO DE HABILIDADES ACTIVAS [Q] Y [E] + HITOS DE NIVEL
+     * =========================================================================
+     */
+    const SKILLS_CATALOG = [
+      {
+        id: 'phase_dash',
+        name: 'Impulso Fase',
+        unlockLevel: 5,
+        gemReward: 500,
+        cooldown: 5.0,
+        icon: '💨',
+        color: '#38bdf8',
+        desc: 'Dash ultrarrápido hacia el cursor con invulnerabilidad breve y onda de choque que daña enemigos cercanos.'
+      },
+      {
+        id: 'cryo_emp',
+        name: 'Nova Criogénica PEM',
+        unlockLevel: 10,
+        gemReward: 1000,
+        cooldown: 8.5,
+        icon: '❄️',
+        color: '#22d3ee',
+        desc: 'Libera un anillo expansivo helado que inflige daño en área y congela/ralentiza un 70% a todos los enemigos.'
+      },
+      {
+        id: 'war_overdrive',
+        name: 'Sobrecarga Bélica',
+        unlockLevel: 15,
+        gemReward: 1500,
+        cooldown: 12.0,
+        duration: 5.0,
+        icon: '🔥',
+        color: '#f59e0b',
+        desc: 'Durante 5s obtienes +60% cadencia de disparo, +35% velocidad de movimiento y lanzas micro-misiles automáticos.'
+      },
+      {
+        id: 'orbital_singularity',
+        name: 'Singularidad Orbital',
+        unlockLevel: 20,
+        gemReward: 2000,
+        cooldown: 14.0,
+        duration: 4.0,
+        icon: '🌀',
+        color: '#a855f7',
+        desc: 'Invoca un agujero negro en la posición del ratón durante 4s que atrae y pulveriza a todos los enemigos cercanos.'
+      }
+    ];
+
+    // Tabla de XP necesaria para pasar al siguiente nivel (Niveles 1 al 20)
+    const MAX_PLAYER_LEVEL = 20;
+    function getXpRequiredForNextLevel(level) {
+      if (level >= MAX_PLAYER_LEVEL) return 0;
+      return Math.round(90 + (level - 1) * 45 + Math.pow(level - 1, 1.45) * 18);
+    }
+
+    /**
+     * =========================================================================
+     * 3. ESTADO GLOBAL DEL JUGADOR
+     * =========================================================================
+     */
+    const gameState = {
+      gems: 1000,
+      playerLevel: 1,
+      playerXp: 0,
+      equippedWeaponId: 'rusty_pistol',
+      // { weaponId: nivelDeArma }
+      ownedWeapons: {
+        rusty_pistol: 1
+      },
+      // Habilidades desbloqueadas y ranuras Q / E
+      unlockedSkills: [],
+      equippedSkills: {
+        Q: null,
+        E: null
+      },
+      // Contadores de Pity (Piedad) del Gachapón
+      pityEpic: 0,       // Garantiza Épica+ a las 10 tiradas
+      pityLegendary: 0,  // Garantiza Legendaria a las 30 tiradas
+      bestWave: 0,
+      totalKills: 0,
+      soundEnabled: true,
+      currentTab: 'menu',
+      isPullingGacha: false
+    };
+
+    function getPlayerMaxHp() {
+      return 100 + (gameState.playerLevel - 1) * 5;
+    }
+
+    function getPlayerBaseSpeed() {
+      return 270 + (gameState.playerLevel - 1) * 3;
+    }
+
+    function getWeaponStats(weaponId) {
+      const base = WEAPONS_CATALOG.find(w => w.id === weaponId) || WEAPONS_CATALOG[0];
+      const level = gameState.ownedWeapons[weaponId] || 1;
+      const multiplier = 1 + (level - 1) * 0.15;
+      return {
+        ...base,
+        level,
+        damage: Math.round(base.baseDamage * multiplier)
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 4. SISTEMA DE AUDIO PROCEDURAL (WEB AUDIO API)
+     * =========================================================================
+     */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleAudio() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('audio-icon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      if (gameState.soundEnabled) {
+        initAudio();
+        playTone(520, 'sine', 0.08, 0.08);
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.1, volume = 0.1, slideFreq = null) {
+      if (!gameState.soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        if (slideFreq) {
+          osc.frequency.exponentialRampToValueAtTime(slideFreq, audioCtx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      shoot: (rarity) => {
+        if (rarity === 'legendary') playTone(320, 'sawtooth', 0.11, 0.06, 110);
+        else if (rarity === 'epic') playTone(420, 'triangle', 0.09, 0.05, 160);
+        else if (rarity === 'level') playTone(510, 'triangle', 0.08, 0.05, 210);
+        else playTone(480, 'square', 0.06, 0.035, 190);
+      },
+      hit: () => playTone(160, 'triangle', 0.05, 0.035, 90),
+      kill: () => playTone(220, 'sawtooth', 0.13, 0.06, 65),
+      gem: () => playTone(880, 'sine', 0.1, 0.055, 1320),
+      playerHurt: () => playTone(120, 'sawtooth', 0.22, 0.11, 55),
+      levelUp: () => {
+        playTone(440, 'triangle', 0.15, 0.1);
+        setTimeout(() => playTone(554.37, 'triangle', 0.15, 0.11), 80);
+        setTimeout(() => playTone(659.25, 'triangle', 0.25, 0.12), 160);
+        setTimeout(() => playTone(880, 'sine', 0.35, 0.14), 240);
+      },
+      skillUse: (skillId) => {
+        if (skillId === 'phase_dash') playTone(620, 'sine', 0.18, 0.12, 180);
+        else if (skillId === 'cryo_emp') playTone(980, 'triangle', 0.35, 0.12, 240);
+        else if (skillId === 'war_overdrive') playTone(260, 'sawtooth', 0.35, 0.12, 680);
+        else if (skillId === 'orbital_singularity') playTone(140, 'sawtooth', 0.45, 0.14, 55);
+      },
+      gachaSpin: () => playTone(360, 'sine', 0.08, 0.06, 560),
+      gachaReveal: (rarity) => {
+        if (rarity === 'legendary') {
+          playTone(523.25, 'triangle', 0.25, 0.13);
+          setTimeout(() => playTone(659.25, 'triangle', 0.25, 0.13), 85);
+          setTimeout(() => playTone(783.99, 'triangle', 0.3, 0.14), 170);
+          setTimeout(() => playTone(1046.5, 'sine', 0.55, 0.16), 255);
+        } else if (rarity === 'epic') {
+          playTone(440, 'triangle', 0.22, 0.11);
+          setTimeout(() => playTone(659.25, 'triangle', 0.28, 0.12), 95);
+          setTimeout(() => playTone(880, 'sine', 0.35, 0.13), 190);
+        } else {
+          playTone(523.25, 'sine', 0.18, 0.08, 659.25);
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 5. SISTEMA DE NOTIFICACIONES Y PROGRESIÓN DE PERSONAJE (NIVELES 1-20)
+     * =========================================================================
+     */
+    function showToast(title, subtitle, borderColor = '#10b981') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-anim bg-slate-900/95 border-2 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md';
+      el.style.borderColor = borderColor;
+      el.innerHTML = `
+        <div class="font-display font-black text-xs sm:text-sm text-white">${title}</div>
+        <div class="text-xs text-slate-300 mt-0.5">${subtitle}</div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function grantPlayerXp(amount) {
+      if (gameState.playerLevel >= MAX_PLAYER_LEVEL) return;
+
+      gameState.playerXp += amount;
+      let leveledUp = false;
+
+      while (gameState.playerLevel < MAX_PLAYER_LEVEL) {
+        const needed = getXpRequiredForNextLevel(gameState.playerLevel);
+        if (gameState.playerXp >= needed) {
+          gameState.playerXp -= needed;
+          gameState.playerLevel += 1;
+          leveledUp = true;
+          handleLevelUpMilestones(gameState.playerLevel);
+        } else {
+          break;
+        }
+      }
+
+      if (gameState.playerLevel >= MAX_PLAYER_LEVEL) {
+        gameState.playerXp = 0;
+      }
+
+      if (leveledUp) {
+        sfx.levelUp();
+        // Aumentar vida actual y máxima en combate
+        if (combatState.active) {
+          combatState.player.maxHp = getPlayerMaxHp();
+          combatState.player.hp = Math.min(combatState.player.maxHp, combatState.player.hp + 25);
+          combatState.player.speed = getPlayerBaseSpeed();
+          spawnParticles(combatState.player.x, combatState.player.y, '#34d399', 26, 240);
+          spawnFloatingText(combatState.player.x, combatState.player.y - 32, `¡NIVEL ${gameState.playerLevel}!`, '#34d399');
+        }
+      }
+
+      updateTopBar();
+      if (gameState.currentTab === 'progression') renderProgressionView();
+    }
+
+    function handleLevelUpMilestones(newLevel) {
+      let rewardsSummary = [`+5 HP Máx`];
+
+      // 1. Comprobar desbloqueo de armas por nivel
+      const unlockedWeapon = WEAPONS_CATALOG.find(w => w.source === 'level' && w.unlockLevel === newLevel);
+      if (unlockedWeapon && !gameState.ownedWeapons[unlockedWeapon.id]) {
+        gameState.ownedWeapons[unlockedWeapon.id] = 1;
+        rewardsSummary.push(`Arma: ${unlockedWeapon.name}`);
+      }
+
+      // 2. Comprobar hitos cada 5 niveles (Habilidad + Gemas: 500, 1000, 1500, 2000)
+      const milestoneSkill = SKILLS_CATALOG.find(s => s.unlockLevel === newLevel);
+      if (milestoneSkill) {
+        if (!gameState.unlockedSkills.includes(milestoneSkill.id)) {
+          gameState.unlockedSkills.push(milestoneSkill.id);
+          // Auto-equipar si hay una ranura libre en Q o E
+          if (!gameState.equippedSkills.Q) {
+            gameState.equippedSkills.Q = milestoneSkill.id;
+          } else if (!gameState.equippedSkills.E) {
+            gameState.equippedSkills.E = milestoneSkill.id;
+          }
+        }
+        gameState.gems += milestoneSkill.gemReward;
+        rewardsSummary.push(`Habilidad: ${milestoneSkill.name}`);
+        rewardsSummary.push(`+${milestoneSkill.gemReward} 💎`);
+      }
+
+      showToast(
+        `🎉 ¡SUBISTE AL NIVEL ${newLevel}!`,
+        rewardsSummary.join(' • '),
+        milestoneSkill ? '#f59e0b' : '#10b981'
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 6. NAVEGACIÓN ENTRE PESTAÑAS Y ACTUALIZACIÓN DE INTERFAZ
+     * =========================================================================
+     */
+    function switchTab(tabName) {
+      if (gameState.isPullingGacha) return;
+
+      if (gameState.currentTab === 'combat' && tabName !== 'combat') {
+        combatState.active = false;
+      }
+
+      gameState.currentTab = tabName;
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-gradient-to-r', 'from-cyan-500', 'to-blue-600', 'text-slate-950', 'shadow');
+        btn.classList.add('text-slate-300', 'hover:bg-slate-800/80');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.remove('text-slate-300', 'hover:bg-slate-800/80');
+      activeBtn.classList.add('bg-gradient-to-r', 'from-cyan-500', 'to-blue-600', 'text-slate-950', 'shadow');
+
+      updateTopBar();
+      if (tabName === 'menu') renderMenuView();
+      if (tabName === 'gacha') renderGachaView();
+      if (tabName === 'progression') renderProgressionView();
+      if (tabName === 'inventory') renderInventoryView();
+      if (tabName === 'combat') {
+        resizeCanvas();
+        startNewCombat();
+      }
+    }
+
+    function updateTopBar() {
+      const equipped = getWeaponStats(gameState.equippedWeaponId);
+      const rarity = RARITY_CONFIG[equipped.rarity];
+      const unlockedCount = Object.keys(gameState.ownedWeapons).length;
+
+      document.getElementById('top-gems-display').textContent = gameState.gems.toLocaleString('es-ES');
+      document.getElementById('top-weapon-name').textContent = equipped.name;
+      document.getElementById('top-weapon-name').className = `text-xs font-bold truncate max-w-[105px] sm:max-w-[140px] ${rarity.textClass}`;
+      document.getElementById('top-weapon-lvl').textContent =
+        equipped.source === 'level' ? `Nvl.${equipped.unlockLevel}` : `Nv.${equipped.level}`;
+      document.getElementById('top-weapon-dot').style.backgroundColor = rarity.color;
+      document.getElementById('nav-inv-count').textContent = `${unlockedCount}/${WEAPONS_CATALOG.length}`;
+
+      // Actualizar nivel y XP en barra superior
+      document.getElementById('top-player-lvl').textContent = `NVL ${gameState.playerLevel}/${MAX_PLAYER_LEVEL}`;
+      const needed = getXpRequiredForNextLevel(gameState.playerLevel);
+      const pct = gameState.playerLevel >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, (gameState.playerXp / needed) * 100);
+      document.getElementById('top-xp-bar').style.width = `${pct}%`;
+      document.getElementById('top-xp-text').textContent =
+        gameState.playerLevel >= MAX_PLAYER_LEVEL ? 'MÁX' : `${gameState.playerXp}/${needed} XP`;
+    }
+
+    function renderMenuView() {
+      const w = getWeaponStats(gameState.equippedWeaponId);
+      const r = RARITY_CONFIG[w.rarity];
+      const unlockedCount = Object.keys(gameState.ownedWeapons).length;
+
+      document.getElementById('stat-player-lvl').textContent = gameState.playerLevel;
+      document.getElementById('stat-best-wave').textContent = gameState.bestWave;
+      document.getElementById('stat-total-kills').textContent = gameState.totalKills;
+      document.getElementById('stat-unlocked-weapons').textContent = `${unlockedCount}/${WEAPONS_CATALOG.length}`;
+
+      // Vista previa de arma equipada
+      const card = document.getElementById('menu-equipped-card');
+      card.className = `w-full max-w-sm rounded-2xl bg-slate-950/95 border-2 ${r.borderClass} ${r.glowClass} p-4 shadow-xl space-y-3 transition`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Arma Equipada</span>
+          <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${r.badgeBg}">
+            ${r.label} ${w.source === 'gacha' ? '• Nv.' + w.level : '• Nvl.' + w.unlockLevel}
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl ${r.bgClass} border ${r.borderClass} flex items-center justify-center text-2xl shrink-0">
+            ${w.icon}
+          </div>
+          <div>
+            <h3 class="font-display font-black text-base ${r.textClass} leading-tight">${w.name}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${w.desc}</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5 text-[11px]">
+          <div class="bg-slate-900 rounded-lg px-2.5 py-1 flex justify-between">
+            <span class="text-slate-400">Daño:</span>
+            <span class="font-bold text-white">${w.damage} x${w.projectiles}</span>
+          </div>
+          <div class="bg-slate-900 rounded-lg px-2.5 py-1 flex justify-between">
+            <span class="text-slate-400">Cadencia:</span>
+            <span class="font-bold text-white">${w.fireRate}/s</span>
+          </div>
+        </div>
+        <button onclick="switchTab('inventory')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-cyan-300 transition">
+          Cambiar Arma en Arsenal →
+        </button>
+      `;
+
+      // Vista previa ranuras Q y E
+      const skillsBox = document.getElementById('menu-skills-preview');
+      skillsBox.innerHTML = ['Q', 'E'].map(slot => {
+        const skillId = gameState.equippedSkills[slot];
+        const sk = SKILLS_CATALOG.find(s => s.id === skillId);
+        return `
+          <div onclick="switchTab('progression')" class="cursor-pointer bg-slate-950/90 hover:bg-slate-800/80 border border-slate-800 rounded-xl p-2.5 flex items-center gap-2.5 transition">
+            <span class="w-7 h-7 rounded-lg bg-slate-800 font-display font-black text-xs flex items-center justify-center ${slot === 'Q' ? 'text-emerald-400' : 'text-purple-400'}">${slot}</span>
+            <div class="leading-tight overflow-hidden">
+              <div class="text-[10px] text-slate-400">Ranura [${slot}]</div>
+              <div class="text-xs font-bold text-slate-200 truncate">${sk ? sk.icon + ' ' + sk.name : 'Sin equipar'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 7. SISTEMA DE GACHAPÓN (ALTA VISIBILIDAD, PITY Y CATÁLOGO DEL BANNER)
+     * =========================================================================
+     */
+    function renderGachaView() {
+      updateGachaButtons();
+      document.getElementById('pity-epic-counter').textContent = gameState.pityEpic;
+      document.getElementById('pity-legendary-counter').textContent = gameState.pityLegendary;
+
+      // Renderizar el catálogo del banner ordenado de Legendaria a Común
+      const rarityOrder = { legendary: 1, epic: 2, rare: 3, common: 4 };
+      const bannerWeapons = WEAPONS_CATALOG
+        .filter(w => w.source === 'gacha')
+        .sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]);
+
+      const catalogEl = document.getElementById('gacha-banner-catalog');
+      catalogEl.innerHTML = bannerWeapons.map(w => {
+        const r = RARITY_CONFIG[w.rarity];
+        const ownedLvl = gameState.ownedWeapons[w.id];
+        return `
+          <div class="rounded-2xl bg-slate-950/90 border ${r.borderClass} ${r.glowClass} p-3 flex flex-col justify-between gap-2 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${r.badgeBg}">${r.label} (${Math.round(r.prob * 100)}%)</span>
+              ${ownedLvl ? `<span class="text-[10px] font-bold text-emerald-400">Nv.${ownedLvl}</span>` : `<span class="text-[10px] text-slate-500">No obtenida</span>`}
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+              <span class="text-xl">${w.icon}</span>
+              <div class="leading-tight">
+                <div class="font-display font-bold text-xs ${r.textClass}">${w.name}</div>
+                <div class="text-[10px] text-slate-400">Daño ${w.baseDamage}x${w.projectiles} • ${w.fireRate}/s</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGachaButtons() {
+      const btn1 = document.getElementById('btn-pull-1');
+      const btn10 = document.getElementById('btn-pull-10');
+      const msg = document.getElementById('gacha-message');
+
+      btn1.disabled = gameState.gems < 100 || gameState.isPullingGacha;
+      btn10.disabled = gameState.gems < 900 || gameState.isPullingGacha;
+
+      if (gameState.gems < 100 && !gameState.isPullingGacha) {
+        msg.classList.remove('hidden');
+      } else {
+        msg.classList.add('hidden');
+      }
+    }
+
+    // Tirada individual con sistema de Pity (Épica+ cada 10, Legendaria cada 30)
+    function rollSingleWeaponWithPity() {
+      gameState.pityEpic += 1;
+      gameState.pityLegendary += 1;
+
+      let selectedRarity = 'common';
+
+      if (gameState.pityLegendary >= 30) {
+        selectedRarity = 'legendary';
+      } else if (gameState.pityEpic >= 10) {
+        // Garantiza Épica (80%) o Legendaria (20%)
+        selectedRarity = Math.random() < 0.20 ? 'legendary' : 'epic';
+      } else {
+        const rand = Math.random();
+        if (rand < 0.03) selectedRarity = 'legendary';      // 3%
+        else if (rand < 0.15) selectedRarity = 'epic';      // 12%
+        else if (rand < 0.40) selectedRarity = 'rare';      // 25%
+        else selectedRarity = 'common';                     // 60%
+      }
+
+      // Reiniciar contadores Pity correspondientes
+      if (selectedRarity === 'legendary') {
+        gameState.pityLegendary = 0;
+        gameState.pityEpic = 0;
+      } else if (selectedRarity === 'epic') {
+        gameState.pityEpic = 0;
+      }
+
+      const pool = WEAPONS_CATALOG.filter(w => w.source === 'gacha' && w.rarity === selectedRarity);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function triggerGachaPull(count) {
+      const cost = count === 10 ? 900 : 100;
+      if (gameState.gems < cost || gameState.isPullingGacha) return;
+
+      initAudio();
+      gameState.gems -= cost;
+      gameState.isPullingGacha = true;
+      updateTopBar();
+      updateGachaButtons();
+
+      const pullResults = [];
+      let highestRarity = 'common';
+      const rarityRank = { common: 1, rare: 2, epic: 3, legendary: 4 };
+
+      for (let i = 0; i < count; i++) {
+        const weapon = rollSingleWeaponWithPity();
+        if (rarityRank[weapon.rarity] > rarityRank[highestRarity]) {
+          highestRarity = weapon.rarity;
+        }
+
+        const alreadyOwned = Boolean(gameState.ownedWeapons[weapon.id]);
+        if (alreadyOwned) {
+          gameState.ownedWeapons[weapon.id] += 1;
+        } else {
+          gameState.ownedWeapons[weapon.id] = 1;
+        }
+
+        pullResults.push({
+          weapon,
+          isDuplicate: alreadyOwned,
+          newLevel: gameState.ownedWeapons[weapon.id]
+        });
+      }
+
+      // Fase de animación de cápsulas con colores vibrantes según rareza
+      const idleEl = document.getElementById('gacha-idle-state');
+      const animEl = document.getElementById('gacha-anim-state');
+      const resultsEl = document.getElementById('gacha-results-state');
+      const capsulesBox = document.getElementById('gacha-capsules-container');
+      const animLabel = document.getElementById('gacha-anim-label');
+
+      idleEl.classList.add('hidden');
+      resultsEl.classList.add('hidden');
+      animEl.classList.remove('hidden');
+      animEl.classList.add('flex');
+
+      const topColor = RARITY_CONFIG[highestRarity].color;
+      animLabel.style.color = topColor;
+      animLabel.textContent = highestRarity === 'legendary'
+        ? '✨ ¡SEÑAL LEGENDARIA DETECTADA! ✨'
+        : highestRarity === 'epic'
+          ? '🟣 ¡ENERGÍA ÉPICA DETECTADA! 🟣'
+          : 'Abriendo cápsulas cuánticas...';
+
+      capsulesBox.innerHTML = pullResults.map((item, idx) => {
+        const r = RARITY_CONFIG[item.weapon.rarity];
+        return `
+          <div class="capsule-shaking w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-2xl shadow-xl"
+               style="background:${r.color}33; border-color:${r.color}; box-shadow: 0 0 22px ${r.color}99; animation-delay: ${idx * 40}ms">
+            🔮
+          </div>
+        `;
+      }).join('');
+
+      sfx.gachaSpin();
+
+      // Revelado con rayos radiales para Épicas y Legendarias
+      setTimeout(() => {
+        animEl.classList.add('hidden');
+        animEl.classList.remove('flex');
+        resultsEl.classList.remove('hidden');
+
+        const bestR = RARITY_CONFIG[highestRarity];
+        const bestBadge = document.getElementById('gacha-best-pull-badge');
+        bestBadge.className = `text-[11px] font-black uppercase px-3 py-0.5 rounded-full ${bestR.badgeBg}`;
+        bestBadge.textContent = `Rango Máx: ${bestR.label}`;
+
+        const grid = document.getElementById('gacha-cards-grid');
+        grid.innerHTML = pullResults.map((item, idx) => {
+          const w = item.weapon;
+          const r = RARITY_CONFIG[w.rarity];
+          const stats = getWeaponStats(w.id);
+          const raysHtml = w.rarity === 'legendary'
+            ? `<div class="radial-rays-legendary"></div>`
+            : w.rarity === 'epic'
+              ? `<div class="radial-rays-epic"></div>`
+              : '';
+
+          return `
+            <div onclick="equipFromGacha('${w.id}')" style="animation-delay: ${idx * 60}ms"
+                 class="card-reveal opacity-0 cursor-pointer relative overflow-hidden rounded-2xl bg-slate-950 border-2 ${r.borderClass} ${r.glowClass} p-3.5 flex flex-col justify-between gap-2.5 hover:scale-[1.03] transition-transform">
+              ${raysHtml}
+              <div class="relative z-10 flex items-center justify-between gap-1">
+                <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${r.badgeBg}">${r.label}</span>
+                ${item.isDuplicate
+                  ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 shadow">NVL UP! Nv.${item.newLevel}</span>`
+                  : `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-400 text-slate-950 shadow">¡NUEVA!</span>`
+                }
+              </div>
+
+              <div class="relative z-10 text-center py-2">
+                <div class="w-13 h-13 p-2.5 mx-auto rounded-2xl ${r.bgClass} border ${r.borderClass} flex items-center justify-center text-3xl mb-2 shadow-inner">
+                  ${w.icon}
+                </div>
+                <div class="font-display font-black text-xs sm:text-sm ${r.textClass} leading-snug drop-shadow">${w.name}</div>
+              </div>
+
+              <div class="relative z-10 text-[11px] bg-slate-900/95 border border-slate-800 rounded-xl p-2 space-y-1 text-slate-200">
+                <div class="flex justify-between"><span>Daño:</span><strong class="text-white">${stats.damage} x${w.projectiles}</strong></div>
+                <div class="flex justify-between"><span>Cadencia:</span><strong class="text-white">${w.fireRate}/s</strong></div>
+              </div>
+
+              <div class="relative z-10 text-[10px] text-center font-bold text-cyan-300 bg-cyan-950/60 py-1 rounded-lg border border-cyan-500/30">
+                Clic para equipar
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        sfx.gachaReveal(highestRarity);
+        gameState.isPullingGacha = false;
+        updateTopBar();
+        renderGachaView();
+      }, 950);
+    }
+
+    function equipFromGacha(weaponId) {
+      gameState.equippedWeaponId = weaponId;
+      updateTopBar();
+      const w = getWeaponStats(weaponId);
+      showToast('Arma Equipada', `${w.icon} ${w.name} lista para el combate.`, RARITY_CONFIG[w.rarity].color);
+      playTone(660, 'sine', 0.09, 0.08);
+    }
+
+    /**
+     * =========================================================================
+     * 8. PESTAÑA DE PROGRESIÓN (NIVELES 1-20) Y EQUIPAMIENTO Q / E
+     * =========================================================================
+     */
+    function renderProgressionView() {
+      const lvl = gameState.playerLevel;
+      const needed = getXpRequiredForNextLevel(lvl);
+      const pct = lvl >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, (gameState.playerXp / needed) * 100);
+
+      document.getElementById('prog-level-badge').textContent = `NIVEL ${lvl} / ${MAX_PLAYER_LEVEL}`;
+      document.getElementById('prog-stat-hp').textContent = `${getPlayerMaxHp()} HP`;
+      document.getElementById('prog-stat-spd').textContent = getPlayerBaseSpeed();
+      document.getElementById('prog-xp-label').textContent =
+        lvl >= MAX_PLAYER_LEVEL ? 'NIVEL MÁXIMO ALCANZADO' : `${gameState.playerXp} / ${needed} XP`;
+      document.getElementById('prog-xp-bar').style.width = `${pct}%`;
+
+      // 1. Renderizar Ranuras Q y E
+      const slotsContainer = document.getElementById('skill-slots-container');
+      slotsContainer.innerHTML = ['Q', 'E'].map(slotKey => {
+        const equippedId = gameState.equippedSkills[slotKey];
+        const skill = SKILLS_CATALOG.find(s => s.id === equippedId);
+        const accentColor = slotKey === 'Q' ? 'border-emerald-500/60 bg-emerald-950/20' : 'border-purple-500/60 bg-purple-950/20';
+        const keyBadgeColor = slotKey === 'Q' ? 'bg-emerald-500 text-slate-950' : 'bg-purple-500 text-white';
+
+        if (!skill) {
+          return `
+            <div class="rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/70 p-4 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl ${keyBadgeColor} font-display font-black text-xl flex items-center justify-center shrink-0">
+                ${slotKey}
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase text-slate-400">Ranura Tecla [${slotKey}]</div>
+                <div class="font-display font-bold text-sm text-slate-300 mt-0.5">Ranura Vacía</div>
+                <div class="text-xs text-slate-500">Desbloquea una habilidad y pulsa "Equipar en ${slotKey}".</div>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border-2 ${accentColor} p-4 flex items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-2xl ${keyBadgeColor} font-display font-black text-xl flex items-center justify-center shrink-0 shadow">
+                ${slotKey}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">${skill.icon}</span>
+                  <h4 class="font-display font-black text-sm sm:text-base text-white">${skill.name}</h4>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">${skill.desc}</p>
+                <span class="inline-block text-[10px] font-bold text-cyan-300 mt-1">Enfriamiento: ${skill.cooldown}s</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Renderizar las 4 Habilidades desbloqueables (Niveles 5, 10, 15, 20)
+      const catalogGrid = document.getElementById('skills-catalog-grid');
+      catalogGrid.innerHTML = SKILLS_CATALOG.map(sk => {
+        const unlocked = gameState.unlockedSkills.includes(sk.id);
+        const inQ = gameState.equippedSkills.Q === sk.id;
+        const inE = gameState.equippedSkills.E === sk.id;
+
+        return `
+          <div class="rounded-2xl border ${unlocked ? 'border-slate-700 bg-slate-950/90' : 'border-slate-800/80 bg-slate-950/40 opacity-65'} p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[10px] font-display font-black px-2 py-0.5 rounded-lg ${unlocked ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-800 text-slate-400'}">
+                  NIVEL ${sk.unlockLevel}
+                </span>
+                <span class="text-[11px] font-bold text-cyan-300">+${sk.gemReward} 💎</span>
+              </div>
+              <div class="flex items-center gap-2.5 mb-1.5">
+                <span class="text-2xl">${sk.icon}</span>
+                <h5 class="font-display font-bold text-sm text-white leading-tight">${sk.name}</h5>
+              </div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">${sk.desc}</p>
+            </div>
+
+            ${unlocked ? `
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="equipSkillToSlot('${sk.id}', 'Q')" class="py-1.5 rounded-xl text-xs font-display font-bold transition ${inQ ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-emerald-300'}">
+                  ${inQ ? '✓ EN [Q]' : 'Equipar [Q]'}
+                </button>
+                <button onclick="equipSkillToSlot('${sk.id}', 'E')" class="py-1.5 rounded-xl text-xs font-display font-bold transition ${inE ? 'bg-purple-500 text-white' : 'bg-slate-800 hover:bg-slate-700 text-purple-300'}">
+                  ${inE ? '✓ EN [E]' : 'Equipar [E]'}
+                </button>
+              </div>
+            ` : `
+              <div class="py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-center text-[11px] font-bold text-slate-500">
+                🔒 Requiere Nivel ${sk.unlockLevel}
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      // 3. Renderizar Ruta de Niveles 1 al 20
+      const roadmapGrid = document.getElementById('progression-roadmap-grid');
+      let roadmapHtml = '';
+      for (let i = 1; i <= MAX_PLAYER_LEVEL; i++) {
+        const reached = gameState.playerLevel >= i;
+        const isCurrent = gameState.playerLevel === i;
+        const skillMilestone = SKILLS_CATALOG.find(s => s.unlockLevel === i);
+        const weaponMilestone = WEAPONS_CATALOG.find(w => w.source === 'level' && w.unlockLevel === i);
+
+        let rewardHtml = `<span class="text-[11px] text-slate-400">+5 HP Máx & Velocidad</span>`;
+        if (skillMilestone) {
+          rewardHtml = `
+            <div class="text-[11px] font-bold text-amber-300">${skillMilestone.icon} ${skillMilestone.name}</div>
+            <div class="text-[11px] font-black text-cyan-300">+${skillMilestone.gemReward} Gemas 💎</div>
+          `;
+        } else if (weaponMilestone) {
+          rewardHtml = `
+            <div class="text-[11px] font-bold text-emerald-300">${weaponMilestone.icon} ${weaponMilestone.name}</div>
+            <div class="text-[10px] text-slate-400">Arma Exclusiva</div>
+          `;
+        } else if (i === 1) {
+          rewardHtml = `<span class="text-[11px] text-slate-300">Inicio + 1000 💎</span>`;
+        }
+
+        roadmapHtml += `
+          <div class="rounded-2xl p-3 border ${
+            isCurrent
+              ? 'border-cyan-400 bg-cyan-950/30 ring-2 ring-cyan-400/30'
+              : reached
+                ? 'border-emerald-500/40 bg-slate-950/90'
+                : 'border-slate-800/80 bg-slate-950/40 opacity-65'
+          } flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-black text-xs ${reached ? 'text-emerald-400' : 'text-slate-400'}">NVL ${i}</span>
+              <span class="text-xs">${reached ? '✅' : '🔒'}</span>
+            </div>
+            <div class="leading-snug">${rewardHtml}</div>
+          </div>
+        `;
+      }
+      roadmapGrid.innerHTML = roadmapHtml;
+    }
+
+    function equipSkillToSlot(skillId, slotKey) {
+      if (!gameState.unlockedSkills.includes(skillId)) return;
+      const otherSlot = slotKey === 'Q' ? 'E' : 'Q';
+
+      // Si ya estaba en la otra ranura, intercambiarlas
+      if (gameState.equippedSkills[otherSlot] === skillId) {
+        gameState.equippedSkills[otherSlot] = gameState.equippedSkills[slotKey];
+      }
+      gameState.equippedSkills[slotKey] = skillId;
+
+      playTone(640, 'sine', 0.08, 0.08);
+      renderProgressionView();
+    }
+
+    function swapSkillSlots() {
+      const temp = gameState.equippedSkills.Q;
+      gameState.equippedSkills.Q = gameState.equippedSkills.E;
+      gameState.equippedSkills.E = temp;
+      playTone(580, 'sine', 0.08, 0.08);
+      renderProgressionView();
+    }
+
+    /**
+     * =========================================================================
+     * 9. PESTAÑA DE INVENTARIO / ARSENAL (15 ARMAS)
+     * =========================================================================
+     */
+    function renderInventoryView() {
+      const unlockedCount = Object.keys(gameState.ownedWeapons).length;
+      document.getElementById('inv-progress-badge').textContent = `${unlockedCount} / ${WEAPONS_CATALOG.length}`;
+
+      const levelWeapons = WEAPONS_CATALOG.filter(w => w.source === 'level');
+      const gachaWeapons = WEAPONS_CATALOG.filter(w => w.source === 'gacha');
+
+      document.getElementById('inventory-level-grid').innerHTML = levelWeapons.map(renderWeaponCard).join('');
+      document.getElementById('inventory-gacha-grid').innerHTML = gachaWeapons.map(renderWeaponCard).join('');
+    }
+
+    function renderWeaponCard(baseW) {
+      const isUnlocked = Boolean(gameState.ownedWeapons[baseW.id]);
+      const isEquipped = gameState.equippedWeaponId === baseW.id;
+      const r = RARITY_CONFIG[baseW.rarity];
+
+      if (!isUnlocked) {
+        const lockReason = baseW.source === 'level'
+          ? `Alcanza Nivel ${baseW.unlockLevel}`
+          : 'Invócala en el Gachapón';
+
+        return `
+          <div class="rounded-2xl bg-slate-900/50 border border-slate-800/90 p-3.5 flex flex-col justify-between gap-2.5 opacity-65">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">
+                ${baseW.source === 'level' ? 'Nvl. ' + baseW.unlockLevel : r.label}
+              </span>
+              <span class="text-[11px] text-slate-500 font-bold">🔒 Bloqueada</span>
+            </div>
+            <div class="py-3 text-center space-y-1.5">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center text-xl text-slate-600">
+                ${baseW.icon}
+              </div>
+              <div class="font-display font-bold text-xs text-slate-400">${baseW.name}</div>
+              <p class="text-[11px] text-emerald-400/80 font-semibold">${lockReason}</p>
+            </div>
+            <div class="py-1.5 rounded-xl bg-slate-950/60 border border-slate-800/60 text-center text-[10px] text-slate-500">
+              Bloqueada
+            </div>
+          </div>
+        `;
+      }
+
+      const w = getWeaponStats(baseW.id);
+      return `
+        <div onclick="equipWeapon('${w.id}')"
+             class="cursor-pointer rounded-2xl bg-slate-900 border-2 ${isEquipped ? 'border-emerald-400 ring-2 ring-emerald-400/30' : r.borderClass} ${r.glowClass} p-3.5 flex flex-col justify-between gap-2.5 hover:-translate-y-1 transition-all shadow-lg">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${r.badgeBg}">
+              ${w.source === 'level' ? 'Nvl. ' + w.unlockLevel : r.label}
+            </span>
+            ${w.source === 'gacha'
+              ? `<span class="text-[11px] font-display font-extrabold px-2 py-0.5 rounded-lg bg-slate-950 text-amber-400 border border-slate-800">Nv.${w.level}</span>`
+              : `<span class="text-[10px] font-bold text-emerald-400">Desbloqueada</span>`
+            }
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-0.5">
+            <div class="w-11 h-11 rounded-xl ${r.bgClass} border ${r.borderClass} flex items-center justify-center text-2xl shrink-0">
+              ${w.icon}
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-xs sm:text-sm ${r.textClass} leading-snug">${w.name}</h3>
+              <p class="text-[10px] text-slate-400 line-clamp-2 mt-0.5">${w.desc}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/90 border border-slate-800/80 rounded-xl p-2 space-y-1 text-[11px]">
+            <div class="flex justify-between">
+              <span class="text-slate-400">Daño:</span>
+              <span class="font-bold text-white">${w.damage} x${w.projectiles}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-400">Cadencia:</span>
+              <span class="font-bold text-white">${w.fireRate}/s</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-slate-400">Efecto:</span>
+              <span class="font-bold text-cyan-300 text-[10px]">
+                ${w.explosive ? '💥 Explosivo' : w.piercing ? '⚡ Perforante' : '🎯 Estándar'}
+              </span>
+            </div>
+          </div>
+
+          <button class="w-full py-1.5 rounded-xl font-display font-bold text-[11px] transition ${
+            isEquipped
+              ? 'bg-emerald-500 text-slate-950 shadow'
+              : 'bg-slate-800 hover:bg-slate-700 text-slate-200'
+          }">
+            ${isEquipped ? '✓ EQUIPADA' : 'EQUIPAR'}
+          </button>
+        </div>
+      `;
+    }
+
+    function equipWeapon(weaponId) {
+      if (!gameState.ownedWeapons[weaponId]) return;
+      gameState.equippedWeaponId = weaponId;
+      playTone(620, 'sine', 0.08, 0.08);
+      updateTopBar();
+      renderInventoryView();
+    }
+
+    /**
+     * =========================================================================
+     * 10. MOTOR DEL SHOOTER 2D TOP-DOWN + EJECUCIÓN DE HABILIDADES Q Y E
+     * =========================================================================
+     */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const combatState = {
+      active: false,
+      lastTime: 0,
+      wave: 1,
+      score: 0,
+      killsThisRun: 0,
+      gemsEarnedThisRun: 0,
+      xpEarnedThisRun: 0,
+      waveEnemiesToSpawn: 0,
+      waveSpawnTimer: 0,
+      screenShake: 0,
+      player: {
+        x: 400,
+        y: 300,
+        radius: 16,
+        speed: 270,
+        hp: 100,
+        maxHp: 100,
+        angle: 0,
+        fireCooldown: 0,
+        invulnTimer: 0,
+        overdriveTimer: 0, // Habilidad Nivel 15
+        missileTimer: 0
+      },
+      skillCooldowns: {
+        Q: 0,
+        E: 0
+      },
+      bullets: [],
+      enemies: [],
+      gemsOnGround: [],
+      particles: [],
+      floatingTexts: [],
+      shockwaves: [],    // Anillos visuales de habilidades
+      blackHoles: []     // Singularidades de Nivel 20
+    };
+
+    const inputState = {
+      keys: {},
+      mouseX: 0,
+      mouseY: 0,
+      mouseDown: false
+    };
+
+    window.addEventListener('keydown', e => {
+      inputState.keys[e.code] = true;
+      if (combatState.active) {
+        if (e.code === 'KeyQ') activateSkillSlot('Q');
+        if (e.code === 'KeyE') activateSkillSlot('E');
+      }
+    });
+    window.addEventListener('keyup', e => {
+      inputState.keys[e.code] = false;
+    });
+
+    canvas.addEventListener('mousemove', e => {
+      const rect = canvas.getBoundingClientRect();
+      inputState.mouseX = e.clientX - rect.left;
+      inputState.mouseY = e.clientY - rect.top;
+    });
+
+    canvas.addEventListener('mousedown', e => {
+      if (e.button === 0) {
+        initAudio();
+        inputState.mouseDown = true;
+      }
+    });
+
+    window.addEventListener('mouseup', e => {
+      if (e.button === 0) {
+        inputState.mouseDown = false;
+      }
+    });
+
+    function resizeCanvas() {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      canvas.width = parent.clientWidth || window.innerWidth;
+      canvas.height = parent.clientHeight || (window.innerHeight - 60);
+    }
+    window.addEventListener('resize', () => {
+      if (gameState.currentTab === 'combat') resizeCanvas();
+    });
+
+    function startNewCombat() {
+      resizeCanvas();
+      document.getElementById('gameover-modal').classList.add('hidden');
+
+      combatState.active = true;
+      combatState.wave = 1;
+      combatState.score = 0;
+      combatState.killsThisRun = 0;
+      combatState.gemsEarnedThisRun = 0;
+      combatState.xpEarnedThisRun = 0;
+      combatState.screenShake = 0;
+
+      combatState.player.x = canvas.width / 2;
+      combatState.player.y = canvas.height / 2;
+      combatState.player.maxHp = getPlayerMaxHp();
+      combatState.player.hp = combatState.player.maxHp;
+      combatState.player.speed = getPlayerBaseSpeed();
+      combatState.player.fireCooldown = 0;
+      combatState.player.invulnTimer = 0;
+      combatState.player.overdriveTimer = 0;
+      combatState.player.missileTimer = 0;
+
+      combatState.skillCooldowns.Q = 0;
+      combatState.skillCooldowns.E = 0;
+
+      combatState.bullets = [];
+      combatState.enemies = [];
+      combatState.gemsOnGround = [];
+      combatState.particles = [];
+      combatState.floatingTexts = [];
+      combatState.shockwaves = [];
+      combatState.blackHoles = [];
+
+      setupWave(1);
+      updateCombatHUD();
+
+      combatState.lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function abortCombatToMenu() {
+      combatState.active = false;
+      switchTab('menu');
+    }
+
+    // Ejecución de Habilidades Activas [Q] y [E]
+    function activateSkillSlot(slotKey) {
+      const skillId = gameState.equippedSkills[slotKey];
+      if (!skillId) return;
+      if (combatState.skillCooldowns[slotKey] > 0) return;
+
+      const skill = SKILLS_CATALOG.find(s => s.id === skillId);
+      if (!skill) return;
+
+      const p = combatState.player;
+      combatState.skillCooldowns[slotKey] = skill.cooldown;
+      sfx.skillUse(skill.id);
+
+      if (skill.id === 'phase_dash') {
+        // Impulso rápido hacia el cursor + onda de choque
+        const startX = p.x;
+        const startY = p.y;
+        const dashDist = 185;
+        const targetX = Math.max(24, Math.min(canvas.width - 24, p.x + Math.cos(p.angle) * dashDist));
+        const targetY = Math.max(24, Math.min(canvas.height - 24, p.y + Math.sin(p.angle) * dashDist));
+
+        spawnParticles(startX, startY, '#38bdf8', 18, 220);
+        p.x = targetX;
+        p.y = targetY;
+        p.invulnTimer = 0.75;
+        spawnParticles(p.x, p.y, '#7dd3fc', 22, 250);
+
+        combatState.shockwaves.push({
+          x: p.x,
+          y: p.y,
+          radius: 10,
+          maxRadius: 130,
+          color: '#38bdf8',
+          alpha: 1
+        });
+
+        // Dañar y empujar enemigos en el punto de llegada
+        const dashDmg = 45 + gameState.playerLevel * 6;
+        for (let i = combatState.enemies.length - 1; i >= 0; i--) {
+          const e = combatState.enemies[i];
+          const d = Math.hypot(e.x - p.x, e.y - p.y);
+          if (d < 130 + e.radius) {
+            e.hp -= dashDmg;
+            e.hitFlash = 0.12;
+            const pushAng = Math.atan2(e.y - p.y, e.x - p.x);
+            e.x += Math.cos(pushAng) * 45;
+            e.y += Math.sin(pushAng) * 45;
+            spawnFloatingText(e.x, e.y - e.radius, `-${dashDmg}`, '#38bdf8');
+            if (e.hp <= 0) handleEnemyDeath(e, i);
+          }
+        }
+      } else if (skill.id === 'cryo_emp') {
+        // Nova Criogénica PEM: anillo gigante que daña y congela enemigos
+        combatState.screenShake = 7;
+        combatState.shockwaves.push({
+          x: p.x,
+          y: p.y,
+          radius: 15,
+          maxRadius: 340,
+          color: '#22d3ee',
+          alpha: 1
+        });
+        spawnParticles(p.x, p.y, '#22d3ee', 35, 320);
+
+        const empDmg = 55 + gameState.playerLevel * 7;
+        for (let i = combatState.enemies.length - 1; i >= 0; i--) {
+          const e = combatState.enemies[i];
+          const d = Math.hypot(e.x - p.x, e.y - p.y);
+          if (d < 340 + e.radius) {
+            e.hp -= empDmg;
+            e.slowTimer = 4.5; // Ralentiza 70% durante 4.5s
+            e.hitFlash = 0.14;
+            spawnFloatingText(e.x, e.y - e.radius, `❄️ -${empDmg}`, '#67e8f9');
+            if (e.hp <= 0) handleEnemyDeath(e, i);
+          }
+        }
+      } else if (skill.id === 'war_overdrive') {
+        // Sobrecarga Bélica durante 5 segundos
+        p.overdriveTimer = skill.duration;
+        p.missileTimer = 0.2;
+        combatState.screenShake = 6;
+        spawnParticles(p.x, p.y, '#f59e0b', 30, 260);
+        spawnFloatingText(p.x, p.y - 30, '🔥 ¡SOBRECARGA BÉLICA!', '#fbbf24');
+      } else if (skill.id === 'orbital_singularity') {
+        // Singularidad Orbital en la posición del ratón
+        combatState.screenShake = 9;
+        combatState.blackHoles.push({
+          x: inputState.mouseX,
+          y: inputState.mouseY,
+          radius: 18,
+          pullRadius: 270,
+          life: skill.duration,
+          tickTimer: 0
+        });
+        spawnParticles(inputState.mouseX, inputState.mouseY, '#a855f7', 32, 260);
+      }
+    }
+
+    function setupWave(waveNum) {
+      combatState.wave = waveNum;
+      combatState.waveEnemiesToSpawn = 5 + waveNum * 3;
+      combatState.waveSpawnTimer = 0.35;
+
+      if (waveNum % 5 === 0) {
+        spawnEnemy('boss');
+      }
+
+      const banner = document.getElementById('wave-announcement');
+      const text = document.getElementById('wave-announcement-text');
+      text.textContent = waveNum % 5 === 0 ? `⚠️ OLEADA ${waveNum} — ¡JEFE DETECTADO!` : `OLEADA ${waveNum}`;
+      banner.style.opacity = '1';
+      setTimeout(() => {
+        banner.style.opacity = '0';
+      }, 2100);
+    }
+
+    function spawnEnemy(forcedType = null) {
+      const margin = 35;
+      const side = Math.floor(Math.random() * 4);
+      let x = 0, y = 0;
+
+      if (side === 0) { x = Math.random() * canvas.width; y = -margin; }
+      else if (side === 1) { x = canvas.width + margin; y = Math.random() * canvas.height; }
+      else if (side === 2) { x = Math.random() * canvas.width; y = canvas.height + margin; }
+      else { x = -margin; y = Math.random() * canvas.height; }
+
+      let type = forcedType;
+      if (!type) {
+        const roll = Math.random();
+        if (combatState.wave >= 3 && roll < 0.22) type = 'tank';
+        else if (combatState.wave >= 2 && roll < 0.55) type = 'fast';
+        else type = 'normal';
+      }
+
+      const waveScale = 1 + (combatState.wave - 1) * 0.16;
+
+      const archetypes = {
+        normal: {
+          shape: 'square',
+          color: '#f43f5e',
+          stroke: '#fda4af',
+          radius: 16,
+          hp: Math.round(36 * waveScale),
+          speed: 115 + Math.min(60, combatState.wave * 3),
+          damage: 12,
+          gemValue: 12,
+          xpValue: 22,
+          scoreValue: 100
+        },
+        fast: {
+          shape: 'triangle',
+          color: '#fb923c',
+          stroke: '#fed7aa',
+          radius: 13,
+          hp: Math.round(22 * waveScale),
+          speed: 195 + Math.min(85, combatState.wave * 4),
+          damage: 9,
+          gemValue: 15,
+          xpValue: 28,
+          scoreValue: 140
+        },
+        tank: {
+          shape: 'hexagon',
+          color: '#a855f7',
+          stroke: '#e9d5ff',
+          radius: 24,
+          hp: Math.round(115 * waveScale),
+          speed: 68 + Math.min(35, combatState.wave * 2),
+          damage: 22,
+          gemValue: 30,
+          xpValue: 55,
+          scoreValue: 260
+        },
+        boss: {
+          shape: 'star',
+          color: '#f59e0b',
+          stroke: '#fef08a',
+          radius: 36,
+          hp: Math.round(460 * waveScale),
+          speed: 82,
+          damage: 30,
+          gemValue: 140,
+          xpValue: 220,
+          scoreValue: 1000
+        }
+      };
+
+      const cfg = archetypes[type];
+      combatState.enemies.push({
+        type,
+        x,
+        y,
+        ...cfg,
+        maxHp: cfg.hp,
+        rotation: 0,
+        hitFlash: 0,
+        slowTimer: 0
+      });
+    }
+
+    function fireEquippedWeapon() {
+      const weapon = getWeaponStats(gameState.equippedWeaponId);
+      const p = combatState.player;
+
+      // Si Sobrecarga Bélica está activa, +60% de cadencia
+      const rateMult = p.overdriveTimer > 0 ? 1.6 : 1.0;
+      p.fireCooldown = 1 / (weapon.fireRate * rateMult);
+      sfx.shoot(weapon.rarity);
+
+      const muzzleX = p.x + Math.cos(p.angle) * (p.radius + 10);
+      const muzzleY = p.y + Math.sin(p.angle) * (p.radius + 10);
+      spawnParticles(muzzleX, muzzleY, weapon.bulletColor, 3, 120);
+
+      if (weapon.rarity === 'legendary') {
+        combatState.screenShake = Math.max(combatState.screenShake, 3);
+      }
+
+      const count = weapon.projectiles;
+      for (let i = 0; i < count; i++) {
+        let angleOffset = 0;
+        if (count > 1) {
+          const step = weapon.spread / (count - 1);
+          angleOffset = -weapon.spread / 2 + step * i + (Math.random() - 0.5) * 0.03;
+        } else {
+          angleOffset = (Math.random() - 0.5) * weapon.spread;
+        }
+
+        const finalAngle = p.angle + angleOffset;
+        combatState.bullets.push({
+          x: muzzleX,
+          y: muzzleY,
+          vx: Math.cos(finalAngle) * weapon.bulletSpeed,
+          vy: Math.sin(finalAngle) * weapon.bulletSpeed,
+          damage: weapon.damage,
+          color: weapon.bulletColor,
+          radius: weapon.bulletRadius,
+          piercing: weapon.piercing,
+          explosive: weapon.explosive,
+          explosionRadius: weapon.explosionRadius || 0,
+          hitIds: new Set(),
+          life: weapon.maxLife || 1.5
+        });
+      }
+    }
+
+    function spawnParticles(x, y, color, count = 8, maxSpeed = 180) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 30 + Math.random() * maxSpeed;
+        combatState.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          radius: 2 + Math.random() * 3,
+          color,
+          alpha: 1,
+          decay: 1.8 + Math.random() * 1.5
+        });
+      }
+    }
+
+    function spawnFloatingText(x, y, text, color = '#ffffff') {
+      combatState.floatingTexts.push({
+        x,
+        y,
+        text,
+        color,
+        vy: -45,
+        alpha: 1
+      });
+    }
+
+    function updateCombat(dt) {
+      const p = combatState.player;
+
+      // Actualizar enfriamientos de habilidades Q y E
+      if (combatState.skillCooldowns.Q > 0) combatState.skillCooldowns.Q = Math.max(0, combatState.skillCooldowns.Q - dt);
+      if (combatState.skillCooldowns.E > 0) combatState.skillCooldowns.E = Math.max(0, combatState.skillCooldowns.E - dt);
+
+      // Actualizar Sobrecarga Bélica (Nivel 15)
+      if (p.overdriveTimer > 0) {
+        p.overdriveTimer -= dt;
+        p.missileTimer -= dt;
+        if (p.missileTimer <= 0 && combatState.enemies.length > 0) {
+          p.missileTimer = 0.45;
+          const target = combatState.enemies[Math.floor(Math.random() * combatState.enemies.length)];
+          const ang = Math.atan2(target.y - p.y, target.x - p.x);
+          combatState.bullets.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(ang) * 750,
+            vy: Math.sin(ang) * 750,
+            damage: 32 + gameState.playerLevel * 3,
+            color: '#f59e0b',
+            radius: 5.5,
+            piercing: false,
+            explosive: true,
+            explosionRadius: 70,
+            hitIds: new Set(),
+            life: 1.5
+          });
+        }
+      }
+
+      // 1. Movimiento del jugador
+      let moveX = 0;
+      let moveY = 0;
+      if (inputState.keys['KeyW'] || inputState.keys['ArrowUp']) moveY -= 1;
+      if (inputState.keys['KeyS'] || inputState.keys['ArrowDown']) moveY += 1;
+      if (inputState.keys['KeyA'] || inputState.keys['ArrowLeft']) moveX -= 1;
+      if (inputState.keys['KeyD'] || inputState.keys['ArrowRight']) moveX += 1;
+
+      const currentSpeed = p.speed * (p.overdriveTimer > 0 ? 1.35 : 1.0);
+      if (moveX !== 0 || moveY !== 0) {
+        const len = Math.hypot(moveX, moveY);
+        p.x += (moveX / len) * currentSpeed * dt;
+        p.y += (moveY / len) * currentSpeed * dt;
+      }
+
+      p.x = Math.max(p.radius + 6, Math.min(canvas.width - p.radius - 6, p.x));
+      p.y = Math.max(p.radius + 6, Math.min(canvas.height - p.radius - 6, p.y));
+      p.angle = Math.atan2(inputState.mouseY - p.y, inputState.mouseX - p.x);
+
+      if (p.invulnTimer > 0) p.invulnTimer -= dt;
+      if (p.fireCooldown > 0) p.fireCooldown -= dt;
+
+      if (inputState.mouseDown && p.fireCooldown <= 0) {
+        fireEquippedWeapon();
+      }
+
+      // 2. Generación de oleadas
+      if (combatState.waveEnemiesToSpawn > 0) {
+        combatState.waveSpawnTimer -= dt;
+        if (combatState.waveSpawnTimer <= 0) {
+          spawnEnemy();
+          combatState.waveEnemiesToSpawn--;
+          combatState.waveSpawnTimer = Math.max(0.25, 0.95 - combatState.wave * 0.04);
+        }
+      } else if (combatState.enemies.length === 0) {
+        // Bonus de XP y curación al superar oleada
+        const waveBonusXp = 35 + combatState.wave * 10;
+        combatState.xpEarnedThisRun += waveBonusXp;
+        grantPlayerXp(waveBonusXp);
+        p.hp = Math.min(p.maxHp, p.hp + 15);
+        setupWave(combatState.wave + 1);
+      }
+
+      // 3. Actualizar Singularidades Orbitales (Habilidad Nivel 20)
+      for (let i = combatState.blackHoles.length - 1; i >= 0; i--) {
+        const bh = combatState.blackHoles[i];
+        bh.life -= dt;
+        bh.tickTimer -= dt;
+        if (bh.life <= 0) {
+          combatState.blackHoles.splice(i, 1);
+          continue;
+        }
+
+        const doTickDamage = bh.tickTimer <= 0;
+        if (doTickDamage) bh.tickTimer = 0.25;
+
+        for (let j = combatState.enemies.length - 1; j >= 0; j--) {
+          const e = combatState.enemies[j];
+          const dist = Math.hypot(bh.x - e.x, bh.y - e.y);
+          if (dist < bh.pullRadius) {
+            const pullAng = Math.atan2(bh.y - e.y, bh.x - e.x);
+            e.x += Math.cos(pullAng) * 280 * dt;
+            e.y += Math.sin(pullAng) * 280 * dt;
+
+            if (doTickDamage && dist < 110) {
+              const bhDmg = 34 + gameState.playerLevel * 3;
+              e.hp -= bhDmg;
+              e.hitFlash = 0.08;
+              spawnFloatingText(e.x, e.y - e.radius, `-${bhDmg}`, '#d8b4fe');
+              if (e.hp <= 0) handleEnemyDeath(e, j);
+            }
+          }
+        }
+      }
+
+      // 4. Actualizar Balas y Explosiones en Área
+      for (let i = combatState.bullets.length - 1; i >= 0; i--) {
+        const b = combatState.bullets[i];
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.life -= dt;
+
+        if (
+          b.life <= 0 ||
+          b.x < -40 || b.x > canvas.width + 40 ||
+          b.y < -40 || b.y > canvas.height + 40
+        ) {
+          combatState.bullets.splice(i, 1);
+          continue;
+        }
+
+        for (let j = combatState.enemies.length - 1; j >= 0; j--) {
+          const e = combatState.enemies[j];
+          if (b.hitIds.has(e)) continue;
+
+          const dist = Math.hypot(b.x - e.x, b.y - e.y);
+          if (dist < b.radius + e.radius) {
+            e.hp -= b.damage;
+            e.hitFlash = 0.08;
+            b.hitIds.add(e);
+
+            sfx.hit();
+            spawnParticles(b.x, b.y, b.color, 5, 140);
+            spawnFloatingText(e.x, e.y - e.radius, `-${b.damage}`, '#fef08a');
+
+            // Si el proyectil es explosivo (Cañón de Fragmentación Nvl 13 o micro-misil)
+            if (b.explosive) {
+              combatState.shockwaves.push({
+                x: b.x,
+                y: b.y,
+                radius: 8,
+                maxRadius: b.explosionRadius,
+                color: b.color,
+                alpha: 0.9
+              });
+              spawnParticles(b.x, b.y, '#fb923c', 14, 210);
+              const splashDmg = Math.round(b.damage * 0.65);
+              for (let k = combatState.enemies.length - 1; k >= 0; k--) {
+                const other = combatState.enemies[k];
+                if (other === e) continue;
+                if (Math.hypot(other.x - b.x, other.y - b.y) < b.explosionRadius + other.radius) {
+                  other.hp -= splashDmg;
+                  other.hitFlash = 0.08;
+                  if (other.hp <= 0) handleEnemyDeath(other, k);
+                }
+              }
+            }
+
+            if (e.hp <= 0 && combatState.enemies.includes(e)) {
+              const currentIdx = combatState.enemies.indexOf(e);
+              if (currentIdx !== -1) handleEnemyDeath(e, currentIdx);
+            }
+
+            if (!b.piercing) {
+              combatState.bullets.splice(i, 1);
+              break;
+            }
+          }
+        }
+      }
+
+      // 5. Actualizar Enemigos
+      for (let i = combatState.enemies.length - 1; i >= 0; i--) {
+        const e = combatState.enemies[i];
+        if (e.slowTimer > 0) e.slowTimer -= dt;
+        const speedMult = e.slowTimer > 0 ? 0.3 : 1.0;
+
+        const ang = Math.atan2(p.y - e.y, p.x - e.x);
+        e.x += Math.cos(ang) * e.speed * speedMult * dt;
+        e.y += Math.sin(ang) * e.speed * speedMult * dt;
+        e.rotation += (e.type === 'fast' ? 5 : 1.8) * speedMult * dt;
+        if (e.hitFlash > 0) e.hitFlash -= dt;
+
+        const distToPlayer = Math.hypot(p.x - e.x, p.y - e.y);
+        if (distToPlayer < p.radius + e.radius - 2) {
+          if (p.invulnTimer <= 0) {
+            p.hp = Math.max(0, p.hp - e.damage);
+            p.invulnTimer = 0.55;
+            combatState.screenShake = 8;
+            sfx.playerHurt();
+            spawnParticles(p.x, p.y, '#ef4444', 14, 220);
+            spawnFloatingText(p.x, p.y - 24, `-${e.damage} HP`, '#f87171');
+
+            if (p.hp <= 0) {
+              triggerGameOver();
+              return;
+            }
+          }
+        }
+      }
+
+      // 6. Actualizar Gemas Magnéticas en el suelo
+      for (let i = combatState.gemsOnGround.length - 1; i >= 0; i--) {
+        const g = combatState.gemsOnGround[i];
+        g.pulse += dt * 5;
+        const dist = Math.hypot(p.x - g.x, p.y - g.y);
+
+        if (dist < 175) {
+          const pullAng = Math.atan2(p.y - g.y, p.x - g.x);
+          const pullSpeed = 380 + (175 - dist) * 2.5;
+          g.x += Math.cos(pullAng) * pullSpeed * dt;
+          g.y += Math.sin(pullAng) * pullSpeed * dt;
+        }
+
+        if (dist < p.radius + 10) {
+          gameState.gems += g.value;
+          combatState.gemsEarnedThisRun += g.value;
+          sfx.gem();
+          spawnFloatingText(p.x, p.y - 20, `+${g.value} 💎`, '#22d3ee');
+          updateTopBar();
+          combatState.gemsOnGround.splice(i, 1);
+        }
+      }
+
+      // 7. Actualizar Ondas de Choque, Partículas y Textos Flotantes
+      for (let i = combatState.shockwaves.length - 1; i >= 0; i--) {
+        const sw = combatState.shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 10 * dt + 120 * dt;
+        sw.alpha -= 2.4 * dt;
+        if (sw.alpha <= 0) combatState.shockwaves.splice(i, 1);
+      }
+
+      for (let i = combatState.particles.length - 1; i >= 0; i--) {
+        const pt = combatState.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.94;
+        pt.vy *= 0.94;
+        pt.alpha -= pt.decay * dt;
+        if (pt.alpha <= 0) combatState.particles.splice(i, 1);
+      }
+
+      for (let i = combatState.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = combatState.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= 1.25 * dt;
+        if (ft.alpha <= 0) combatState.floatingTexts.splice(i, 1);
+      }
+
+      if (combatState.screenShake > 0) {
+        combatState.screenShake = Math.max(0, combatState.screenShake - 28 * dt);
+      }
+
+      updateCombatHUD();
+    }
+
+    function handleEnemyDeath(enemy, index) {
+      combatState.enemies.splice(index, 1);
+      combatState.score += enemy.scoreValue;
+      combatState.killsThisRun += 1;
+      gameState.totalKills += 1;
+      if (combatState.wave > gameState.bestWave) {
+        gameState.bestWave = combatState.wave;
+      }
+
+      // Otorgar XP al personaje
+      combatState.xpEarnedThisRun += enemy.xpValue;
+      grantPlayerXp(enemy.xpValue);
+
+      sfx.kill();
+      combatState.screenShake = Math.max(combatState.screenShake, enemy.type === 'boss' ? 12 : 4);
+      spawnParticles(enemy.x, enemy.y, enemy.color, enemy.type === 'boss' ? 35 : 14, 240);
+
+      const gemDrops = enemy.type === 'boss' ? 6 : (enemy.type === 'tank' ? 2 : 1);
+      const valuePerGem = Math.ceil(enemy.gemValue / gemDrops);
+
+      for (let k = 0; k < gemDrops; k++) {
+        combatState.gemsOnGround.push({
+          x: enemy.x + (Math.random() - 0.5) * 24,
+          y: enemy.y + (Math.random() - 0.5) * 24,
+          value: valuePerGem,
+          pulse: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function updateCombatHUD() {
+      const p = combatState.player;
+      const hpPct = Math.max(0, (p.hp / p.maxHp) * 100);
+      document.getElementById('hud-hp-bar').style.width = `${hpPct}%`;
+      document.getElementById('hud-hp-text').textContent = `${Math.ceil(p.hp)} / ${p.maxHp}`;
+
+      const lvl = gameState.playerLevel;
+      const needed = getXpRequiredForNextLevel(lvl);
+      const xpPct = lvl >= MAX_PLAYER_LEVEL ? 100 : Math.min(100, (gameState.playerXp / needed) * 100);
+      document.getElementById('hud-lvl-label').textContent = `NVL ${lvl} / ${MAX_PLAYER_LEVEL}`;
+      document.getElementById('hud-xp-text').textContent = lvl >= MAX_PLAYER_LEVEL ? 'MÁX' : `${gameState.playerXp} / ${needed} XP`;
+      document.getElementById('hud-xp-bar').style.width = `${xpPct}%`;
+
+      document.getElementById('hud-wave').textContent = combatState.wave;
+      document.getElementById('hud-score').textContent = combatState.score.toLocaleString('es-ES');
+      document.getElementById('hud-enemies-left').textContent =
+        combatState.enemies.length + combatState.waveEnemiesToSpawn;
+
+      // Actualizar HUD de Habilidades [Q] y [E]
+      ['Q', 'E'].forEach(slotKey => {
+        const lower = slotKey.toLowerCase();
+        const skillId = gameState.equippedSkills[slotKey];
+        const skill = SKILLS_CATALOG.find(s => s.id === skillId);
+        const cd = combatState.skillCooldowns[slotKey];
+
+        const box = document.getElementById(`hud-skill-${lower}`);
+        const nameEl = document.getElementById(`hud-skill-${lower}-name`);
+        const statusEl = document.getElementById(`hud-skill-${lower}-status`);
+        const overlayEl = document.getElementById(`hud-skill-${lower}-cd-overlay`);
+
+        if (!skill) {
+          box.className = 'bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 rounded-2xl px-3.5 py-2 shadow-xl flex items-center gap-2.5 min-w-[165px] sm:min-w-[195px] opacity-65 relative overflow-hidden';
+          nameEl.textContent = 'Sin Habilidad';
+          statusEl.textContent = slotKey === 'Q' ? 'Desbloq. Nvl 5' : 'Desbloq. Nvl 10';
+          statusEl.className = 'text-[10px] font-display font-bold text-slate-500 mt-0.5';
+          overlayEl.style.height = '0%';
+        } else {
+          const isReady = cd <= 0;
+          box.className = `bg-slate-900/90 backdrop-blur-md border-2 ${isReady ? (slotKey === 'Q' ? 'border-emerald-400' : 'border-purple-400') : 'border-slate-700'} rounded-2xl px-3.5 py-2 shadow-2xl flex items-center gap-2.5 min-w-[165px] sm:min-w-[195px] relative overflow-hidden`;
+          nameEl.textContent = `${skill.icon} ${skill.name}`;
+          if (isReady) {
+            statusEl.textContent = `¡LISTA! Pulsa [${slotKey}]`;
+            statusEl.className = 'text-[10px] font-display font-black text-emerald-400 mt-0.5';
+            overlayEl.style.height = '0%';
+          } else {
+            statusEl.textContent = `Enfriamiento: ${cd.toFixed(1)}s`;
+            statusEl.className = 'text-[10px] font-display font-bold text-amber-300 mt-0.5';
+            overlayEl.style.height = `${Math.min(100, (cd / skill.cooldown) * 100)}%`;
+          }
+        }
+      });
+    }
+
+    function triggerGameOver() {
+      combatState.active = false;
+      if (combatState.wave > gameState.bestWave) {
+        gameState.bestWave = combatState.wave;
+      }
+      updateTopBar();
+
+      document.getElementById('go-wave').textContent = combatState.wave;
+      document.getElementById('go-kills').textContent = combatState.killsThisRun;
+      document.getElementById('go-xp').textContent = `+${combatState.xpEarnedThisRun} XP`;
+      document.getElementById('go-gems').textContent = `+${combatState.gemsEarnedThisRun} 💎`;
+      document.getElementById('gameover-modal').classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 11. RENDERIZADO GRÁFICO EN CANVAS 2D
+     * =========================================================================
+     */
+    function drawPolygon(ctx, x, y, radius, sides, rotation) {
+      ctx.beginPath();
+      for (let i = 0; i < sides; i++) {
+        const a = rotation + (i * Math.PI * 2) / sides;
+        const px = x + Math.cos(a) * radius;
+        const py = y + Math.sin(a) * radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function drawStar(ctx, x, y, outerR, innerR, points, rotation) {
+      ctx.beginPath();
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = rotation + (i * Math.PI) / points;
+        const px = x + Math.cos(a) * r;
+        const py = y + Math.sin(a) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+    }
+
+    function renderCombat() {
+      ctx.save();
+
+      if (combatState.screenShake > 0) {
+        const dx = (Math.random() - 0.5) * combatState.screenShake;
+        const dy = (Math.random() - 0.5) * combatState.screenShake;
+        ctx.translate(dx, dy);
+      }
+
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Cuadrícula táctica
+      const gridSize = 48;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < canvas.width; x += gridSize) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvas.height);
+      }
+      for (let y = 0; y < canvas.height; y += gridSize) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+      // 1. Singularidades Orbitales (Agujeros negros Nvl 20)
+      combatState.blackHoles.forEach(bh => {
+        ctx.save();
+        ctx.translate(bh.x, bh.y);
+        ctx.strokeStyle = 'rgba(168, 85, 247, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, bh.pullRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowColor = '#a855f7';
+        ctx.shadowBlur = 24;
+        ctx.fillStyle = '#090314';
+        ctx.strokeStyle = '#d8b4fe';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 2. Ondas de Choque de Habilidades y Explosiones
+      combatState.shockwaves.forEach(sw => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.alpha);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 3. Gemas en el suelo
+      combatState.gemsOnGround.forEach(g => {
+        const scale = 1 + Math.sin(g.pulse) * 0.15;
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.scale(scale, scale);
+
+        ctx.shadowColor = '#22d3ee';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = '#06b6d4';
+        ctx.strokeStyle = '#cffafe';
+        ctx.lineWidth = 1.5;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(7, 0);
+        ctx.lineTo(0, 8);
+        ctx.lineTo(-7, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // 4. Balas
+      combatState.bullets.forEach(b => {
+        ctx.save();
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 5. Enemigos Geométricos
+      combatState.enemies.forEach(e => {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+
+        ctx.save();
+        ctx.rotate(e.rotation);
+        ctx.shadowColor = e.slowTimer > 0 ? '#22d3ee' : e.color;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (e.slowTimer > 0 ? '#0891b2' : e.color);
+        ctx.strokeStyle = e.slowTimer > 0 ? '#cffafe' : e.stroke;
+        ctx.lineWidth = 2;
+
+        if (e.shape === 'square') drawPolygon(ctx, 0, 0, e.radius, 4, Math.PI / 4);
+        else if (e.shape === 'triangle') drawPolygon(ctx, 0, 0, e.radius, 3, 0);
+        else if (e.shape === 'hexagon') drawPolygon(ctx, 0, 0, e.radius, 6, 0);
+        else if (e.shape === 'star') drawStar(ctx, 0, 0, e.radius, e.radius * 0.5, 6, 0);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        if (e.hp < e.maxHp || e.type === 'tank' || e.type === 'boss') {
+          const barW = e.radius * 2.1;
+          const barH = 5;
+          const pct = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(-barW / 2, -e.radius - 12, barW, barH);
+          ctx.fillStyle = e.type === 'boss' ? '#fbbf24' : '#f43f5e';
+          ctx.fillRect(-barW / 2, -e.radius - 12, barW * pct, barH);
+        }
+
+        ctx.restore();
+      });
+
+      // 6. Jugador
+      const p = combatState.player;
+      const weapon = getWeaponStats(gameState.equippedWeaponId);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+
+      if (p.invulnTimer > 0 && Math.floor(p.invulnTimer * 18) % 2 === 0) {
+        ctx.globalAlpha = 0.45;
+      }
+
+      // Aura de Sobrecarga Bélica (Nivel 15) o aura estándar
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius + (p.overdriveTimer > 0 ? 11 : 7), 0, Math.PI * 2);
+      ctx.strokeStyle = p.overdriveTimer > 0 ? 'rgba(245, 158, 11, 0.75)' : 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = p.overdriveTimer > 0 ? 3 : 2;
+      ctx.stroke();
+
+      // Cañón del arma
+      ctx.save();
+      ctx.rotate(p.angle);
+      ctx.fillStyle = weapon.bulletColor;
+      ctx.shadowColor = weapon.bulletColor;
+      ctx.shadowBlur = 10;
+      ctx.fillRect(6, -4.5, 18, 9);
+      ctx.restore();
+
+      // Cuerpo circular del jugador
+      ctx.shadowColor = p.overdriveTimer > 0 ? '#f59e0b' : '#38bdf8';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = p.overdriveTimer > 0 ? '#d97706' : '#0ea5e9';
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.rotate(p.angle);
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(6, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 7. Partículas
+      combatState.particles.forEach(pt => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.alpha);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 8. Textos Flotantes
+      combatState.floatingTexts.forEach(ft => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.font = 'bold 13px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.shadowColor = '#000000';
+        ctx.shadowBlur = 4;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      });
+
+      // 9. Retícula personalizada
+      ctx.save();
+      ctx.translate(inputState.mouseX, inputState.mouseY);
+      ctx.strokeStyle = weapon.bulletColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.moveTo(-16, 0); ctx.lineTo(-6, 0);
+      ctx.moveTo(6, 0); ctx.lineTo(16, 0);
+      ctx.moveTo(0, -16); ctx.lineTo(0, -6);
+      ctx.moveTo(0, 6); ctx.lineTo(0, 16);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function gameLoop(timestamp) {
+      if (!combatState.active) return;
+      const dt = Math.min(0.05, (timestamp - combatState.lastTime) / 1000);
+      combatState.lastTime = timestamp;
+
+      updateCombat(dt);
+      renderCombat();
+
+      if (combatState.active) {
+        requestAnimationFrame(gameLoop);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 12. INICIALIZACIÓN AL CARGAR LA PÁGINA
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('menu');
+    });
+  </script>
+</body>
+</html>

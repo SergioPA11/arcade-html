@@ -1,0 +1,3073 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mente Ágil — Hub de Minijuegos de Lógica y Mates</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-base: #0b0f19;
+      --bg-surface: #131a2a;
+      --bg-elevated: #1a2338;
+      --bg-hover: #222e47;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-sudoku: #6366f1;
+      --accent-sudoku-soft: rgba(99, 102, 241, 0.16);
+      --accent-2048: #f59e0b;
+      --accent-2048-soft: rgba(245, 158, 11, 0.16);
+      --accent-flash: #10b981;
+      --accent-flash-soft: rgba(16, 185, 129, 0.16);
+      --accent-target: #f43f5e;
+      --accent-target-soft: rgba(244, 63, 94, 0.16);
+
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --success: #10b981;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at 15% 10%, #151e34 0%, var(--bg-base) 55%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-sudoku);
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       2. PARTICLES OVERLAY & GLOBAL HEADER
+       ========================================================================== */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-sudoku), var(--accent-target));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn-pill:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-pill:active {
+      transform: scale(0.96);
+    }
+
+    .btn-icon-only {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       3. SCREENS CONTAINER & HUB MENU
+       ========================================================================== */
+    .app-main {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 0.32s ease-in-out;
+    }
+
+    .hub-hero {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .hub-hero h1 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .hub-hero p {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .game-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      overflow: hidden;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-accent, var(--accent-sudoku));
+      opacity: 0.9;
+    }
+
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .card-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--card-accent-soft);
+      color: var(--card-accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .card-info h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-info p {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .card-record {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    .card-record strong {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+    }
+
+    .btn-play {
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 12px;
+      background: var(--card-accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.01em;
+      transition: filter 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-play:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-play:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       4. SHARED GAME UI COMPONENTS
+       ========================================================================== */
+    .game-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .game-topbar {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .stat-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-base);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented button {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .segmented button.active {
+      background: var(--seg-accent, var(--accent-sudoku));
+      color: #fff;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn-action:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-action.active-toggle {
+      background: var(--accent-sudoku);
+      border-color: var(--accent-sudoku);
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       5. MINIGAME 1: SUDOKU 9x9
+       ========================================================================== */
+    .sudoku-board {
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      background: var(--bg-surface);
+      border: 2.5px solid var(--accent-sudoku);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .s-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: clamp(1.1rem, 4.5vw, 1.55rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .s-cell:nth-child(9n) { border-right: none; }
+    .s-cell:nth-child(n+73) { border-bottom: none; }
+    .s-cell.box-right { border-right: 2px solid rgba(148, 163, 184, 0.45); }
+    .s-cell.box-bottom { border-bottom: 2px solid rgba(148, 163, 184, 0.45); }
+
+    .s-cell.fixed { color: #e2e8f0; }
+    .s-cell.user-val { color: #818cf8; }
+    .s-cell.peer { background: rgba(99, 102, 241, 0.09); }
+    .s-cell.same-num { background: rgba(99, 102, 241, 0.28); }
+    .s-cell.selected { background: rgba(99, 102, 241, 0.46) !important; box-shadow: inset 0 0 0 2px #a5b4fc; }
+    .s-cell.error { background: var(--danger-soft) !important; color: #fca5a5 !important; }
+
+    .s-notes {
+      position: absolute;
+      inset: 2px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      pointer-events: none;
+    }
+
+    .s-notes span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.5rem, 1.8vw, 0.68rem);
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    .sudoku-controls {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sudoku-tools {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .sudoku-numpad {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 460px) {
+      .sudoku-numpad {
+        grid-template-columns: repeat(5, 1fr);
+      }
+    }
+
+    .s-num-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 800;
+      transition: background 0.15s, transform 0.1s, opacity 0.2s;
+    }
+
+    .s-num-btn:hover { background: var(--bg-hover); }
+    .s-num-btn:active { transform: scale(0.94); }
+    .s-num-btn.completed { opacity: 0.3; }
+    .s-num-btn small {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: -2px;
+    }
+
+    /* ==========================================================================
+       6. MINIGAME 2: 2048
+       ========================================================================== */
+    .g2048-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      background: #161f33;
+      border: 2px solid rgba(245, 158, 11, 0.35);
+      border-radius: 16px;
+      padding: 10px;
+      touch-action: none;
+      box-shadow: var(--shadow-card);
+    }
+
+    .g2048-grid-bg {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .g2048-cell-bg {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+
+    .g2048-tiles {
+      position: absolute;
+      inset: 10px;
+      pointer-events: none;
+    }
+
+    .tile-2048 {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: calc((100% - 30px) / 4);
+      height: calc((100% - 30px) / 4);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: clamp(1.3rem, 6vw, 2.1rem);
+      transition: transform 130ms ease-in-out;
+      will-change: transform;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .tile-2048.pop { animation: tilePop 180ms ease-out; }
+    .tile-2048.merge { animation: tileMerge 200ms ease-out; }
+
+    @keyframes tilePop {
+      0% { opacity: 0; scale: 0.4; }
+      100% { opacity: 1; scale: 1; }
+    }
+
+    @keyframes tileMerge {
+      0% { scale: 1; }
+      50% { scale: 1.16; }
+      100% { scale: 1; }
+    }
+
+    .tile-2    { background: #334155; color: #f8fafc; }
+    .tile-4    { background: #475569; color: #f8fafc; }
+    .tile-8    { background: #d97706; color: #fff; }
+    .tile-16   { background: #ea580c; color: #fff; }
+    .tile-32   { background: #dc2626; color: #fff; }
+    .tile-64   { background: #e11d48; color: #fff; }
+    .tile-128  { background: #9333ea; color: #fff; font-size: clamp(1.15rem, 5vw, 1.8rem); }
+    .tile-256  { background: #7c3aed; color: #fff; font-size: clamp(1.15rem, 5vw, 1.8rem); }
+    .tile-512  { background: #4f46e5; color: #fff; font-size: clamp(1.15rem, 5vw, 1.8rem); }
+    .tile-1024 { background: #0284c7; color: #fff; font-size: clamp(1rem, 4.2vw, 1.5rem); }
+    .tile-2048-v { background: linear-gradient(135deg, #f59e0b, #fde047); color: #0f172a; font-size: clamp(1rem, 4.2vw, 1.5rem); box-shadow: 0 0 22px rgba(250, 204, 21, 0.55); }
+    .tile-super { background: linear-gradient(135deg, #10b981, #06b6d4); color: #fff; font-size: clamp(0.95rem, 3.8vw, 1.4rem); }
+
+    .float-score {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 1rem;
+      color: #fde047;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+      animation: floatUp 650ms ease-out forwards;
+      z-index: 20;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -36px) scale(1.15); }
+    }
+
+    .g2048-win-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 25, 0.88);
+      backdrop-filter: blur(6px);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+      z-index: 30;
+    }
+
+    /* ==========================================================================
+       7. MINIGAME 3: CÁLCULO RELÁMPAGO
+       ========================================================================== */
+    .flash-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-flash);
+      border-radius: 999px;
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    .flash-expr-wrap {
+      position: relative;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      padding: 16px;
+    }
+
+    .flash-expr {
+      font-family: var(--font-mono);
+      font-size: clamp(1.8rem, 7vw, 2.7rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .flash-feedback {
+      min-height: 22px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .flash-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .flash-opt-btn {
+      position: relative;
+      min-height: 62px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      transition: background 0.12s, border-color 0.12s, transform 0.1s;
+    }
+
+    .flash-opt-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--accent-flash);
+    }
+
+    .flash-opt-btn:active { transform: scale(0.96); }
+
+    .flash-opt-btn .kbd-hint {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .flash-keypad-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flash-input-display {
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-base);
+      border: 2px solid var(--accent-flash);
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 1.7rem;
+      font-weight: 800;
+    }
+
+    .flash-numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .flash-numpad button {
+      min-height: 50px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .flash-numpad button:hover { background: var(--bg-hover); }
+    .flash-numpad button.btn-submit {
+      background: var(--accent-flash);
+      color: #06281e;
+      font-family: var(--font-sans);
+      font-weight: 800;
+    }
+
+    .combo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-flash-soft);
+      color: var(--accent-flash);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       8. MINIGAME 4: OBJETIVO NUMÉRICO
+       ========================================================================== */
+    .target-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .target-goal-box {
+      width: 100%;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.16), var(--bg-base));
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      text-align: center;
+    }
+
+    .target-goal-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fda4af;
+      font-weight: 700;
+    }
+
+    .target-goal-num {
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 9vw, 3.4rem);
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .target-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 76px;
+    }
+
+    .t-tile {
+      min-width: 72px;
+      height: 72px;
+      padding: 0 16px;
+      border-radius: 16px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      animation: tilePop 0.2s ease-out;
+    }
+
+    .t-tile:hover { transform: translateY(-2px); border-color: #fda4af; }
+    .t-tile.selected {
+      background: var(--accent-target);
+      border-color: #fda4af;
+      color: #fff;
+      transform: scale(1.07);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.45);
+    }
+
+    .t-tile.solved {
+      background: var(--accent-flash);
+      border-color: #6ee7b7;
+      color: #06281e;
+      transform: scale(1.1);
+    }
+
+    .target-ops {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .t-op-btn {
+      min-height: 52px;
+      border-radius: 14px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      transition: all 0.12s;
+    }
+
+    .t-op-btn:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .t-op-btn.selected {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--accent-target);
+      color: #fda4af;
+    }
+
+    .target-msg {
+      min-height: 24px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .target-tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       9. SUMMARY MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(7, 10, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16);
+      color: #fde047;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+
+    .modal-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-top: -8px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      background: var(--bg-base);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary-full {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 12px;
+      background: var(--accent-sudoku);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-primary-full:hover { filter: brightness(1.1); }
+    .btn-primary-full:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+  <!-- Overlay Canvas for Particles -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Global Compact Header -->
+  <header class="app-header">
+    <div class="header-left">
+      <button id="btn-back-hub" class="btn-pill hidden" aria-label="Volver al menú principal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Menú</span>
+      </button>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <span id="header-title">Mente Ágil</span>
+      </div>
+    </div>
+    <button id="btn-mute" class="btn-pill btn-icon-only" aria-label="Activar o silenciar sonido" title="Sonido">
+      <span id="mute-icon">🔊</span>
+    </button>
+  </header>
+
+  <main class="app-main">
+    <!-- ======================================================================
+         SCREEN 0: HUB (MAIN MENU)
+         ====================================================================== -->
+    <section id="screen-hub" class="screen active">
+      <div class="hub-hero">
+        <h1>Mente Ágil</h1>
+        <p>Colección de minijuegos de lógica, números y cálculo mental. Tus récords se guardan automáticamente.</p>
+      </div>
+
+      <div class="hub-grid">
+        <!-- Card 1: Sudoku -->
+        <article class="game-card" style="--card-accent: var(--accent-sudoku); --card-accent-soft: var(--accent-sudoku-soft);">
+          <div class="card-top">
+            <div class="card-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+            </div>
+            <div class="card-info">
+              <h2>Sudoku 9×9</h2>
+              <p>Tableros con solución única garantizada, modo notas, pistas y tres niveles de dificultad.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-record" id="hub-rec-sudoku">Mejor tiempo: <strong>--:--</strong></div>
+            <button class="btn-play" data-open="sudoku">Jugar</button>
+          </div>
+        </article>
+
+        <!-- Card 2: 2048 -->
+        <article class="game-card" style="--card-accent: var(--accent-2048); --card-accent-soft: var(--accent-2048-soft);">
+          <div class="card-top">
+            <div class="card-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+            </div>
+            <div class="card-info">
+              <h2>2048</h2>
+              <p>Desliza y fusiona potencias de dos hasta alcanzar la ficha 2048. Incluye historial para deshacer.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-record" id="hub-rec-2048">Récord: <strong>0</strong></div>
+            <button class="btn-play" data-open="g2048">Jugar</button>
+          </div>
+        </article>
+
+        <!-- Card 3: Cálculo Relámpago -->
+        <article class="game-card" style="--card-accent: var(--accent-flash); --card-accent-soft: var(--accent-flash-soft);">
+          <div class="card-top">
+            <div class="card-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div class="card-info">
+              <h2>Cálculo Relámpago</h2>
+              <p>60 segundos de operaciones progresivas, rachas con multiplicador y tiempo extra por combos.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-record" id="hub-rec-flash">Récord: <strong>0</strong></div>
+            <button class="btn-play" data-open="flash">Jugar</button>
+          </div>
+        </article>
+
+        <!-- Card 4: Objetivo Numérico -->
+        <article class="game-card" style="--card-accent: var(--accent-target); --card-accent-soft: var(--accent-target-soft);">
+          <div class="card-top">
+            <div class="card-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+            </div>
+            <div class="card-info">
+              <h2>Objetivo Numérico</h2>
+              <p>Combina las fichas numéricas con +, −, × y ÷ para alcanzar el número objetivo exacto.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="card-record" id="hub-rec-target">Récord: <strong>0</strong></div>
+            <button class="btn-play" data-open="target">Jugar</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 1: SUDOKU 9x9
+         ====================================================================== -->
+    <section id="screen-sudoku" class="screen">
+      <div class="game-shell">
+        <div class="game-topbar">
+          <div class="segmented" id="sudoku-diff-seg" style="--seg-accent: var(--accent-sudoku);">
+            <button data-diff="easy" class="active">Fácil</button>
+            <button data-diff="medium">Medio</button>
+            <button data-diff="hard">Difícil</button>
+          </div>
+          <div class="stat-group">
+            <div class="stat-box">
+              <span class="stat-label">Errores</span>
+              <span class="stat-val" id="sudoku-errors">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Tiempo</span>
+              <span class="stat-val" id="sudoku-timer">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="Tablero de Sudoku 9 por 9"></div>
+
+        <div class="sudoku-controls">
+          <div class="sudoku-tools">
+            <button id="sudoku-btn-notes" class="btn-action" title="Modo Notas (Tecla N)">
+              <span>✏️ Notas</span>
+            </button>
+            <button id="sudoku-btn-erase" class="btn-action" title="Borrar celda (Supr/Retroceso)">
+              <span>⌫ Borrar</span>
+            </button>
+            <button id="sudoku-btn-hint" class="btn-action" title="Rellenar celda con pista">
+              <span>💡 Pista</span>
+            </button>
+            <button id="sudoku-btn-new" class="btn-action" title="Generar nuevo tablero">
+              <span>↻ Nuevo</span>
+            </button>
+          </div>
+          <div id="sudoku-numpad" class="sudoku-numpad"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 2: 2048
+         ====================================================================== -->
+    <section id="screen-g2048" class="screen">
+      <div class="game-shell">
+        <div class="game-topbar">
+          <div class="stat-group">
+            <div class="stat-box">
+              <span class="stat-label">Puntos</span>
+              <span class="stat-val" id="g2048-score">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Mejor</span>
+              <span class="stat-val" id="g2048-best">0</span>
+            </div>
+          </div>
+          <div class="stat-group">
+            <button id="g2048-btn-undo" class="btn-action" title="Deshacer (Tecla Z)">↶ Deshacer</button>
+            <button id="g2048-btn-new" class="btn-action" title="Nueva partida">↻ Nuevo</button>
+          </div>
+        </div>
+
+        <div id="g2048-board" class="g2048-wrapper" aria-label="Tablero de 2048">
+          <div class="g2048-grid-bg" id="g2048-grid-bg"></div>
+          <div class="g2048-tiles" id="g2048-tiles"></div>
+          <div id="g2048-win-banner" class="g2048-win-banner hidden">
+            <h2 style="font-size:1.7rem;color:#fde047;">¡2048 Conseguido!</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;">Puedes seguir jugando para superar tu marca o iniciar una partida nueva.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+              <button id="g2048-btn-continue" class="btn-play" style="--card-accent:var(--accent-2048);">Seguir jugando</button>
+              <button id="g2048-btn-win-new" class="btn-action">Nueva partida</button>
+            </div>
+          </div>
+        </div>
+
+        <p style="font-size:0.84rem;color:var(--text-muted);text-align:center;">
+          Usa las <strong>flechas</strong>, <strong>WASD</strong> o <strong>desliza</strong> en el tablero. Pulsa <strong>Z</strong> para deshacer.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 3: CÁLCULO RELÁMPAGO
+         ====================================================================== -->
+    <section id="screen-flash" class="screen">
+      <div class="game-shell">
+        <div class="game-topbar">
+          <div class="stat-group">
+            <div class="stat-box">
+              <span class="stat-label">Puntos</span>
+              <span class="stat-val" id="flash-score">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Tiempo</span>
+              <span class="stat-val" id="flash-time">60s</span>
+            </div>
+            <span class="combo-badge" id="flash-combo">Racha 0 · ×1</span>
+          </div>
+          <div class="segmented" id="flash-mode-seg" style="--seg-accent: var(--accent-flash);">
+            <button data-mode="options" class="active">Opciones</button>
+            <button data-mode="keypad">Teclado</button>
+          </div>
+        </div>
+
+        <div class="flash-card">
+          <div class="timer-track">
+            <div id="flash-timer-fill" class="timer-fill"></div>
+          </div>
+
+          <div id="flash-expr-wrap" class="flash-expr-wrap">
+            <div id="flash-expr" class="flash-expr">12 + 8 = ?</div>
+            <div id="flash-feedback" class="flash-feedback"></div>
+          </div>
+
+          <!-- Options Mode -->
+          <div id="flash-options" class="flash-options"></div>
+
+          <!-- Keypad Mode -->
+          <div id="flash-keypad-wrap" class="flash-keypad-wrap hidden">
+            <div id="flash-input-display" class="flash-input-display">&nbsp;</div>
+            <div class="flash-numpad" id="flash-numpad">
+              <button data-k="1">1</button>
+              <button data-k="2">2</button>
+              <button data-k="3">3</button>
+              <button data-k="4">4</button>
+              <button data-k="5">5</button>
+              <button data-k="6">6</button>
+              <button data-k="7">7</button>
+              <button data-k="8">8</button>
+              <button data-k="9">9</button>
+              <button data-k="del">⌫</button>
+              <button data-k="0">0</button>
+              <button data-k="ok" class="btn-submit">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SCREEN 4: OBJETIVO NUMÉRICO
+         ====================================================================== -->
+    <section id="screen-target" class="screen">
+      <div class="game-shell">
+        <div class="game-topbar">
+          <div class="stat-group">
+            <div class="stat-box">
+              <span class="stat-label">Nivel</span>
+              <span class="stat-val" id="target-level">1</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Puntos</span>
+              <span class="stat-val" id="target-score">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Racha</span>
+              <span class="stat-val" id="target-streak">0</span>
+            </div>
+          </div>
+          <button id="target-btn-finish" class="btn-action" title="Terminar y ver resumen">Finalizar</button>
+        </div>
+
+        <div class="target-card">
+          <div class="target-goal-box">
+            <div class="target-goal-label">Número Objetivo</div>
+            <div id="target-goal-num" class="target-goal-num">42</div>
+          </div>
+
+          <div id="target-tiles" class="target-tiles"></div>
+
+          <div class="target-ops" id="target-ops">
+            <button class="t-op-btn" data-op="+">+</button>
+            <button class="t-op-btn" data-op="-">−</button>
+            <button class="t-op-btn" data-op="*">×</button>
+            <button class="t-op-btn" data-op="/">÷</button>
+          </div>
+
+          <div id="target-msg" class="target-msg">Elige una ficha, un operador y otra ficha.</div>
+
+          <div class="target-tools">
+            <button id="target-btn-undo" class="btn-action" title="Deshacer paso (Retroceso)">↶ Deshacer</button>
+            <button id="target-btn-reset" class="btn-action" title="Reiniciar fichas (Tecla R)">↻ Reiniciar</button>
+            <button id="target-btn-hint" class="btn-action" title="Ver primer paso">💡 Pista</button>
+            <button id="target-btn-skip" class="btn-action" title="Mostrar solución y saltar">⏭ Saltar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Summary / Game Over Modal -->
+  <div id="summary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modal-badge" class="modal-badge hidden">🏆 ¡Nuevo Récord!</div>
+      <h2 id="modal-title" class="modal-title">¡Partida terminada!</h2>
+      <p id="modal-sub" class="modal-sub">Buen trabajo</p>
+      <div id="modal-stats" class="modal-stats"></div>
+      <div class="modal-actions">
+        <button id="modal-btn-retry" class="btn-primary-full">Reintentar al instante</button>
+        <button id="modal-btn-menu" class="btn-action" style="width:100%;">Volver al Menú</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. STORAGE & PERSISTENCE
+         ====================================================================== */
+      const STORAGE_KEY = 'mente_agil_records_v1';
+      const DEFAULT_DATA = {
+        muted: false,
+        sudoku: { easy: null, medium: null, hard: null },
+        g2048: { bestScore: 0, maxTile: 0 },
+        flash: { bestScore: 0, bestStreak: 0 },
+        target: { bestScore: 0, bestLevels: 0 }
+      };
+
+      let appData = loadData();
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredCloneSafe(DEFAULT_DATA);
+          const parsed = JSON.parse(raw);
+          return {
+            muted: Boolean(parsed.muted),
+            sudoku: {
+              easy: parsed.sudoku?.easy ?? null,
+              medium: parsed.sudoku?.medium ?? null,
+              hard: parsed.sudoku?.hard ?? null
+            },
+            g2048: {
+              bestScore: Number(parsed.g2048?.bestScore) || 0,
+              maxTile: Number(parsed.g2048?.maxTile) || 0
+            },
+            flash: {
+              bestScore: Number(parsed.flash?.bestScore) || 0,
+              bestStreak: Number(parsed.flash?.bestStreak) || 0
+            },
+            target: {
+              bestScore: Number(parsed.target?.bestScore) || 0,
+              bestLevels: Number(parsed.target?.bestLevels) || 0
+            }
+          };
+        } catch (e) {
+          return structuredCloneSafe(DEFAULT_DATA);
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function structuredCloneSafe(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function formatTime(sec) {
+        if (sec === null || sec === undefined || isNaN(sec)) return '--:--';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      /* ======================================================================
+         2. PROCEDURAL AUDIO (WEB AUDIO API)
+         ====================================================================== */
+      const SoundFX = (() => {
+        let ctx = null;
+
+        function ensureCtx() {
+          if (appData.muted) return null;
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(freq, duration, type = 'sine', vol = 0.08, delay = 0, endFreq = null) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        return {
+          click() { tone(520, 0.055, 'triangle', 0.06, 0, 380); },
+          select() { tone(440, 0.04, 'sine', 0.045, 0, 490); },
+          place() { tone(587, 0.08, 'triangle', 0.075, 0, 659); },
+          note() { tone(740, 0.045, 'sine', 0.04, 0, 800); },
+          move() { tone(240, 0.06, 'sine', 0.05, 0, 310); },
+          merge(val) {
+            const pow = Math.min(12, Math.max(1, Math.log2(val || 2)));
+            const base = 260 + pow * 48;
+            tone(base, 0.11, 'triangle', 0.09, 0, base * 1.25);
+          },
+          correct() {
+            tone(523.25, 0.09, 'triangle', 0.08, 0);
+            tone(659.25, 0.12, 'triangle', 0.08, 0.06);
+          },
+          combo(level) {
+            const f = 523.25 + Math.min(level, 8) * 55;
+            tone(f, 0.09, 'triangle', 0.085, 0);
+            tone(f * 1.25, 0.12, 'triangle', 0.085, 0.06);
+            tone(f * 1.5, 0.15, 'sine', 0.07, 0.12);
+          },
+          error() {
+            tone(210, 0.13, 'sawtooth', 0.055, 0, 150);
+          },
+          hint() {
+            tone(660, 0.08, 'sine', 0.07, 0);
+            tone(880, 0.14, 'sine', 0.07, 0.07);
+          },
+          win() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              tone(f, 0.18, 'triangle', 0.09, i * 0.09);
+            });
+          },
+          gameover() {
+            [392, 349.23, 311.13, 261.63].forEach((f, i) => {
+              tone(f, 0.16, 'triangle', 0.07, i * 0.09);
+            });
+          }
+        };
+      })();
+
+      /* ======================================================================
+         3. PARTICLE SYSTEM (CANVAS + DPR)
+         ====================================================================== */
+      const FX = (() => {
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let rafId = null;
+
+        function resize() {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        function loop() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += p.g;
+            p.rot += p.vrot;
+            p.life -= p.decay;
+            if (p.life <= 0) {
+              particles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+          if (particles.length > 0) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            rafId = null;
+          }
+        }
+
+        function burst(x, y, count = 28, colors = ['#6366f1', '#f59e0b', '#10b981', '#f43f5e', '#38bdf8']) {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 2.2 + Math.random() * 5.8;
+            particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2.2,
+              g: 0.16,
+              size: 5 + Math.random() * 6,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 0.25,
+              life: 1,
+              decay: 0.016 + Math.random() * 0.014,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+          if (!rafId) rafId = requestAnimationFrame(loop);
+        }
+
+        function celebrate() {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          burst(w * 0.3, h * 0.35, 36);
+          burst(w * 0.7, h * 0.35, 36);
+        }
+
+        return { burst, celebrate };
+      })();
+
+      /* ======================================================================
+         4. GLOBAL NAVIGATION & MODAL
+         ====================================================================== */
+      let activeScreen = 'hub';
+      let currentRetryFn = null;
+
+      const domHeaderTitle = document.getElementById('header-title');
+      const domBtnBackHub = document.getElementById('btn-back-hub');
+      const domBtnMute = document.getElementById('btn-mute');
+      const domMuteIcon = document.getElementById('mute-icon');
+
+      const domModal = document.getElementById('summary-modal');
+      const domModalBadge = document.getElementById('modal-badge');
+      const domModalTitle = document.getElementById('modal-title');
+      const domModalSub = document.getElementById('modal-sub');
+      const domModalStats = document.getElementById('modal-stats');
+      const domModalRetry = document.getElementById('modal-btn-retry');
+      const domModalMenu = document.getElementById('modal-btn-menu');
+
+      const screens = {
+        hub: document.getElementById('screen-hub'),
+        sudoku: document.getElementById('screen-sudoku'),
+        g2048: document.getElementById('screen-g2048'),
+        flash: document.getElementById('screen-flash'),
+        target: document.getElementById('screen-target')
+      };
+
+      const screenTitles = {
+        hub: 'Mente Ágil',
+        sudoku: 'Sudoku 9×9',
+        g2048: '2048',
+        flash: 'Cálculo Relámpago',
+        target: 'Objetivo Numérico'
+      };
+
+      function updateMuteUI() {
+        domMuteIcon.textContent = appData.muted ? '🔇' : '🔊';
+      }
+
+      domBtnMute.addEventListener('click', () => {
+        appData.muted = !appData.muted;
+        saveData();
+        updateMuteUI();
+        if (!appData.muted) SoundFX.click();
+      });
+
+      function updateHubRecords() {
+        // Sudoku best overall or per difficulty
+        const sTimes = [appData.sudoku.easy, appData.sudoku.medium, appData.sudoku.hard].filter(v => v !== null);
+        const bestSudoku = sTimes.length ? Math.min(...sTimes) : null;
+        document.getElementById('hub-rec-sudoku').innerHTML =
+          `Mejor tiempo: <strong>${formatTime(bestSudoku)}</strong>`;
+
+        document.getElementById('hub-rec-2048').innerHTML =
+          `Récord: <strong>${appData.g2048.bestScore}</strong> · Máx: <strong>${appData.g2048.maxTile || '-'}</strong>`;
+
+        document.getElementById('hub-rec-flash').innerHTML =
+          `Récord: <strong>${appData.flash.bestScore}</strong> · Racha: <strong>${appData.flash.bestStreak}</strong>`;
+
+        document.getElementById('hub-rec-target').innerHTML =
+          `Récord: <strong>${appData.target.bestScore}</strong> · Niveles: <strong>${appData.target.bestLevels}</strong>`;
+      }
+
+      function showModal({ title, subtitle, isNewRecord, stats, accentColor, onRetry }) {
+        domModalTitle.textContent = title;
+        domModalSub.textContent = subtitle || '';
+        domModalBadge.classList.toggle('hidden', !isNewRecord);
+        domModalStats.innerHTML = stats.map(s => `
+          <div class="modal-stat-item">
+            <span class="stat-label">${s.label}</span>
+            <span class="stat-val">${s.value}</span>
+          </div>
+        `).join('');
+        domModalRetry.style.background = accentColor || 'var(--accent-sudoku)';
+        currentRetryFn = onRetry || null;
+        domModal.classList.remove('hidden');
+      }
+
+      function hideModal() {
+        domModal.classList.add('hidden');
+      }
+
+      domModalRetry.addEventListener('click', () => {
+        SoundFX.click();
+        hideModal();
+        if (currentRetryFn) currentRetryFn();
+      });
+
+      domModalMenu.addEventListener('click', () => {
+        SoundFX.click();
+        hideModal();
+        navigateTo('hub');
+      });
+
+      function stopAllGames() {
+        SudokuGame.cleanup();
+        FlashMathGame.cleanup();
+        TargetNumGame.cleanup();
+      }
+
+      function navigateTo(target) {
+        hideModal();
+        stopAllGames();
+        activeScreen = target;
+        Object.keys(screens).forEach(k => {
+          screens[k].classList.toggle('active', k === target);
+        });
+        domHeaderTitle.textContent = screenTitles[target] || 'Mente Ágil';
+        domBtnBackHub.classList.toggle('hidden', target === 'hub');
+
+        if (target === 'hub') {
+          updateHubRecords();
+        } else if (target === 'sudoku') {
+          SudokuGame.start();
+        } else if (target === 'g2048') {
+          Game2048.start();
+        } else if (target === 'flash') {
+          FlashMathGame.start();
+        } else if (target === 'target') {
+          TargetNumGame.start();
+        }
+      }
+
+      domBtnBackHub.addEventListener('click', () => {
+        SoundFX.click();
+        navigateTo('hub');
+      });
+
+      document.querySelectorAll('[data-open]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          navigateTo(btn.dataset.open);
+        });
+      });
+
+      /* ======================================================================
+         5. MINIGAME 1: SUDOKU 9x9
+         ====================================================================== */
+      const SudokuGame = (() => {
+        const boardEl = document.getElementById('sudoku-board');
+        const numpadEl = document.getElementById('sudoku-numpad');
+        const diffSegEl = document.getElementById('sudoku-diff-seg');
+        const errorsEl = document.getElementById('sudoku-errors');
+        const timerEl = document.getElementById('sudoku-timer');
+        const btnNotes = document.getElementById('sudoku-btn-notes');
+        const btnErase = document.getElementById('sudoku-btn-erase');
+        const btnHint = document.getElementById('sudoku-btn-hint');
+        const btnNew = document.getElementById('sudoku-btn-new');
+
+        const CLUES_BY_DIFF = { easy: 38, medium: 30, hard: 24 };
+
+        let difficulty = 'easy';
+        let solution = [];
+        let fixed = [];
+        let board = [];
+        let notes = [];
+        let selectedIdx = 0;
+        let notesMode = false;
+        let errors = 0;
+        let hintsUsed = 0;
+        let seconds = 0;
+        let timerId = null;
+        let finished = false;
+        let cellEls = [];
+        let numBtnEls = [];
+
+        function shuffle(arr) {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        }
+
+        function isValidPlacement(grid, idx, val) {
+          const r = Math.floor(idx / 9);
+          const c = idx % 9;
+          for (let i = 0; i < 9; i++) {
+            if (grid[r * 9 + i] === val) return false;
+            if (grid[i * 9 + c] === val) return false;
+          }
+          const br = Math.floor(r / 3) * 3;
+          const bc = Math.floor(c / 3) * 3;
+          for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) {
+              if (grid[(br + dr) * 9 + (bc + dc)] === val) return false;
+            }
+          }
+          return true;
+        }
+
+        function fillGrid(grid, idx = 0) {
+          if (idx === 81) return true;
+          const nums = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+          for (const n of nums) {
+            if (isValidPlacement(grid, idx, n)) {
+              grid[idx] = n;
+              if (fillGrid(grid, idx + 1)) return true;
+              grid[idx] = 0;
+            }
+          }
+          return false;
+        }
+
+        function countSolutions(grid, limit = 2) {
+          let emptyIdx = -1;
+          for (let i = 0; i < 81; i++) {
+            if (grid[i] === 0) {
+              emptyIdx = i;
+              break;
+            }
+          }
+          if (emptyIdx === -1) return 1;
+          let count = 0;
+          for (let n = 1; n <= 9; n++) {
+            if (isValidPlacement(grid, emptyIdx, n)) {
+              grid[emptyIdx] = n;
+              count += countSolutions(grid, limit - count);
+              grid[emptyIdx] = 0;
+              if (count >= limit) return count;
+            }
+          }
+          return count;
+        }
+
+        function generatePuzzle(diff) {
+          const full = new Array(81).fill(0);
+          fillGrid(full, 0);
+          const puzzle = full.slice();
+          const targetClues = CLUES_BY_DIFF[diff] || 34;
+          const indices = shuffle(Array.from({ length: 81 }, (_, i) => i));
+          let clues = 81;
+
+          for (const idx of indices) {
+            if (clues <= targetClues) break;
+            const backup = puzzle[idx];
+            puzzle[idx] = 0;
+            const copy = puzzle.slice();
+            if (countSolutions(copy, 2) === 1) {
+              clues--;
+            } else {
+              puzzle[idx] = backup;
+            }
+          }
+
+          return { full, puzzle };
+        }
+
+        function buildDOM() {
+          boardEl.innerHTML = '';
+          cellEls = [];
+          for (let i = 0; i < 81; i++) {
+            const r = Math.floor(i / 9);
+            const c = i % 9;
+            const cell = document.createElement('div');
+            cell.className = 's-cell';
+            if (c === 2 || c === 5) cell.classList.add('box-right');
+            if (r === 2 || r === 5) cell.classList.add('box-bottom');
+            cell.addEventListener('click', () => {
+              selectedIdx = i;
+              SoundFX.select();
+              render();
+            });
+            boardEl.appendChild(cell);
+            cellEls.push(cell);
+          }
+
+          numpadEl.innerHTML = '';
+          numBtnEls = [];
+          for (let n = 1; n <= 9; n++) {
+            const btn = document.createElement('button');
+            btn.className = 's-num-btn';
+            btn.innerHTML = `<span>${n}</span><small>9</small>`;
+            btn.addEventListener('click', () => inputNumber(n));
+            numpadEl.appendChild(btn);
+            numBtnEls.push(btn);
+          }
+        }
+
+        function clearPeerNotes(idx, val) {
+          const r = Math.floor(idx / 9);
+          const c = idx % 9;
+          const br = Math.floor(r / 3) * 3;
+          const bc = Math.floor(c / 3) * 3;
+          for (let i = 0; i < 9; i++) {
+            notes[r * 9 + i].delete(val);
+            notes[i * 9 + c].delete(val);
+          }
+          for (let dr = 0; dr < 3; dr++) {
+            for (let dc = 0; dc < 3; dc++) {
+              notes[(br + dr) * 9 + (bc + dc)].delete(val);
+            }
+          }
+        }
+
+        function inputNumber(n) {
+          if (finished || selectedIdx < 0 || fixed[selectedIdx]) return;
+
+          if (notesMode) {
+            if (board[selectedIdx] !== 0) return;
+            if (notes[selectedIdx].has(n)) notes[selectedIdx].delete(n);
+            else notes[selectedIdx].add(n);
+            SoundFX.note();
+            render();
+            return;
+          }
+
+          board[selectedIdx] = n;
+          notes[selectedIdx].clear();
+
+          if (n !== solution[selectedIdx]) {
+            errors++;
+            errorsEl.textContent = errors;
+            SoundFX.error();
+            const el = cellEls[selectedIdx];
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+          } else {
+            SoundFX.place();
+            clearPeerNotes(selectedIdx, n);
+            checkWin();
+          }
+          render();
+        }
+
+        function eraseCell() {
+          if (finished || selectedIdx < 0 || fixed[selectedIdx]) return;
+          board[selectedIdx] = 0;
+          notes[selectedIdx].clear();
+          SoundFX.click();
+          render();
+        }
+
+        function giveHint() {
+          if (finished) return;
+          let targetIdx = selectedIdx;
+          if (targetIdx < 0 || fixed[targetIdx] || board[targetIdx] === solution[targetIdx]) {
+            const candidates = [];
+            for (let i = 0; i < 81; i++) {
+              if (board[i] !== solution[i]) candidates.push(i);
+            }
+            if (!candidates.length) return;
+            targetIdx = candidates[Math.floor(Math.random() * candidates.length)];
+          }
+          selectedIdx = targetIdx;
+          board[targetIdx] = solution[targetIdx];
+          notes[targetIdx].clear();
+          clearPeerNotes(targetIdx, solution[targetIdx]);
+          hintsUsed++;
+          SoundFX.hint();
+          render();
+          checkWin();
+        }
+
+        function checkWin() {
+          for (let i = 0; i < 81; i++) {
+            if (board[i] !== solution[i]) return;
+          }
+          finished = true;
+          cleanup();
+          SoundFX.win();
+          FX.celebrate();
+
+          const prevBest = appData.sudoku[difficulty];
+          const isNew = prevBest === null || seconds < prevBest;
+          if (isNew) {
+            appData.sudoku[difficulty] = seconds;
+            saveData();
+          }
+
+          const diffLabel = { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' }[difficulty];
+          showModal({
+            title: '¡Sudoku Completado!',
+            subtitle: `Dificultad ${diffLabel}`,
+            isNewRecord: isNew,
+            accentColor: 'var(--accent-sudoku)',
+            stats: [
+              { label: 'Tiempo', value: formatTime(seconds) },
+              { label: 'Mejor', value: formatTime(appData.sudoku[difficulty]) },
+              { label: 'Errores', value: errors },
+              { label: 'Pistas', value: hintsUsed }
+            ],
+            onRetry: () => start(difficulty)
+          });
+        }
+
+        function render() {
+          const selR = Math.floor(selectedIdx / 9);
+          const selC = selectedIdx % 9;
+          const selBoxR = Math.floor(selR / 3);
+          const selBoxC = Math.floor(selC / 3);
+          const selVal = board[selectedIdx];
+
+          const counts = new Array(10).fill(0);
+          for (let i = 0; i < 81; i++) {
+            if (board[i] === solution[i]) counts[board[i]]++;
+          }
+
+          for (let i = 0; i < 81; i++) {
+            const el = cellEls[i];
+            const r = Math.floor(i / 9);
+            const c = i % 9;
+            const val = board[i];
+
+            el.classList.remove('fixed', 'user-val', 'peer', 'same-num', 'selected', 'error');
+            if (fixed[i]) el.classList.add('fixed');
+            else if (val !== 0) el.classList.add('user-val');
+
+            const isPeer = r === selR || c === selC || (Math.floor(r / 3) === selBoxR && Math.floor(c / 3) === selBoxC);
+            if (isPeer) el.classList.add('peer');
+            if (selVal !== 0 && val === selVal) el.classList.add('same-num');
+            if (i === selectedIdx) el.classList.add('selected');
+            if (val !== 0 && val !== solution[i]) el.classList.add('error');
+
+            if (val !== 0) {
+              el.textContent = val;
+            } else if (notes[i].size > 0) {
+              let html = '<div class="s-notes">';
+              for (let n = 1; n <= 9; n++) {
+                html += `<span>${notes[i].has(n) ? n : ''}</span>`;
+              }
+              html += '</div>';
+              el.innerHTML = html;
+            } else {
+              el.textContent = '';
+            }
+          }
+
+          for (let n = 1; n <= 9; n++) {
+            const rem = Math.max(0, 9 - counts[n]);
+            const btn = numBtnEls[n - 1];
+            btn.querySelector('small').textContent = rem;
+            btn.classList.toggle('completed', rem === 0);
+          }
+
+          btnNotes.classList.toggle('active-toggle', notesMode);
+        }
+
+        function cleanup() {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+        }
+
+        function start(diff = difficulty) {
+          cleanup();
+          difficulty = diff;
+          diffSegEl.querySelectorAll('button').forEach(b => {
+            b.classList.toggle('active', b.dataset.diff === difficulty);
+          });
+
+          const { full, puzzle } = generatePuzzle(difficulty);
+          solution = full;
+          board = puzzle.slice();
+          fixed = puzzle.map(v => v !== 0);
+          notes = Array.from({ length: 81 }, () => new Set());
+          selectedIdx = puzzle.findIndex(v => v === 0);
+          if (selectedIdx === -1) selectedIdx = 0;
+          notesMode = false;
+          errors = 0;
+          hintsUsed = 0;
+          seconds = 0;
+          finished = false;
+
+          errorsEl.textContent = '0';
+          timerEl.textContent = '00:00';
+          timerId = setInterval(() => {
+            seconds++;
+            timerEl.textContent = formatTime(seconds);
+          }, 1000);
+
+          render();
+        }
+
+        function handleKey(e) {
+          if (finished) return;
+          if (e.key >= '1' && e.key <= '9') {
+            e.preventDefault();
+            inputNumber(Number(e.key));
+          } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') {
+            e.preventDefault();
+            eraseCell();
+          } else if (e.key === 'n' || e.key === 'N') {
+            e.preventDefault();
+            notesMode = !notesMode;
+            SoundFX.click();
+            render();
+          } else if (e.key.startsWith('Arrow')) {
+            e.preventDefault();
+            let r = Math.floor(selectedIdx / 9);
+            let c = selectedIdx % 9;
+            if (e.key === 'ArrowUp') r = (r + 8) % 9;
+            if (e.key === 'ArrowDown') r = (r + 1) % 9;
+            if (e.key === 'ArrowLeft') c = (c + 8) % 9;
+            if (e.key === 'ArrowRight') c = (c + 1) % 9;
+            selectedIdx = r * 9 + c;
+            SoundFX.select();
+            render();
+          }
+        }
+
+        // Bind UI events once
+        buildDOM();
+        diffSegEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            start(btn.dataset.diff);
+          });
+        });
+        btnNotes.addEventListener('click', () => {
+          notesMode = !notesMode;
+          SoundFX.click();
+          render();
+        });
+        btnErase.addEventListener('click', eraseCell);
+        btnHint.addEventListener('click', giveHint);
+        btnNew.addEventListener('click', () => {
+          SoundFX.click();
+          start(difficulty);
+        });
+
+        return { start, cleanup, handleKey };
+      })();
+
+      /* ======================================================================
+         6. MINIGAME 2: 2048
+         ====================================================================== */
+      const Game2048 = (() => {
+        const boardEl = document.getElementById('g2048-board');
+        const gridBgEl = document.getElementById('g2048-grid-bg');
+        const tilesEl = document.getElementById('g2048-tiles');
+        const scoreEl = document.getElementById('g2048-score');
+        const bestEl = document.getElementById('g2048-best');
+        const btnUndo = document.getElementById('g2048-btn-undo');
+        const btnNew = document.getElementById('g2048-btn-new');
+        const winBanner = document.getElementById('g2048-win-banner');
+        const btnContinue = document.getElementById('g2048-btn-continue');
+        const btnWinNew = document.getElementById('g2048-btn-win-new');
+
+        // Build 16 background cells once
+        for (let i = 0; i < 16; i++) {
+          const c = document.createElement('div');
+          c.className = 'g2048-cell-bg';
+          gridBgEl.appendChild(c);
+        }
+
+        let grid = [];
+        let score = 0;
+        let history = [];
+        let nextTileId = 1;
+        let won2048 = false;
+        let gameOver = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        function tileClass(val) {
+          if (val === 2048) return 'tile-2048-v';
+          if (val > 2048) return 'tile-super';
+          return `tile-${val}`;
+        }
+
+        function tileTransform(r, c) {
+          return `translate(calc(${c * 100}% + ${c * 10}px), calc(${r * 100}% + ${r * 10}px))`;
+        }
+
+        function emptyCells() {
+          const list = [];
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (!grid[r][c]) list.push({ r, c });
+            }
+          }
+          return list;
+        }
+
+        function spawnTile() {
+          const empties = emptyCells();
+          if (!empties.length) return;
+          const { r, c } = empties[Math.floor(Math.random() * empties.length)];
+          grid[r][c] = { id: nextTileId++, val: Math.random() < 0.9 ? 2 : 4, isNew: true, merged: false };
+        }
+
+        function cloneGridState() {
+          return grid.map(row => row.map(cell => (cell ? { id: cell.id, val: cell.val } : null)));
+        }
+
+        function spawnFloatingScore(r, c, pts) {
+          const el = document.createElement('div');
+          el.className = 'float-score';
+          el.textContent = `+${pts}`;
+          el.style.left = `${(c + 0.5) * 25}%`;
+          el.style.top = `${(r + 0.4) * 25}%`;
+          tilesEl.appendChild(el);
+          setTimeout(() => el.remove(), 680);
+        }
+
+        function render(animating = false) {
+          scoreEl.textContent = score;
+          bestEl.textContent = appData.g2048.bestScore;
+          btnUndo.disabled = history.length === 0;
+
+          const existingEls = new Map();
+          tilesEl.querySelectorAll('.tile-2048').forEach(el => {
+            existingEls.set(Number(el.dataset.id), el);
+          });
+
+          const activeIds = new Set();
+
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const tile = grid[r][c];
+              if (!tile) continue;
+              activeIds.add(tile.id);
+
+              let el = existingEls.get(tile.id);
+              if (!el) {
+                el = document.createElement('div');
+                el.dataset.id = tile.id;
+                el.className = `tile-2048 ${tileClass(tile.val)}`;
+                el.textContent = tile.val;
+                el.style.transform = tileTransform(r, c);
+                if (tile.isNew) el.classList.add('pop');
+                if (tile.merged) el.classList.add('merge');
+                tilesEl.appendChild(el);
+              } else {
+                el.className = `tile-2048 ${tileClass(tile.val)}`;
+                el.textContent = tile.val;
+                el.style.transform = tileTransform(r, c);
+                if (tile.merged) {
+                  el.classList.remove('merge');
+                  void el.offsetWidth;
+                  el.classList.add('merge');
+                }
+              }
+              tile.isNew = false;
+              tile.merged = false;
+            }
+          }
+
+          existingEls.forEach((el, id) => {
+            if (!activeIds.has(id)) el.remove();
+          });
+        }
+
+        function canMove() {
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (!grid[r][c]) return true;
+              const v = grid[r][c].val;
+              if (r < 3 && grid[r + 1][c] && grid[r + 1][c].val === v) return true;
+              if (c < 3 && grid[r][c + 1] && grid[r][c + 1].val === v) return true;
+            }
+          }
+          return false;
+        }
+
+        function move(dir) {
+          if (gameOver || !winBanner.classList.contains('hidden')) return;
+
+          const prevSnapshot = cloneGridState();
+          const prevScore = score;
+          let moved = false;
+          let maxMergedVal = 0;
+          let reached2048Now = false;
+
+          const vectors = {
+            left:  { dr: 0, dc: -1, rows: [0, 1, 2, 3], cols: [0, 1, 2, 3] },
+            right: { dr: 0, dc: 1,  rows: [0, 1, 2, 3], cols: [3, 2, 1, 0] },
+            up:    { dr: -1, dc: 0, rows: [0, 1, 2, 3], cols: [0, 1, 2, 3] },
+            down:  { dr: 1, dc: 0,  rows: [3, 2, 1, 0], cols: [0, 1, 2, 3] }
+          };
+          const vec = vectors[dir];
+          if (!vec) return;
+
+          const mergedFlag = Array.from({ length: 4 }, () => [false, false, false, false]);
+
+          for (const r of vec.rows) {
+            for (const c of vec.cols) {
+              const tile = grid[r][c];
+              if (!tile) continue;
+
+              let nr = r;
+              let nc = c;
+              while (true) {
+                const tr = nr + vec.dr;
+                const tc = nc + vec.dc;
+                if (tr < 0 || tr > 3 || tc < 0 || tc > 3) break;
+                if (!grid[tr][tc]) {
+                  nr = tr;
+                  nc = tc;
+                } else if (grid[tr][tc].val === tile.val && !mergedFlag[tr][tc]) {
+                  nr = tr;
+                  nc = tc;
+                  break;
+                } else {
+                  break;
+                }
+              }
+
+              if (nr !== r || nc !== c) {
+                moved = true;
+                if (grid[nr][nc]) {
+                  const newVal = tile.val * 2;
+                  grid[nr][nc] = { id: tile.id, val: newVal, isNew: false, merged: true };
+                  grid[r][c] = null;
+                  mergedFlag[nr][nc] = true;
+                  score += newVal;
+                  if (newVal > maxMergedVal) maxMergedVal = newVal;
+                  spawnFloatingScore(nr, nc, newVal);
+                  if (newVal === 2048 && !won2048) {
+                    won2048 = true;
+                    reached2048Now = true;
+                  }
+                } else {
+                  grid[nr][nc] = tile;
+                  grid[r][c] = null;
+                }
+              }
+            }
+          }
+
+          if (!moved) return;
+
+          history.push({ grid: prevSnapshot, score: prevScore });
+          if (history.length > 5) history.shift();
+
+          if (maxMergedVal > 0) {
+            SoundFX.merge(maxMergedVal);
+            if (maxMergedVal >= 128) {
+              const rect = boardEl.getBoundingClientRect();
+              FX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, ['#f59e0b', '#fde047', '#fb923c']);
+            }
+          } else {
+            SoundFX.move();
+          }
+
+          let maxTile = 0;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              if (grid[r][c] && grid[r][c].val > maxTile) maxTile = grid[r][c].val;
+            }
+          }
+
+          const isNewBest = score > appData.g2048.bestScore;
+          if (isNewBest) appData.g2048.bestScore = score;
+          if (maxTile > appData.g2048.maxTile) appData.g2048.maxTile = maxTile;
+          saveData();
+
+          spawnTile();
+          render(true);
+
+          if (reached2048Now) {
+            SoundFX.win();
+            FX.celebrate();
+            winBanner.classList.remove('hidden');
+            return;
+          }
+
+          if (!canMove()) {
+            gameOver = true;
+            SoundFX.gameover();
+            setTimeout(() => {
+              showModal({
+                title: 'Sin movimientos',
+                subtitle: 'Partida de 2048 finalizada',
+                isNewRecord: isNewBest,
+                accentColor: 'var(--accent-2048)',
+                stats: [
+                  { label: 'Puntuación', value: score },
+                  { label: 'Mejor Marca', value: appData.g2048.bestScore },
+                  { label: 'Ficha Máxima', value: maxTile },
+                  { label: 'Récord Ficha', value: appData.g2048.maxTile }
+                ],
+                onRetry: () => start()
+              });
+            }, 350);
+          }
+        }
+
+        function undo() {
+          if (!history.length || gameOver) return;
+          const prev = history.pop();
+          grid = prev.grid.map(row => row.map(c => (c ? { ...c, isNew: false, merged: false } : null)));
+          score = prev.score;
+          tilesEl.innerHTML = '';
+          SoundFX.click();
+          render();
+        }
+
+        function start() {
+          grid = Array.from({ length: 4 }, () => [null, null, null, null]);
+          score = 0;
+          history = [];
+          won2048 = false;
+          gameOver = false;
+          tilesEl.innerHTML = '';
+          winBanner.classList.add('hidden');
+          spawnTile();
+          spawnTile();
+          render();
+        }
+
+        function handleKey(e) {
+          const map = {
+            ArrowLeft: 'left', a: 'left', A: 'left',
+            ArrowRight: 'right', d: 'right', D: 'right',
+            ArrowUp: 'up', w: 'up', W: 'up',
+            ArrowDown: 'down', s: 'down', S: 'down'
+          };
+          if (map[e.key]) {
+            e.preventDefault();
+            move(map[e.key]);
+          } else if (e.key === 'z' || e.key === 'Z') {
+            e.preventDefault();
+            undo();
+          }
+        }
+
+        // Touch swipe support
+        boardEl.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        boardEl.addEventListener('touchend', e => {
+          if (!e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+          if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+          else move(dy > 0 ? 'down' : 'up');
+        }, { passive: true });
+
+        btnUndo.addEventListener('click', undo);
+        btnNew.addEventListener('click', () => { SoundFX.click(); start(); });
+        btnContinue.addEventListener('click', () => {
+          SoundFX.click();
+          winBanner.classList.add('hidden');
+        });
+        btnWinNew.addEventListener('click', () => { SoundFX.click(); start(); });
+
+        return { start, handleKey };
+      })();
+
+      /* ======================================================================
+         7. MINIGAME 3: CÁLCULO RELÁMPAGO
+         ====================================================================== */
+      const FlashMathGame = (() => {
+        const scoreEl = document.getElementById('flash-score');
+        const timeEl = document.getElementById('flash-time');
+        const comboEl = document.getElementById('flash-combo');
+        const timerFillEl = document.getElementById('flash-timer-fill');
+        const exprWrapEl = document.getElementById('flash-expr-wrap');
+        const exprEl = document.getElementById('flash-expr');
+        const feedbackEl = document.getElementById('flash-feedback');
+        const modeSegEl = document.getElementById('flash-mode-seg');
+        const optionsEl = document.getElementById('flash-options');
+        const keypadWrapEl = document.getElementById('flash-keypad-wrap');
+        const inputDisplayEl = document.getElementById('flash-input-display');
+        const numpadEl = document.getElementById('flash-numpad');
+
+        const TOTAL_TIME = 60;
+        let inputMode = 'options'; // 'options' | 'keypad'
+        let timeLeft = TOTAL_TIME;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctCount = 0;
+        let currentAnswer = 0;
+        let currentOptions = [];
+        let typedValue = '';
+        let timerId = null;
+        let running = false;
+
+        function randInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generateQuestion() {
+          let expr = '';
+          let ans = 0;
+
+          if (correctCount < 6) {
+            // Level 1: simple + and -
+            if (Math.random() < 0.55) {
+              const a = randInt(4, 29);
+              const b = randInt(3, 25);
+              ans = a + b;
+              expr = `${a} + ${b}`;
+            } else {
+              const a = randInt(12, 45);
+              const b = randInt(3, a);
+              ans = a - b;
+              expr = `${a} − ${b}`;
+            }
+          } else if (correctCount < 15) {
+            // Level 2: multiplication & exact division
+            const r = Math.random();
+            if (r < 0.45) {
+              const a = randInt(3, 12);
+              const b = randInt(3, 12);
+              ans = a * b;
+              expr = `${a} × ${b}`;
+            } else if (r < 0.8) {
+              const b = randInt(2, 11);
+              const q = randInt(2, 12);
+              const a = b * q;
+              ans = q;
+              expr = `${a} ÷ ${b}`;
+            } else {
+              const a = randInt(25, 75);
+              const b = randInt(12, 45);
+              ans = a + b;
+              expr = `${a} + ${b}`;
+            }
+          } else {
+            // Level 3: parentheses & combined exact ops
+            const r = Math.random();
+            if (r < 0.4) {
+              const a = randInt(3, 12);
+              const b = randInt(2, 10);
+              const c = randInt(2, 7);
+              ans = (a + b) * c;
+              expr = `(${a} + ${b}) × ${c}`;
+            } else if (r < 0.7) {
+              const a = randInt(8, 18);
+              const b = randInt(2, a - 2);
+              const c = randInt(2, 6);
+              ans = (a - b) * c;
+              expr = `(${a} − ${b}) × ${c}`;
+            } else {
+              const x = randInt(2, 6);
+              const y = randInt(2, 5);
+              const divisor = x + y;
+              const q = randInt(2, 9);
+              const dividend = divisor * q;
+              ans = q;
+              expr = `${dividend} ÷ (${x} + ${y})`;
+            }
+          }
+
+          currentAnswer = ans;
+          exprEl.textContent = `${expr} = ?`;
+          typedValue = '';
+          inputDisplayEl.innerHTML = '&nbsp;';
+
+          // Build 4 smart options
+          const opts = new Set([ans]);
+          const offsets = [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10];
+          let guard = 0;
+          while (opts.size < 4 && guard < 40) {
+            guard++;
+            const delta = offsets[Math.floor(Math.random() * offsets.length)];
+            const cand = ans + delta;
+            if (cand >= 0 && cand !== ans) opts.add(cand);
+          }
+          while (opts.size < 4) opts.add(ans + opts.size + 1);
+          currentOptions = Array.from(opts).sort(() => Math.random() - 0.5);
+          renderOptions();
+        }
+
+        function renderOptions() {
+          optionsEl.innerHTML = '';
+          currentOptions.forEach((val, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'flash-opt-btn';
+            btn.innerHTML = `<span class="kbd-hint">${idx + 1}</span>${val}`;
+            btn.addEventListener('click', () => submitAnswer(val));
+            optionsEl.appendChild(btn);
+          });
+        }
+
+        function updateHUD() {
+          scoreEl.textContent = score;
+          timeEl.textContent = `${Math.ceil(timeLeft)}s`;
+          const mult = Math.min(5, 1 + Math.floor(streak / 3));
+          comboEl.textContent = `Racha ${streak} · ×${mult}`;
+          const pct = Math.max(0, Math.min(100, (timeLeft / TOTAL_TIME) * 100));
+          timerFillEl.style.width = `${pct}%`;
+          if (timeLeft <= 10) timerFillEl.style.backgroundColor = 'var(--danger)';
+          else if (timeLeft <= 20) timerFillEl.style.backgroundColor = 'var(--accent-2048)';
+          else timerFillEl.style.backgroundColor = 'var(--accent-flash)';
+        }
+
+        function submitAnswer(val) {
+          if (!running) return;
+          if (val === currentAnswer) {
+            streak++;
+            correctCount++;
+            if (streak > maxStreak) maxStreak = streak;
+            const mult = Math.min(5, 1 + Math.floor((streak - 1) / 3));
+            const pts = 10 * mult;
+            score += pts;
+
+            let msg = `+${pts} pts`;
+            if (streak % 5 === 0) {
+              timeLeft = Math.min(TOTAL_TIME, timeLeft + 2);
+              msg += ' · ¡+2s extra!';
+              SoundFX.combo(mult);
+              const rect = exprWrapEl.getBoundingClientRect();
+              FX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 20, ['#10b981', '#34d399', '#fde047']);
+            } else {
+              SoundFX.correct();
+            }
+            feedbackEl.style.color = '#34d399';
+            feedbackEl.textContent = msg;
+            updateHUD();
+            generateQuestion();
+          } else {
+            streak = 0;
+            SoundFX.error();
+            feedbackEl.style.color = '#fca5a5';
+            feedbackEl.textContent = `Era ${currentAnswer}`;
+            exprWrapEl.classList.remove('shake');
+            void exprWrapEl.offsetWidth;
+            exprWrapEl.classList.add('shake');
+            updateHUD();
+            generateQuestion();
+          }
+        }
+
+        function finish() {
+          running = false;
+          cleanup();
+          SoundFX.gameover();
+
+          const isNew = score > appData.flash.bestScore;
+          if (isNew) appData.flash.bestScore = score;
+          if (maxStreak > appData.flash.bestStreak) appData.flash.bestStreak = maxStreak;
+          saveData();
+
+          if (isNew && score > 0) FX.celebrate();
+
+          showModal({
+            title: '¡Tiempo agotado!',
+            subtitle: 'Resumen de Cálculo Relámpago',
+            isNewRecord: isNew && score > 0,
+            accentColor: 'var(--accent-flash)',
+            stats: [
+              { label: 'Puntuación', value: score },
+              { label: 'Mejor Marca', value: appData.flash.bestScore },
+              { label: 'Aciertos', value: correctCount },
+              { label: 'Racha Máx.', value: maxStreak }
+            ],
+            onRetry: () => start()
+          });
+        }
+
+        function cleanup() {
+          if (timerId) {
+            clearInterval(timerId);
+            timerId = null;
+          }
+          running = false;
+        }
+
+        function applyModeUI() {
+          modeSegEl.querySelectorAll('button').forEach(b => {
+            b.classList.toggle('active', b.dataset.mode === inputMode);
+          });
+          optionsEl.classList.toggle('hidden', inputMode !== 'options');
+          keypadWrapEl.classList.toggle('hidden', inputMode !== 'keypad');
+        }
+
+        function start() {
+          cleanup();
+          timeLeft = TOTAL_TIME;
+          score = 0;
+          streak = 0;
+          maxStreak = 0;
+          correctCount = 0;
+          running = true;
+          feedbackEl.textContent = '';
+          applyModeUI();
+          updateHUD();
+          generateQuestion();
+
+          timerId = setInterval(() => {
+            timeLeft -= 0.1;
+            if (timeLeft <= 0) {
+              timeLeft = 0;
+              updateHUD();
+              finish();
+            } else {
+              updateHUD();
+            }
+          }, 100);
+        }
+
+        function handleKeypadAction(k) {
+          if (!running) return;
+          if (k === 'del') {
+            typedValue = typedValue.slice(0, -1);
+            SoundFX.click();
+          } else if (k === 'ok') {
+            if (typedValue !== '') submitAnswer(Number(typedValue));
+          } else if (typedValue.length < 5) {
+            typedValue += k;
+            SoundFX.select();
+          }
+          inputDisplayEl.innerHTML = typedValue || '&nbsp;';
+        }
+
+        function handleKey(e) {
+          if (!running) return;
+          if (inputMode === 'options') {
+            if (e.key >= '1' && e.key <= '4') {
+              e.preventDefault();
+              const idx = Number(e.key) - 1;
+              if (currentOptions[idx] !== undefined) submitAnswer(currentOptions[idx]);
+            }
+          } else {
+            if (e.key >= '0' && e.key <= '9') {
+              e.preventDefault();
+              handleKeypadAction(e.key);
+            } else if (e.key === 'Backspace') {
+              e.preventDefault();
+              handleKeypadAction('del');
+            } else if (e.key === 'Enter') {
+              e.preventDefault();
+              handleKeypadAction('ok');
+            }
+          }
+        }
+
+        modeSegEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            inputMode = btn.dataset.mode;
+            SoundFX.click();
+            applyModeUI();
+          });
+        });
+
+        numpadEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => handleKeypadAction(btn.dataset.k));
+        });
+
+        return { start, cleanup, handleKey };
+      })();
+
+      /* ======================================================================
+         8. MINIGAME 4: OBJETIVO NUMÉRICO
+         ====================================================================== */
+      const TargetNumGame = (() => {
+        const levelEl = document.getElementById('target-level');
+        const scoreEl = document.getElementById('target-score');
+        const streakEl = document.getElementById('target-streak');
+        const goalNumEl = document.getElementById('target-goal-num');
+        const tilesEl = document.getElementById('target-tiles');
+        const opsEl = document.getElementById('target-ops');
+        const msgEl = document.getElementById('target-msg');
+        const btnUndo = document.getElementById('target-btn-undo');
+        const btnReset = document.getElementById('target-btn-reset');
+        const btnHint = document.getElementById('target-btn-hint');
+        const btnSkip = document.getElementById('target-btn-skip');
+        const btnFinish = document.getElementById('target-btn-finish');
+
+        let level = 1;
+        let score = 0;
+        let streak = 0;
+        let solvedLevels = 0;
+        let initialTiles = [];
+        let tiles = [];
+        let history = [];
+        let targetVal = 0;
+        let solutionSteps = [];
+        let selectedTileIdx = null;
+        let selectedOp = null;
+        let usedHint = false;
+        let busy = false;
+        let nextTimeout = null;
+
+        function randInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function generatePuzzle(lvl) {
+          const count = lvl >= 4 ? 5 : 4;
+          const maxBase = lvl >= 6 ? 15 : 10;
+
+          for (let attempt = 0; attempt < 40; attempt++) {
+            const base = Array.from({ length: count }, () => randInt(2, maxBase));
+            const work = base.slice();
+            const steps = [];
+            const numOps = Math.min(count - 1, randInt(2, count - 1));
+
+            for (let s = 0; s < numOps && work.length > 1; s++) {
+              const i = randInt(0, work.length - 1);
+              let j = randInt(0, work.length - 1);
+              while (j === i) j = randInt(0, work.length - 1);
+
+              const a = work[i];
+              const b = work[j];
+              const possible = [];
+
+              if (a + b <= 180) possible.push({ op: '+', sym: '+', res: a + b, x: a, y: b });
+              if (a > b && a - b >= 1) possible.push({ op: '-', sym: '−', res: a - b, x: a, y: b });
+              if (b > a && b - a >= 1) possible.push({ op: '-', sym: '−', res: b - a, x: b, y: a });
+              if (a * b <= 200 && a > 1 && b > 1) possible.push({ op: '*', sym: '×', res: a * b, x: a, y: b });
+              if (b > 1 && a % b === 0) possible.push({ op: '/', sym: '÷', res: a / b, x: a, y: b });
+              if (a > 1 && b % a === 0) possible.push({ op: '/', sym: '÷', res: b / a, x: b, y: a });
+
+              if (!possible.length) break;
+              const pick = possible[Math.floor(Math.random() * possible.length)];
+              steps.push(`${pick.x} ${pick.sym} ${pick.y} = ${pick.res}`);
+
+              const hi = Math.max(i, j);
+              const lo = Math.min(i, j);
+              work.splice(hi, 1);
+              work.splice(lo, 1);
+              work.push(pick.res);
+            }
+
+            const goal = work[work.length - 1];
+            if (steps.length >= 2 && !base.includes(goal) && goal >= 4 && goal <= 200) {
+              return { base, goal, steps };
+            }
+          }
+
+          // Guaranteed fallback
+          return { base: [3, 5, 6, 8], goal: 42, steps: ['6 × 8 = 48', '48 − 6 = 42'] };
+        }
+
+        function loadLevel() {
+          busy = false;
+          usedHint = false;
+          selectedTileIdx = null;
+          selectedOp = null;
+          history = [];
+
+          const p = generatePuzzle(level);
+          initialTiles = p.base.slice();
+          tiles = p.base.slice();
+          targetVal = p.goal;
+          solutionSteps = p.steps;
+
+          levelEl.textContent = level;
+          scoreEl.textContent = score;
+          streakEl.textContent = streak;
+          goalNumEl.textContent = targetVal;
+          msgEl.style.color = 'var(--text-secondary)';
+          msgEl.textContent = 'Elige una ficha, un operador y otra ficha.';
+          render();
+        }
+
+        function render() {
+          tilesEl.innerHTML = '';
+          tiles.forEach((val, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 't-tile';
+            if (idx === selectedTileIdx) btn.classList.add('selected');
+            if (val === targetVal && busy) btn.classList.add('solved');
+            btn.textContent = val;
+            btn.addEventListener('click', () => onTileClick(idx));
+            tilesEl.appendChild(btn);
+          });
+
+          opsEl.querySelectorAll('button').forEach(btn => {
+            btn.classList.toggle('selected', btn.dataset.op === selectedOp);
+          });
+          btnUndo.disabled = history.length === 0 || busy;
+        }
+
+        function onTileClick(idx) {
+          if (busy) return;
+          if (selectedTileIdx === null) {
+            selectedTileIdx = idx;
+            SoundFX.select();
+            render();
+            return;
+          }
+          if (selectedTileIdx === idx) {
+            selectedTileIdx = null;
+            selectedOp = null;
+            SoundFX.click();
+            render();
+            return;
+          }
+          if (selectedOp === null) {
+            selectedTileIdx = idx;
+            SoundFX.select();
+            render();
+            return;
+          }
+
+          // Perform operation
+          const a = tiles[selectedTileIdx];
+          const b = tiles[idx];
+          let res = null;
+          if (selectedOp === '+') res = a + b;
+          else if (selectedOp === '-') {
+            if (a - b < 0) {
+              showError('El resultado no puede ser negativo.');
+              return;
+            }
+            res = a - b;
+          } else if (selectedOp === '*') {
+            res = a * b;
+          } else if (selectedOp === '/') {
+            if (b === 0 || a % b !== 0) {
+              showError('La división debe ser exacta (sin resto).');
+              return;
+            }
+            res = a / b;
+          }
+
+          history.push(tiles.slice());
+          const hi = Math.max(selectedTileIdx, idx);
+          const lo = Math.min(selectedTileIdx, idx);
+          tiles.splice(hi, 1);
+          tiles.splice(lo, 1);
+          tiles.push(res);
+
+          selectedTileIdx = null;
+          selectedOp = null;
+
+          if (res === targetVal) {
+            busy = true;
+            solvedLevels++;
+            streak++;
+            const pts = (usedHint ? 40 : 100) + streak * 15;
+            score += pts;
+            scoreEl.textContent = score;
+            streakEl.textContent = streak;
+
+            if (score > appData.target.bestScore) appData.target.bestScore = score;
+            if (solvedLevels > appData.target.bestLevels) appData.target.bestLevels = solvedLevels;
+            saveData();
+
+            SoundFX.combo(streak);
+            const rect = tilesEl.getBoundingClientRect();
+            FX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 26, ['#f43f5e', '#fb7185', '#fde047', '#34d399']);
+            msgEl.style.color = '#34d399';
+            msgEl.textContent = `¡Exacto! +${pts} pts`;
+            render();
+
+            nextTimeout = setTimeout(() => {
+              level++;
+              loadLevel();
+            }, 950);
+          } else {
+            SoundFX.place();
+            msgEl.style.color = 'var(--text-secondary)';
+            msgEl.textContent = tiles.length === 1 ? 'No alcanzaste el objetivo. Pulsa Deshacer o Reiniciar.' : 'Sigue combinando fichas.';
+            render();
+          }
+        }
+
+        function showError(text) {
+          SoundFX.error();
+          msgEl.style.color = '#fca5a5';
+          msgEl.textContent = text;
+          tilesEl.classList.remove('shake');
+          void tilesEl.offsetWidth;
+          tilesEl.classList.add('shake');
+          selectedOp = null;
+          render();
+        }
+
+        function selectOp(op) {
+          if (busy) return;
+          if (selectedTileIdx === null) {
+            msgEl.style.color = '#fde047';
+            msgEl.textContent = 'Primero selecciona una ficha numérica.';
+            return;
+          }
+          selectedOp = selectedOp === op ? null : op;
+          SoundFX.click();
+          render();
+        }
+
+        function undo() {
+          if (busy || !history.length) return;
+          tiles = history.pop();
+          selectedTileIdx = null;
+          selectedOp = null;
+          SoundFX.click();
+          render();
+        }
+
+        function resetTiles() {
+          if (busy) return;
+          tiles = initialTiles.slice();
+          history = [];
+          selectedTileIdx = null;
+          selectedOp = null;
+          SoundFX.click();
+          msgEl.style.color = 'var(--text-secondary)';
+          msgEl.textContent = 'Fichas reiniciadas.';
+          render();
+        }
+
+        function showHint() {
+          if (busy || !solutionSteps.length) return;
+          usedHint = true;
+          SoundFX.hint();
+          msgEl.style.color = '#fde047';
+          msgEl.textContent = `Pista: prueba con ${solutionSteps[0]}`;
+        }
+
+        function skipLevel() {
+          if (busy) return;
+          busy = true;
+          streak = 0;
+          streakEl.textContent = '0';
+          SoundFX.error();
+          msgEl.style.color = '#fda4af';
+          msgEl.textContent = `Solución: ${solutionSteps.join('  →  ')}`;
+          render();
+          nextTimeout = setTimeout(() => {
+            level++;
+            loadLevel();
+          }, 1800);
+        }
+
+        function finishSession() {
+          cleanup();
+          const isNew = score > 0 && score >= appData.target.bestScore;
+          showModal({
+            title: 'Sesión Finalizada',
+            subtitle: 'Resumen de Objetivo Numérico',
+            isNewRecord: isNew,
+            accentColor: 'var(--accent-target)',
+            stats: [
+              { label: 'Puntuación', value: score },
+              { label: 'Mejor Marca', value: appData.target.bestScore },
+              { label: 'Niveles', value: solvedLevels },
+              { label: 'Récord Niveles', value: appData.target.bestLevels }
+            ],
+            onRetry: () => start()
+          });
+        }
+
+        function cleanup() {
+          if (nextTimeout) {
+            clearTimeout(nextTimeout);
+            nextTimeout = null;
+          }
+        }
+
+        function start() {
+          cleanup();
+          level = 1;
+          score = 0;
+          streak = 0;
+          solvedLevels = 0;
+          loadLevel();
+        }
+
+        function handleKey(e) {
+          if (busy) return;
+          if (['+', '-', '*', '/'].includes(e.key)) {
+            e.preventDefault();
+            selectOp(e.key);
+          } else if (e.key === 'Backspace') {
+            e.preventDefault();
+            undo();
+          } else if (e.key === 'r' || e.key === 'R') {
+            e.preventDefault();
+            resetTiles();
+          }
+        }
+
+        opsEl.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => selectOp(btn.dataset.op));
+        });
+        btnUndo.addEventListener('click', undo);
+        btnReset.addEventListener('click', resetTiles);
+        btnHint.addEventListener('click', showHint);
+        btnSkip.addEventListener('click', skipLevel);
+        btnFinish.addEventListener('click', () => { SoundFX.click(); finishSession(); });
+
+        return { start, cleanup, handleKey };
+      })();
+
+      /* ======================================================================
+         9. ISOLATED KEYBOARD DISPATCHER & INITIALIZATION
+         ====================================================================== */
+      window.addEventListener('keydown', e => {
+        if (!domModal.classList.contains('hidden')) return;
+        if (activeScreen === 'sudoku') SudokuGame.handleKey(e);
+        else if (activeScreen === 'g2048') Game2048.handleKey(e);
+        else if (activeScreen === 'flash') FlashMathGame.handleKey(e);
+        else if (activeScreen === 'target') TargetNumGame.handleKey(e);
+      });
+
+      // Boot
+      updateMuteUI();
+      updateHubRecords();
+    })();
+  </script>
+</body>
+</html>

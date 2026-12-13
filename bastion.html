@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BASTIÓN NOCTURNO 3D — Edición Gráfica Ultra</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- Post-procesado Three.js r128 desde jsdelivr con carga segura -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050811;
+    font-family: 'Rajdhani', sans-serif;
+    color: #e2e8f0;
+  }
+
+  #game-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* Pantallas superpuestas */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at center, rgba(13, 21, 38, 0.84) 0%, rgba(4, 7, 16, 0.96) 100%);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    text-align: center;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .title-badge {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(244, 63, 94, 0.22));
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.76rem;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  h1.main-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 48%, #fb7185 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.35));
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    max-width: 700px;
+    font-size: 1.08rem;
+    color: #cbd5e1;
+    margin-bottom: 24px;
+    line-height: 1.45;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px;
+    max-width: 860px;
+    width: 100%;
+    margin-bottom: 28px;
+    text-align: left;
+  }
+
+  .control-card {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .control-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    color: #38bdf8;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .control-card p {
+    font-size: 0.9rem;
+    color: #cbd5e1;
+    line-height: 1.35;
+  }
+
+  .key-pill {
+    display: inline-block;
+    background: rgba(30, 41, 59, 0.95);
+    border: 1px solid #475569;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    color: #f8fafc;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+    color: #fff;
+    border: 1px solid #7dd3fc;
+    border-radius: 12px;
+    padding: 15px 40px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 0 30px rgba(14, 165, 233, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 42px rgba(56, 189, 248, 0.75);
+  }
+
+  /* HUD Principal */
+  #hud {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .interactive {
+    pointer-events: auto;
+  }
+
+  /* Barra Superior */
+  #top-bar {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 170px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-panel {
+    background: rgba(9, 14, 26, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 7px 12px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  #phase-panel {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  #phase-panel.night-active {
+    border-color: rgba(244, 63, 94, 0.7);
+    background: rgba(36, 9, 19, 0.85);
+  }
+
+  #phase-title {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #38bdf8;
+  }
+
+  #phase-panel.night-active #phase-title {
+    color: #fb7185;
+  }
+
+  #phase-timer {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: #f8fafc;
+  }
+
+  #btn-skip-day {
+    background: linear-gradient(135deg, #e11d48, #9f1239);
+    border: 1px solid #fda4af;
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+
+  #btn-skip-day:hover {
+    transform: scale(1.04);
+  }
+
+  #core-panel {
+    min-width: 195px;
+  }
+
+  .bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(30, 41, 59, 0.95);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  #core-hp-fill {
+    background: linear-gradient(90deg, #06b6d4, #38bdf8);
+    width: 100%;
+  }
+
+  #resources-panel {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    flex-wrap: wrap;
+  }
+
+  .res-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 0.98rem;
+  }
+
+  .res-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .hud-btn {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #e0f2fe;
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .hud-btn:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+  }
+
+  /* Minimapa Circular */
+  #minimap-container {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 144px;
+    height: 144px;
+    border-radius: 50%;
+    background: rgba(6, 12, 24, 0.86);
+    border: 2px solid rgba(56, 189, 248, 0.6);
+    box-shadow: 0 0 24px rgba(14, 165, 233, 0.35), inset 0 0 18px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  #minimap-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Barra de Jefe */
+  #boss-bar-container {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(460px, 85vw);
+    background: rgba(28, 7, 14, 0.9);
+    border: 1px solid #f43f5e;
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 0 0 28px rgba(244, 63, 94, 0.5);
+  }
+
+  #boss-hp-fill {
+    background: linear-gradient(90deg, #e11d48, #fb7185);
+    width: 100%;
+  }
+
+  /* Mira Central */
+  #crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #crosshair::before, #crosshair::after {
+    content: '';
+    position: absolute;
+    background: rgba(248, 250, 252, 0.88);
+    border-radius: 2px;
+  }
+
+  #crosshair::before { width: 2px; height: 14px; }
+  #crosshair::after { width: 14px; height: 2px; }
+
+  #crosshair.build-mode::before, #crosshair.build-mode::after {
+    background: #34d399;
+    box-shadow: 0 0 10px #10b981;
+  }
+
+  /* Prompt Contextual */
+  #context-prompt {
+    position: absolute;
+    top: calc(50% + 26px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(9, 14, 26, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 0.9rem;
+    text-align: center;
+    white-space: nowrap;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Banner Central de Eventos */
+  #event-banner {
+    position: absolute;
+    top: 21%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.05rem, 2.4vw, 1.65rem);
+    font-weight: 900;
+    letter-spacing: 2px;
+    padding: 10px 26px;
+    border-radius: 12px;
+    background: rgba(12, 19, 36, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.65);
+    color: #f8fafc;
+    text-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+    opacity: 0;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  #event-banner.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-6px);
+  }
+
+  /* Acciones rápidas laterales */
+  #quick-actions {
+    position: absolute;
+    right: 14px;
+    bottom: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mini-action-btn {
+    background: rgba(12, 19, 36, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: right;
+  }
+
+  .mini-action-btn:hover {
+    border-color: #38bdf8;
+    color: #38bdf8;
+  }
+
+  /* HUD Inferior */
+  #bottom-hud {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: min(860px, 96vw);
+  }
+
+  #player-vitals {
+    display: flex;
+    gap: 12px;
+    width: min(440px, 92vw);
+    background: rgba(9, 14, 26, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 6px 12px;
+  }
+
+  .vital-box { flex: 1; }
+
+  #player-hp-fill {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    width: 100%;
+  }
+
+  #player-shield-fill {
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    width: 100%;
+  }
+
+  #hotbar {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .hotbar-slot {
+    background: rgba(9, 14, 26, 0.88);
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 6px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    min-height: 68px;
+  }
+
+  .hotbar-slot:hover { border-color: rgba(56, 189, 248, 0.65); }
+
+  .hotbar-slot.active {
+    border-color: #38bdf8;
+    background: rgba(14, 116, 144, 0.38);
+    transform: translateY(-4px);
+    box-shadow: 0 4px 18px rgba(56, 189, 248, 0.38);
+  }
+
+  .hotbar-slot.build-slot.active {
+    border-color: #34d399;
+    background: rgba(6, 95, 70, 0.42);
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.38);
+  }
+
+  .slot-key {
+    position: absolute;
+    top: 3px;
+    left: 5px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem;
+    color: #94a3b8;
+  }
+
+  .slot-icon { font-size: 1.25rem; margin-top: 4px; }
+  .slot-name { font-size: 0.72rem; font-weight: 700; color: #f1f5f9; text-align: center; line-height: 1.05; }
+  .slot-cost { font-size: 0.64rem; color: #94a3b8; text-align: center; line-height: 1; }
+
+  #damage-vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: inset 0 0 90px rgba(225, 29, 72, 0);
+    transition: box-shadow 0.15s ease;
+  }
+
+  .stats-box {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    border-radius: 14px;
+    padding: 18px 24px;
+    margin-bottom: 24px;
+    min-width: min(520px, 90vw);
+  }
+
+  .stat-val { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; color: #38bdf8; }
+  .stat-lbl { font-size: 0.85rem; color: #94a3b8; text-transform: uppercase; }
+
+  @media (max-width: 720px) {
+    #top-bar { right: 120px; gap: 6px; }
+    #minimap-container { width: 104px; height: 104px; }
+    .slot-name { font-size: 0.62rem; }
+    .slot-cost { display: none; }
+    #quick-actions { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="game-canvas"></canvas>
+<div id="damage-vignette"></div>
+
+<!-- PANTALLA DE INICIO -->
+<div id="start-screen" class="overlay-screen">
+  <div class="title-badge">PBR Shaders · UnrealBloom · Cielo GLSL · Supervivencia 3D</div>
+  <h1 class="main-title">BASTIÓN NOCTURNO 3D</h1>
+  <p class="subtitle">
+    Recolecta <strong>Madera</strong>, <strong>Piedra</strong> y <strong>Cristal Etéreo</strong> durante el día para fortificar el Núcleo Central con muros de energía, trampas neumáticas, torretas dobles y torres Tesla antes de que salga la Luna Carmesí.
+  </p>
+
+  <div class="controls-grid">
+    <div class="control-card">
+      <h3>MOVIMIENTO Y CÁMARA</h3>
+      <p><span class="key-pill">WASD</span> / <span class="key-pill">Flechas</span> Moverse · <span class="key-pill">Espacio</span> Saltar · <span class="key-pill">Shift</span> Dash.<br>Apunta con <strong>Pointer Lock</strong>, <strong>arrastrando ratón</strong> o con <span class="key-pill">Q</span> / <span class="key-pill">E</span>.</p>
+    </div>
+    <div class="control-card">
+      <h3>COMBATE Y RECOLECCIÓN</h3>
+      <p><span class="key-pill">1</span> Multi-Herramienta (haz láser extractor y plasma).<br><span class="key-pill">2</span> Cañón Criogénico (ralentiza hordas).<br><span class="key-pill">Clic Izq</span> / <span class="key-pill">F</span> Usar o disparar.</p>
+    </div>
+    <div class="control-card">
+      <h3>CONSTRUCCIÓN EN CUADRÍCULA</h3>
+      <p><span class="key-pill">3</span>-<span class="key-pill">8</span> Planos · <span class="key-pill">B</span> Modo · <span class="key-pill">R</span> Rotar.<br><span class="key-pill">Clic Der</span> / <span class="key-pill">V</span> Reparar/Mejorar · <span class="key-pill">C</span> Demoler (75%).</p>
+    </div>
+    <div class="control-card">
+      <h3>ATMOSFERA Y GRÁFICOS</h3>
+      <p>Ciclo continuo Día, Atardecer y Luna Roja (<span class="key-pill">N</span> para adelantar).<br>Pulsa <span class="key-pill">G</span> para alternar calidad <strong>ULTRA / ALTO / MEDIO</strong>.</p>
+    </div>
+  </div>
+
+  <button id="btn-start" class="btn-primary">INICIAR DEFENSA DEL BASTIÓN</button>
+</div>
+
+<!-- PANTALLA DE FIN DE PARTIDA -->
+<div id="gameover-screen" class="overlay-screen hidden">
+  <div class="title-badge" style="border-color:#f43f5e;color:#fda4af;">EL BASTIÓN HA CAÍDO</div>
+  <h1 class="main-title" id="gameover-reason">EL NÚCLEO FUE DESTRUIDO</h1>
+  <p class="subtitle">Las hordas de la Luna Carmesí han superado las defensas del valle.</p>
+
+  <div class="stats-box">
+    <div>
+      <div class="stat-val" id="stat-nights">0</div>
+      <div class="stat-lbl">Noches Sobrevividas</div>
+    </div>
+    <div>
+      <div class="stat-val" id="stat-kills">0</div>
+      <div class="stat-lbl">Enemigos Eliminados</div>
+    </div>
+    <div>
+      <div class="stat-val" id="stat-built">0</div>
+      <div class="stat-lbl">Estructuras Creadas</div>
+    </div>
+  </div>
+
+  <button id="btn-restart" class="btn-primary">VOLVER A CONSTRUIR</button>
+</div>
+
+<!-- HUD EN JUEGO -->
+<div id="hud" class="hidden">
+  <div id="top-bar">
+    <div id="phase-panel" class="hud-panel">
+      <div>
+        <div id="phase-title">DÍA 1 · EXPLORACIÓN</div>
+        <div style="font-size:0.74rem;color:#94a3b8;" id="phase-sub">Recolecta y fortifica</div>
+      </div>
+      <div id="phase-timer">01:15</div>
+      <button id="btn-skip-day" class="interactive" title="Adelantar Noche [N]">NOCHE [N]</button>
+    </div>
+
+    <div id="core-panel" class="hud-panel">
+      <div class="bar-header">
+        <span style="color:#38bdf8;">⬡ NÚCLEO CENTRAL</span>
+        <span id="core-hp-text">1000 / 1000</span>
+      </div>
+      <div class="progress-track">
+        <div id="core-hp-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="resources-panel" class="hud-panel">
+      <div class="res-item" title="Madera">
+        <span class="res-dot" style="background:#d97706;"></span>
+        <span id="res-wood">60</span>
+      </div>
+      <div class="res-item" title="Piedra">
+        <span class="res-dot" style="background:#94a3b8;"></span>
+        <span id="res-stone">45</span>
+      </div>
+      <div class="res-item" title="Cristal Etéreo">
+        <span class="res-dot" style="background:#22d3ee;box-shadow:0 0 8px #22d3ee;"></span>
+        <span id="res-crystal">20</span>
+      </div>
+      <button id="btn-upgrade-tool" class="hud-btn interactive" title="Mejorar Armamento">
+        ⚡ Arma (<span id="tool-upg-cost">15</span> 💎)
+      </button>
+      <button id="btn-graphics" class="hud-btn interactive" title="Calidad Gráfica [G]">
+        [G] Gráficos: ULTRA
+      </button>
+      <button id="btn-audio" class="hud-btn interactive" title="Silenciar / Activar Audio">🔊</button>
+    </div>
+  </div>
+
+  <!-- Minimapa Circular -->
+  <div id="minimap-container">
+    <canvas id="minimap-canvas" width="160" height="160"></canvas>
+  </div>
+
+  <!-- Barra de Jefe Final -->
+  <div id="boss-bar-container" class="hidden">
+    <div class="bar-header">
+      <span style="color:#fda4af;font-family:'Orbitron',sans-serif;">☠ COLOSO DE LA LUNA ROJA</span>
+      <span id="boss-hp-text">3000 / 3000</span>
+    </div>
+    <div class="progress-track" style="height:12px;">
+      <div id="boss-hp-fill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="context-prompt" class="hidden"></div>
+  <div id="event-banner">¡CAE LA LUNA CARMESÍ!</div>
+
+  <div id="quick-actions" class="interactive">
+    <button class="mini-action-btn" id="act-mode">Modo Construir [B]</button>
+    <button class="mini-action-btn" id="act-rotate">Rotar Plano [R]</button>
+    <button class="mini-action-btn" id="act-repair">Reparar/Mejorar [V]</button>
+    <button class="mini-action-btn" id="act-demolish">Demoler [C]</button>
+  </div>
+
+  <div id="bottom-hud">
+    <div id="player-vitals">
+      <div class="vital-box">
+        <div class="bar-header">
+          <span style="color:#34d399;">SALUD</span>
+          <span id="player-hp-text">100 / 100</span>
+        </div>
+        <div class="progress-track">
+          <div id="player-hp-fill" class="progress-fill"></div>
+        </div>
+      </div>
+      <div class="vital-box">
+        <div class="bar-header">
+          <span style="color:#60a5fa;">ESCUDO</span>
+          <span id="player-shield-text">50 / 50</span>
+        </div>
+        <div class="progress-track">
+          <div id="player-shield-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="hotbar" class="interactive"></div>
+  </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. MOTOR DE AUDIO PROCEDURAL (WEB AUDIO API)
+ * ============================================================================
+ */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  init() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  playTone(freq, endFreq, duration, type = 'sine', vol = 0.14, delay = 0) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t + duration);
+      }
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + duration);
+    } catch (e) {}
+  }
+
+  playNoise(duration, vol = 0.18, filterFreq = 800) {
+    if (this.muted || !this.ctx) return;
+    try {
+      const bufferSize = this.ctx.sampleRate * duration;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = filterFreq;
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      noise.start();
+    } catch (e) {}
+  }
+
+  plasmaShot() {
+    this.playTone(780, 185, 0.14, 'sawtooth', 0.11);
+    this.playTone(1150, 340, 0.1, 'sine', 0.08);
+  }
+
+  cryoShot() {
+    this.playNoise(0.22, 0.22, 2400);
+    this.playTone(540, 140, 0.22, 'triangle', 0.14);
+  }
+
+  turretShot() {
+    this.playTone(940, 270, 0.08, 'square', 0.055);
+  }
+
+  teslaZap() {
+    this.playTone(1480, 280, 0.18, 'sawtooth', 0.09);
+    this.playTone(900, 1650, 0.12, 'square', 0.06);
+  }
+
+  chopWood() {
+    this.playTone(185, 72, 0.12, 'triangle', 0.2);
+    this.playNoise(0.08, 0.15, 650);
+  }
+
+  mineStone() {
+    this.playTone(430, 140, 0.14, 'square', 0.14);
+    this.playNoise(0.09, 0.18, 1900);
+  }
+
+  mineCrystal() {
+    this.playTone(1200, 1800, 0.18, 'sine', 0.15);
+    this.playTone(1580, 2150, 0.22, 'triangle', 0.1, 0.04);
+  }
+
+  pickupOrb() {
+    this.playTone(680, 1020, 0.1, 'sine', 0.09);
+  }
+
+  buildPlace() {
+    this.playTone(230, 460, 0.14, 'triangle', 0.18);
+    this.playTone(460, 690, 0.12, 'sine', 0.12, 0.06);
+  }
+
+  upgradeStruct() {
+    this.playTone(340, 560, 0.12, 'sine', 0.15);
+    this.playTone(560, 900, 0.18, 'triangle', 0.15, 0.08);
+  }
+
+  explosion() {
+    this.playNoise(0.45, 0.3, 420);
+    this.playTone(130, 32, 0.45, 'sawtooth', 0.24);
+  }
+
+  nightAlarm() {
+    this.playTone(165, 130, 0.55, 'sawtooth', 0.2, 0);
+    this.playTone(155, 110, 0.65, 'sawtooth', 0.22, 0.45);
+  }
+
+  dawnFanfare() {
+    this.playTone(392, 392, 0.18, 'triangle', 0.16, 0);
+    this.playTone(494, 494, 0.18, 'triangle', 0.16, 0.15);
+    this.playTone(587, 587, 0.18, 'triangle', 0.16, 0.30);
+    this.playTone(784, 784, 0.45, 'sine', 0.2, 0.45);
+  }
+}
+
+const sfx = new SoundEngine();
+
+/**
+ * ============================================================================
+ * 2. CONFIGURACIÓN Y ESTADO GLOBAL
+ * ============================================================================
+ */
+const GRID_SIZE = 3;
+const ARENA_RADIUS = 58;
+const DAY_DURATION = 75;
+
+const HOTBAR_ITEMS = [
+  { id: 'multitool', type: 'weapon', key: '1', name: 'Multiherram.', icon: '⛏️', cost: null },
+  { id: 'cryo', type: 'weapon', key: '2', name: 'Cañón Crio', icon: '❄️', cost: null },
+  { id: 'wall', type: 'build', key: '3', name: 'Muro Energía', icon: '🧱', cost: { wood: 15, stone: 10, crystal: 0 }, maxHp: 320, radius: 1.45 },
+  { id: 'spikes', type: 'build', key: '4', name: 'Trampa Pinchos', icon: '⚙️', cost: { wood: 15, stone: 5, crystal: 0 }, maxHp: 160, radius: 1.3 },
+  { id: 'turret', type: 'build', key: '5', name: 'Torreta Doble', icon: '🔫', cost: { wood: 25, stone: 20, crystal: 10 }, maxHp: 220, radius: 1.1 },
+  { id: 'tesla', type: 'build', key: '6', name: 'Torre Tesla', icon: '⚡', cost: { wood: 20, stone: 25, crystal: 25 }, maxHp: 240, radius: 1.1 },
+  { id: 'beacon', type: 'build', key: '7', name: 'Faro Curativo', icon: '💚', cost: { wood: 30, stone: 20, crystal: 20 }, maxHp: 200, radius: 1.1 },
+  { id: 'mine', type: 'build', key: '8', name: 'Mina Etérea', icon: '💣', cost: { wood: 0, stone: 10, crystal: 15 }, maxHp: 80, radius: 0.9 }
+];
+
+const GRAPHICS_TIERS = ['ULTRA', 'ALTO', 'MEDIO'];
+
+const state = {
+  running: false,
+  gameOver: false,
+  day: 1,
+  isNight: false,
+  phaseTimer: DAY_DURATION,
+  activeSlot: 0,
+  lastBuildSlot: 2,
+  buildRotation: 0,
+  toolLevel: 1,
+  gfxTierIndex: 0, // 0: ULTRA, 1: ALTO, 2: MEDIO
+
+  resources: { wood: 60, stone: 45, crystal: 20 },
+  core: { hp: 1000, maxHp: 1000 },
+
+  player: {
+    pos: new THREE.Vector3(0, 1.8, 11),
+    vel: new THREE.Vector3(0, 0, 0),
+    yaw: 0,
+    pitch: -0.06,
+    hp: 100,
+    maxHp: 100,
+    shield: 50,
+    maxShield: 50,
+    shieldRegenDelay: 0,
+    onGround: true,
+    dashCooldown: 0,
+    fireCooldown: 0,
+    walkBob: 0,
+    recoil: 0
+  },
+
+  stats: { nightsSurvived: 0, kills: 0, structuresBuilt: 0 },
+  nightWave: { toSpawn: [], spawnTimer: 0, portalAngles: [] },
+  hoveredTarget: null
+};
+
+/**
+ * ============================================================================
+ * 3. GENERADOR DE TEXTURAS PBR PROCEDURALES (DIFUSO + BUMPMAP / ROUGHNESS)
+ * ============================================================================
+ */
+function createProceduralTexture(type) {
+  const size = 256;
+  const diffCanvas = document.createElement('canvas');
+  diffCanvas.width = size;
+  diffCanvas.height = size;
+  const dCtx = diffCanvas.getContext('2d');
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  if (type === 'terrain') {
+    dCtx.fillStyle = '#233d31';
+    dCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 3200; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = 1 + Math.random() * 2.5;
+      const shade = Math.random();
+      dCtx.fillStyle = shade > 0.65 ? '#2f5241' : (shade > 0.3 ? '#1c3228' : '#3a4a36');
+      dCtx.fillRect(x, y, r, r);
+
+      const bVal = Math.floor(105 + shade * 55);
+      bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      bCtx.fillRect(x, y, r, r);
+    }
+  } else if (type === 'bark') {
+    dCtx.fillStyle = '#5c3118';
+    dCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#666666';
+    bCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 180; i++) {
+      const x = Math.random() * size;
+      const w = 2 + Math.random() * 5;
+      dCtx.fillStyle = Math.random() > 0.5 ? '#3e1f0d' : '#754122';
+      dCtx.fillRect(x, 0, w, size);
+      bCtx.fillStyle = Math.random() > 0.5 ? '#222222' : '#cccccc';
+      bCtx.fillRect(x, 0, w, size);
+    }
+  } else if (type === 'stone') {
+    dCtx.fillStyle = '#5a6778';
+    dCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#777777';
+    bCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 650; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const rad = 3 + Math.random() * 10;
+      dCtx.fillStyle = Math.random() > 0.5 ? 'rgba(148,163,184,0.22)' : 'rgba(30,41,59,0.28)';
+      dCtx.beginPath();
+      dCtx.arc(x, y, rad, 0, Math.PI * 2);
+      dCtx.fill();
+
+      bCtx.fillStyle = Math.random() > 0.5 ? 'rgba(220,220,220,0.25)' : 'rgba(40,40,40,0.25)';
+      bCtx.beginPath();
+      bCtx.arc(x, y, rad, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+  } else if (type === 'crystal') {
+    dCtx.fillStyle = '#0891b2';
+    dCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#909090';
+    bCtx.fillRect(0, 0, size, size);
+
+    dCtx.strokeStyle = '#a5f3fc';
+    dCtx.lineWidth = 2;
+    bCtx.strokeStyle = '#ffffff';
+    bCtx.lineWidth = 3;
+    for (let i = 0; i < 36; i++) {
+      const x1 = Math.random() * size;
+      const y1 = Math.random() * size;
+      const x2 = x1 + (Math.random() - 0.5) * 90;
+      const y2 = y1 + (Math.random() - 0.5) * 90;
+      dCtx.beginPath(); dCtx.moveTo(x1, y1); dCtx.lineTo(x2, y2); dCtx.stroke();
+      bCtx.beginPath(); bCtx.moveTo(x1, y1); bCtx.lineTo(x2, y2); bCtx.stroke();
+    }
+  } else if (type === 'metal') {
+    dCtx.fillStyle = '#293548';
+    dCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, size, size);
+
+    // Paneles y remaches
+    dCtx.strokeStyle = '#141c29';
+    dCtx.lineWidth = 4;
+    dCtx.strokeRect(4, 4, size - 8, size - 8);
+    dCtx.beginPath(); dCtx.moveTo(0, size / 2); dCtx.lineTo(size, size / 2); dCtx.stroke();
+
+    bCtx.strokeStyle = '#202020';
+    bCtx.lineWidth = 4;
+    bCtx.strokeRect(4, 4, size - 8, size - 8);
+
+    const rivets = [[16, 16], [size - 16, 16], [16, size - 16], [size - 16, size - 16], [16, size / 2 - 14], [size - 16, size / 2 - 14]];
+    rivets.forEach(([rx, ry]) => {
+      dCtx.fillStyle = '#64748b';
+      dCtx.beginPath(); dCtx.arc(rx, ry, 4, 0, Math.PI * 2); dCtx.fill();
+      bCtx.fillStyle = '#ffffff';
+      bCtx.beginPath(); bCtx.arc(rx, ry, 4, 0, Math.PI * 2); bCtx.fill();
+    });
+  }
+
+  const map = new THREE.CanvasTexture(diffCanvas);
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  [map, bumpMap].forEach(t => {
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+  });
+  return { map, bumpMap };
+}
+
+const texTerrain = createProceduralTexture('terrain');
+texTerrain.map.repeat.set(18, 18);
+texTerrain.bumpMap.repeat.set(18, 18);
+
+const texBark = createProceduralTexture('bark');
+const texStone = createProceduralTexture('stone');
+const texCrystal = createProceduralTexture('crystal');
+const texMetal = createProceduralTexture('metal');
+
+/**
+ * ============================================================================
+ * 4. RENDERIZADOR PBR, POST-PROCESADO UNREALBLOOM Y FALLBACK SEGURO
+ * ============================================================================
+ */
+const canvas = document.getElementById('game-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x5ea8e6, 0.0078);
+
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 260);
+camera.rotation.order = 'YXZ';
+
+// Inicialización segura de EffectComposer + UnrealBloomPass
+let composer = null;
+let bloomPass = null;
+let usePostProcessing = false;
+
+function initPostProcessing() {
+  try {
+    if (
+      typeof THREE.EffectComposer === 'function' &&
+      typeof THREE.RenderPass === 'function' &&
+      typeof THREE.UnrealBloomPass === 'function' &&
+      typeof THREE.LuminosityHighPassShader !== 'undefined' &&
+      typeof THREE.CopyShader !== 'undefined'
+    ) {
+      composer = new THREE.EffectComposer(renderer);
+      const renderPass = new THREE.RenderPass(scene, camera);
+      composer.addPass(renderPass);
+
+      bloomPass = new THREE.UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.58, // strength
+        0.45, // radius
+        0.82  // threshold (solo brilla lo emisivo/intenso)
+      );
+      composer.addPass(bloomPass);
+      usePostProcessing = true;
+    }
+  } catch (err) {
+    console.warn('Post-procesado Bloom no disponible, usando renderizador estándar:', err);
+    usePostProcessing = false;
+  }
+}
+initPostProcessing();
+
+function applyGraphicsTier(tierIndex) {
+  state.gfxTierIndex = tierIndex % GRAPHICS_TIERS.length;
+  const tier = GRAPHICS_TIERS[state.gfxTierIndex];
+  const btn = document.getElementById('btn-graphics');
+  if (btn) btn.textContent = `[G] Gráficos: ${tier}`;
+
+  if (tier === 'ULTRA') {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    sunLight.shadow.mapSize.set(2048, 2048);
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    if (bloomPass) { bloomPass.enabled = true; bloomPass.strength = 0.6; }
+    if (grassInstanced) grassInstanced.count = GRASS_TOTAL;
+  } else if (tier === 'ALTO') {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    sunLight.shadow.mapSize.set(1024, 1024);
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    if (bloomPass) { bloomPass.enabled = true; bloomPass.strength = 0.38; }
+    if (grassInstanced) grassInstanced.count = Math.floor(GRASS_TOTAL * 0.65);
+  } else {
+    renderer.setPixelRatio(1);
+    sunLight.shadow.mapSize.set(512, 512);
+    if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+    if (bloomPass) { bloomPass.enabled = false; }
+    if (grassInstanced) grassInstanced.count = Math.floor(GRASS_TOTAL * 0.25);
+  }
+}
+
+/**
+ * ============================================================================
+ * 5. CIELO PROCEDURAL GLSL (DÍA, ATARDECER, ESTRELLAS Y LUNA CARMESÍ)
+ * ============================================================================
+ */
+const skyUniforms = {
+  uTime: { value: 0 },
+  uTopColor: { value: new THREE.Color(0x1d63b8) },
+  uHorizonColor: { value: new THREE.Color(0x93c5fd) },
+  uSunDir: { value: new THREE.Vector3(0.45, 0.72, 0.35).normalize() },
+  uSunColor: { value: new THREE.Color(0xfffbeb) },
+  uNightFactor: { value: 0.0 },
+  uMoonDir: { value: new THREE.Vector3(-0.42, 0.48, -0.77).normalize() }
+};
+
+const skyDome = new THREE.Mesh(
+  new THREE.SphereGeometry(195, 32, 24),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    depthWrite: false,
+    uniforms: skyUniforms,
+    vertexShader: `
+      varying vec3 vWorldDir;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldDir = normalize(position);
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform vec3 uTopColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uSunDir;
+      uniform vec3 uSunColor;
+      uniform float uNightFactor;
+      uniform vec3 uMoonDir;
+      varying vec3 vWorldDir;
+
+      float hash(vec3 p) {
+        p = fract(p * vec3(443.897, 441.423, 437.195));
+        p += dot(p, p.yzx + 19.19);
+        return fract((p.x + p.y) * p.z);
+      }
+
+      void main() {
+        vec3 dir = normalize(vWorldDir);
+        float h = clamp(dir.y, 0.0, 1.0);
+        vec3 col = mix(uHorizonColor, uTopColor, pow(h, 0.62));
+
+        // Halo solar durante el día/atardecer
+        float sunAmt = max(dot(dir, normalize(uSunDir)), 0.0);
+        col += uSunColor * pow(sunAmt, 14.0) * 0.45 * (1.0 - uNightFactor);
+        col += uSunColor * smoothstep(0.996, 0.9992, sunAmt) * 1.4 * (1.0 - uNightFactor);
+
+        // Estrellas titilantes procedurales de noche
+        if (uNightFactor > 0.05 && dir.y > 0.04) {
+          vec3 starGrid = floor(dir * 260.0);
+          float rnd = hash(starGrid);
+          if (rnd > 0.993) {
+            float twinkle = 0.55 + 0.45 * sin(uTime * 3.5 + rnd * 120.0);
+            float starAlpha = smoothstep(0.04, 0.35, dir.y) * uNightFactor * twinkle;
+            col += vec3(0.85, 0.92, 1.0) * starAlpha * 1.1;
+          }
+        }
+
+        // Gigantesca Luna Carmesí brillante
+        float moonAmt = max(dot(dir, normalize(uMoonDir)), 0.0);
+        float moonHalo = pow(moonAmt, 12.0) * 0.65 * uNightFactor;
+        float moonDisc = smoothstep(0.991, 0.9945, moonAmt) * uNightFactor;
+        col += vec3(0.95, 0.14, 0.28) * moonHalo;
+        col = mix(col, vec3(1.0, 0.32, 0.42) * 1.45, moonDisc);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  })
+);
+scene.add(skyDome);
+
+// Iluminación direccional y hemisférica
+const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x26382e, 0.78);
+scene.add(hemiLight);
+
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.18);
+sunLight.position.set(38, 58, 28);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 5;
+sunLight.shadow.camera.far = 145;
+const dShadow = 58;
+sunLight.shadow.camera.left = -dShadow;
+sunLight.shadow.camera.right = dShadow;
+sunLight.shadow.camera.top = dShadow;
+sunLight.shadow.camera.bottom = -dShadow;
+sunLight.shadow.bias = -0.0005;
+scene.add(sunLight);
+
+const coreLight = new THREE.PointLight(0x38bdf8, 1.6, 30);
+coreLight.position.set(0, 4.5, 0);
+scene.add(coreLight);
+
+/**
+ * ============================================================================
+ * 6. TERRENO ESCULPIDO, HIERBA INSTANCEDMESH (3.200 BRIZNAS) Y RUINAS
+ * ============================================================================
+ */
+function getTerrainHeight(x, z) {
+  const dist = Math.hypot(x, z);
+  // Meseta central perfectamente nivelada (r < 34m) para construcción limpia
+  if (dist <= 34) return 0;
+  const edgeT = Math.min(1, (dist - 34) / 28);
+  const hills = Math.sin(x * 0.14) * Math.cos(z * 0.14) * 1.35 + Math.sin(x * 0.07 + z * 0.09) * 0.9;
+  return edgeT * edgeT * Math.max(-0.2, hills);
+}
+
+const terrainGeo = new THREE.PlaneGeometry(148, 148, 72, 72);
+terrainGeo.rotateX(-Math.PI / 2);
+const posAttr = terrainGeo.attributes.position;
+for (let i = 0; i < posAttr.count; i++) {
+  const vx = posAttr.getX(i);
+  const vz = posAttr.getZ(i);
+  posAttr.setY(i, getTerrainHeight(vx, vz));
+}
+terrainGeo.computeVertexNormals();
+
+const groundMesh = new THREE.Mesh(
+  terrainGeo,
+  new THREE.MeshStandardMaterial({
+    map: texTerrain.map,
+    bumpMap: texTerrain.bumpMap,
+    bumpScale: 0.14,
+    roughness: 0.88,
+    metalness: 0.04
+  })
+);
+groundMesh.receiveShadow = true;
+scene.add(groundMesh);
+
+// Pedestal rúnico del Núcleo Central
+const padMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.3, 5.0, 0.36, 24),
+  new THREE.MeshStandardMaterial({
+    map: texMetal.map,
+    bumpMap: texMetal.bumpMap,
+    bumpScale: 0.08,
+    color: 0x334155,
+    metalness: 0.65,
+    roughness: 0.3
+  })
+);
+padMesh.position.y = 0.18;
+padMesh.receiveShadow = true;
+scene.add(padMesh);
+
+const padRuneRing = new THREE.Mesh(
+  new THREE.RingGeometry(3.8, 4.1, 32),
+  new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+);
+padRuneRing.rotation.x = -Math.PI / 2;
+padRuneRing.position.y = 0.37;
+scene.add(padRuneRing);
+
+// Rejilla táctica sutil
+const gridHelper = new THREE.GridHelper(66, 22, 0x38bdf8, 0x1e293b);
+gridHelper.position.y = 0.025;
+gridHelper.material.transparent = true;
+gridHelper.material.opacity = 0.18;
+scene.add(gridHelper);
+
+// 3.200 Briznas de hierba 3D y flores luminosas mediante InstancedMesh
+const GRASS_TOTAL = 3200;
+const bladeGeo = new THREE.ConeGeometry(0.085, 0.62, 3);
+bladeGeo.translate(0, 0.31, 0);
+const bladeMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff,
+  roughness: 0.75,
+  emissive: 0x064e3b,
+  emissiveIntensity: 0.15
+});
+const grassInstanced = new THREE.InstancedMesh(bladeGeo, bladeMat, GRASS_TOTAL);
+const grassBaseData = [];
+const dummyObj = new THREE.Object3D();
+const tmpColor = new THREE.Color();
+
+for (let i = 0; i < GRASS_TOTAL; i++) {
+  const angle = Math.random() * Math.PI * 2;
+  const dist = 5.2 + Math.sqrt(Math.random()) * (ARENA_RADIUS - 6);
+  const gx = Math.cos(angle) * dist;
+  const gz = Math.sin(angle) * dist;
+  const gy = getTerrainHeight(gx, gz);
+  const scaleY = 0.65 + Math.random() * 0.95;
+  const rotY = Math.random() * Math.PI * 2;
+
+  grassBaseData.push({ x: gx, y: gy, z: gz, scaleY, rotY, phase: Math.random() * Math.PI * 2 });
+  dummyObj.position.set(gx, gy, gz);
+  dummyObj.rotation.set(0, rotY, 0);
+  dummyObj.scale.set(1, scaleY, 1);
+  dummyObj.updateMatrix();
+  grassInstanced.setMatrixAt(i, dummyObj.matrix);
+
+  // Algunas briznas son flores bioluminiscentes cian/ámbar
+  if (i % 18 === 0) {
+    tmpColor.setHex(i % 36 === 0 ? 0x38bdf8 : 0xfbbf24);
+  } else {
+    tmpColor.setHSL(0.32 + (Math.random() - 0.5) * 0.06, 0.55, 0.28 + Math.random() * 0.14);
+  }
+  grassInstanced.setColorAt(i, tmpColor);
+}
+grassInstanced.instanceMatrix.needsUpdate = true;
+if (grassInstanced.instanceColor) grassInstanced.instanceColor.needsUpdate = true;
+scene.add(grassInstanced);
+
+// Ruinas antiguas y montañas perimetrales
+const ruinsGroup = new THREE.Group();
+const ruinMat = new THREE.MeshStandardMaterial({
+  map: texStone.map,
+  bumpMap: texStone.bumpMap,
+  bumpScale: 0.15,
+  color: 0x475569,
+  roughness: 0.9
+});
+for (let i = 0; i < 10; i++) {
+  const ang = (i / 10) * Math.PI * 2 + 0.3;
+  const r = 46 + (i % 2) * 5;
+  const rx = Math.cos(ang) * r;
+  const rz = Math.sin(ang) * r;
+  const h = 3.2 + (i % 3) * 1.4;
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, h, 1.3), ruinMat);
+  pillar.position.set(rx, getTerrainHeight(rx, rz) + h * 0.45, rz);
+  pillar.rotation.set((i % 2) * 0.08, ang, (i % 3 - 1) * 0.07);
+  pillar.castShadow = true;
+  pillar.receiveShadow = true;
+  ruinsGroup.add(pillar);
+}
+scene.add(ruinsGroup);
+
+const mountainsGroup = new THREE.Group();
+const mtnMat = new THREE.MeshStandardMaterial({ color: 0x263244, roughness: 0.95, flatShading: true });
+for (let i = 0; i < 36; i++) {
+  const angle = (i / 36) * Math.PI * 2;
+  const dist = ARENA_RADIUS + 9 + (i % 3) * 4;
+  const height = 16 + (i % 5) * 4.8;
+  const radius = 10 + (i % 4) * 2.5;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(radius, height, 6), mtnMat);
+  cone.position.set(Math.cos(angle) * dist, height * 0.42, Math.sin(angle) * dist);
+  cone.rotation.y = i * 0.7;
+  mountainsGroup.add(cone);
+}
+scene.add(mountainsGroup);
+
+/**
+ * ============================================================================
+ * 7. EL NÚCLEO ENERGÉTICO CENTRAL
+ * ============================================================================
+ */
+const coreGroup = new THREE.Group();
+scene.add(coreGroup);
+
+const coreCrystal = new THREE.Mesh(
+  new THREE.OctahedronGeometry(1.35, 0),
+  new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x0284c7,
+    emissiveIntensity: 1.25,
+    roughness: 0.12,
+    metalness: 0.25
+  })
+);
+coreCrystal.position.y = 3.2;
+coreCrystal.castShadow = true;
+coreGroup.add(coreCrystal);
+
+const coreRing1 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.15, 0.08, 12, 36),
+  new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+);
+coreRing1.position.y = 3.2;
+coreGroup.add(coreRing1);
+
+const coreRing2 = new THREE.Mesh(
+  new THREE.TorusGeometry(2.55, 0.065, 12, 36),
+  new THREE.MeshBasicMaterial({ color: 0x22d3ee })
+);
+coreRing2.position.y = 3.2;
+coreRing2.rotation.x = Math.PI / 3;
+coreGroup.add(coreRing2);
+
+const beamMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.4, 0.85, 85, 16, 1, true),
+  new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  })
+);
+beamMesh.position.y = 43;
+coreGroup.add(beamMesh);
+
+/**
+ * ============================================================================
+ * 8. ARMA ARTICULADA EN PRIMERA PERSONA + HAZ LÁSER EXTRACTOR
+ * ============================================================================
+ */
+const weaponRig = new THREE.Group();
+camera.add(weaponRig);
+scene.add(camera);
+
+const multiToolMesh = new THREE.Group();
+const mtBody = new THREE.Mesh(
+  new THREE.BoxGeometry(0.14, 0.16, 0.54),
+  new THREE.MeshStandardMaterial({ map: texMetal.map, color: 0x1e293b, metalness: 0.75, roughness: 0.25 })
+);
+const mtCoreMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+const mtCore = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.42, 12), mtCoreMat);
+mtCore.rotation.x = Math.PI / 2;
+mtCore.position.set(0, 0.045, -0.08);
+
+const mtClawTop = new THREE.Mesh(
+  new THREE.BoxGeometry(0.04, 0.04, 0.22),
+  new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 })
+);
+mtClawTop.position.set(0, 0.06, -0.34);
+const mtClawBot = mtClawTop.clone();
+mtClawBot.position.set(0, -0.05, -0.34);
+
+const mtMuzzleFlash = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.13, 0),
+  new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+);
+mtMuzzleFlash.position.set(0, 0.01, -0.48);
+mtMuzzleFlash.visible = false;
+
+multiToolMesh.add(mtBody, mtCore, mtClawTop, mtClawBot, mtMuzzleFlash);
+
+const cryoGunMesh = new THREE.Group();
+const cgBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.13, 0.56, 12),
+  new THREE.MeshStandardMaterial({ map: texMetal.map, color: 0x0f172a, metalness: 0.65, roughness: 0.25 })
+);
+cgBody.rotation.x = Math.PI / 2;
+const cgTank = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.062, 0.062, 0.34, 12),
+  new THREE.MeshBasicMaterial({ color: 0x60a5fa })
+);
+cgTank.rotation.x = Math.PI / 2;
+cgTank.position.set(0, 0.11, 0.02);
+cryoGunMesh.add(cgBody, cgTank);
+cryoGunMesh.visible = false;
+
+weaponRig.add(multiToolMesh, cryoGunMesh);
+weaponRig.position.set(0.34, -0.28, -0.52);
+
+function showMiningBeam(targetWorldPos, colorHex) {
+  const start = new THREE.Vector3(0, 0, -0.45);
+  mtMuzzleFlash.localToWorld(start);
+  const geo = new THREE.BufferGeometry().setFromPoints([start, targetWorldPos]);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorHex }));
+  scene.add(line);
+  setTimeout(() => {
+    scene.remove(line);
+    geo.dispose();
+  }, 95);
+}
+
+/**
+ * ============================================================================
+ * 9. HOLOGRAMA DE CONSTRUCCIÓN Y ENTIDADES DEL MUNDO
+ * ============================================================================
+ */
+const hologramGroup = new THREE.Group();
+hologramGroup.visible = false;
+scene.add(hologramGroup);
+
+const holoMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.42 });
+const holoWireMat = new THREE.MeshBasicMaterial({ color: 0x6ee7b7, wireframe: true });
+
+const holoBox = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.2, 2.8), holoMat);
+holoBox.position.y = 1.1;
+const holoWire = new THREE.Mesh(new THREE.BoxGeometry(2.84, 2.24, 2.84), holoWireMat);
+holoWire.position.y = 1.1;
+hologramGroup.add(holoBox, holoWire);
+
+const resourceNodes = [];
+const resourceOrbs = [];
+const structures = [];
+const occupiedCells = new Set();
+const enemies = [];
+const projectiles = [];
+const particles = [];
+const floatingTexts = [];
+const portals = [];
+
+function cellKey(gx, gz) { return `${gx},${gz}`; }
+function snapToGrid(pos) {
+  const gx = Math.round(pos.x / GRID_SIZE);
+  const gz = Math.round(pos.z / GRID_SIZE);
+  return { gx, gz, x: gx * GRID_SIZE, z: gz * GRID_SIZE };
+}
+
+/**
+ * Nodos de Recursos PBR (Árboles, Rocas Graníticas y Cristales Etéreos)
+ */
+function createResourceNode(type, x, z) {
+  const group = new THREE.Group();
+  const baseY = getTerrainHeight(x, z);
+  group.position.set(x, baseY, z);
+
+  let maxHp = 60;
+  let radius = 1.1;
+
+  if (type === 'wood') {
+    maxHp = 50;
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.5, 2.7, 9),
+      new THREE.MeshStandardMaterial({ map: texBark.map, bumpMap: texBark.bumpMap, bumpScale: 0.12, roughness: 0.9 })
+    );
+    trunk.position.y = 1.35;
+    trunk.castShadow = true;
+
+    const foliageMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.78, flatShading: true });
+    const foliageMat2 = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75, flatShading: true });
+
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.85, 3.2, 7), foliageMat1);
+    f1.position.y = 3.4;
+    f1.castShadow = true;
+
+    const f2 = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.5, 7), foliageMat2);
+    f2.position.y = 4.9;
+    f2.castShadow = true;
+
+    const f3 = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.8, 7), foliageMat1);
+    f3.position.y = 6.1;
+    f3.castShadow = true;
+
+    group.add(trunk, f1, f2, f3);
+  } else if (type === 'stone') {
+    maxHp = 75;
+    radius = 1.35;
+    const rMat = new THREE.MeshStandardMaterial({
+      map: texStone.map,
+      bumpMap: texStone.bumpMap,
+      bumpScale: 0.16,
+      roughness: 0.85,
+      flatShading: true
+    });
+    const rock1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 0), rMat);
+    rock1.position.set(0, 0.95, 0);
+    rock1.rotation.set(0.3, 0.8, 0.2);
+    rock1.castShadow = true;
+
+    const rock2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9, 0), rMat);
+    rock2.position.set(0.88, 0.6, 0.45);
+    rock2.castShadow = true;
+
+    group.add(rock1, rock2);
+  } else if (type === 'crystal') {
+    maxHp = 90;
+    radius = 1.15;
+    const cMat = new THREE.MeshStandardMaterial({
+      map: texCrystal.map,
+      bumpMap: texCrystal.bumpMap,
+      bumpScale: 0.08,
+      color: 0x22d3ee,
+      emissive: 0x0891b2,
+      emissiveIntensity: 1.1,
+      roughness: 0.15,
+      metalness: 0.2
+    });
+    const spire1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.88, 0), cMat);
+    spire1.scale.set(0.72, 2.3, 0.72);
+    spire1.position.y = 1.35;
+    spire1.castShadow = true;
+
+    const spire2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), cMat);
+    spire2.scale.set(0.6, 1.65, 0.6);
+    spire2.position.set(0.68, 0.88, 0.32);
+    spire2.rotation.z = -0.35;
+
+    group.add(spire1, spire2);
+  }
+
+  scene.add(group);
+  const node = { type, mesh: group, x, y: baseY, z, hp: maxHp, maxHp, radius, depleted: false, shakeTimer: 0 };
+  resourceNodes.push(node);
+  return node;
+}
+
+function populateValleyResources() {
+  resourceNodes.forEach(n => scene.remove(n.mesh));
+  resourceNodes.length = 0;
+
+  const types = ['wood', 'wood', 'stone', 'stone', 'crystal'];
+  let placed = 0;
+  let attempts = 0;
+  while (placed < 58 && attempts < 550) {
+    attempts++;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 12 + Math.random() * (ARENA_RADIUS - 16);
+    const x = Math.cos(angle) * dist;
+    const z = Math.sin(angle) * dist;
+
+    let tooClose = false;
+    for (const n of resourceNodes) {
+      if (Math.hypot(n.x - x, n.z - z) < 4.5) { tooClose = true; break; }
+    }
+    if (tooClose) continue;
+
+    createResourceNode(types[placed % types.length], x, z);
+    placed++;
+  }
+}
+
+function spawnResourceOrbs(type, pos, amount) {
+  const colors = { wood: 0xf59e0b, stone: 0xcbd5e1, crystal: 0x22d3ee };
+  const orbCount = Math.min(8, Math.max(3, Math.ceil(amount / 4)));
+  const perOrb = Math.ceil(amount / orbCount);
+
+  for (let i = 0; i < orbCount; i++) {
+    const mesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.MeshBasicMaterial({ color: colors[type] })
+    );
+    mesh.position.copy(pos);
+    mesh.position.y += 1.0 + Math.random() * 0.8;
+    scene.add(mesh);
+
+    resourceOrbs.push({
+      type,
+      amount: perOrb,
+      mesh,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 6, 4 + Math.random() * 3, (Math.random() - 0.5) * 6),
+      age: 0
+    });
+  }
+}
+
+/**
+ * ============================================================================
+ * 10. ESTRUCTURAS DEFENSIVAS 3D COMPUESTAS Y ANIMADAS (NIVEL 1, 2 Y 3)
+ * ============================================================================
+ */
+function buildStructureMesh(type, level = 1) {
+  const group = new THREE.Group();
+  const trimColor = level === 1 ? 0x38bdf8 : (level === 2 ? 0x22d3ee : 0xf59e0b);
+  const metalMat = new THREE.MeshStandardMaterial({
+    map: texMetal.map,
+    bumpMap: texMetal.bumpMap,
+    bumpScale: 0.08,
+    color: 0x334155,
+    metalness: 0.68,
+    roughness: 0.3
+  });
+  const glowMat = new THREE.MeshBasicMaterial({ color: trimColor });
+
+  if (type === 'wall') {
+    const h = 2.5 + level * 0.25;
+    // Dos postes blindados laterales + barrera de energía translúcida entre ellos
+    const postL = new THREE.Mesh(new THREE.BoxGeometry(0.55, h + 0.25, 0.85), metalMat);
+    postL.position.set(-1.18, (h + 0.25) / 2, 0);
+    postL.castShadow = true;
+
+    const postR = postL.clone();
+    postR.position.x = 1.18;
+
+    const coreWall = new THREE.Mesh(new THREE.BoxGeometry(1.9, h * 0.85, 0.36), metalMat);
+    coreWall.position.y = (h * 0.85) / 2;
+    coreWall.castShadow = true;
+
+    const energyField = new THREE.Mesh(
+      new THREE.BoxGeometry(1.85, h * 0.92, 0.12),
+      new THREE.MeshBasicMaterial({ color: trimColor, transparent: true, opacity: 0.35 })
+    );
+    energyField.position.y = h * 0.48;
+
+    const topBeam = new THREE.Mesh(new THREE.BoxGeometry(2.92, 0.16, 0.45), glowMat);
+    topBeam.position.y = h + 0.12;
+
+    group.add(postL, postR, coreWall, energyField, topBeam);
+  } else if (type === 'spikes') {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.16, 2.75), metalMat);
+    base.position.y = 0.08;
+    base.receiveShadow = true;
+    group.add(base);
+
+    const spikeGroup = new THREE.Group();
+    const spikeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.18 });
+    const spikeGeo = new THREE.ConeGeometry(0.14, 0.62 + level * 0.14, 6);
+    for (let sx = -0.9; sx <= 0.91; sx += 0.6) {
+      for (let sz = -0.9; sz <= 0.91; sz += 0.6) {
+        const sp = new THREE.Mesh(spikeGeo, spikeMat);
+        sp.position.set(sx, 0.36, sz);
+        spikeGroup.add(sp);
+      }
+    }
+    group.add(spikeGroup);
+    group.userData.spikeGroup = spikeGroup;
+  } else if (type === 'turret') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, 1.1, 12), metalMat);
+    base.position.y = 0.55;
+    base.castShadow = true;
+    group.add(base);
+
+    const head = new THREE.Group();
+    head.position.y = 1.38;
+    const turretBox = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.66, 0.98), metalMat);
+    turretBox.castShadow = true;
+
+    const coreStrip = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.12, 0.6), glowMat);
+    coreStrip.position.y = 0.18;
+
+    // Doble cañón
+    const barrelGeo = new THREE.CylinderGeometry(0.08, 0.1, 1.08, 10);
+    barrelGeo.rotateX(Math.PI / 2);
+    const barrelL = new THREE.Mesh(barrelGeo, metalMat);
+    barrelL.position.set(-0.22, 0.04, 0.68);
+    const barrelR = new THREE.Mesh(barrelGeo, metalMat);
+    barrelR.position.set(0.22, 0.04, 0.68);
+
+    // Mira láser roja
+    const laserSight = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 8.0, 6),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45 })
+    );
+    laserSight.rotation.x = Math.PI / 2;
+    laserSight.position.set(0, 0.15, 4.4);
+
+    const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    muzzle.position.set(0, 0.04, 1.24);
+    muzzle.visible = false;
+
+    head.add(turretBox, coreStrip, barrelL, barrelR, laserSight, muzzle);
+    group.add(head);
+    group.userData.head = head;
+    group.userData.muzzle = muzzle;
+  } else if (type === 'tesla') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.08, 0.9, 12), metalMat);
+    base.position.y = 0.45;
+    base.castShadow = true;
+
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 2.2, 10), metalMat);
+    pillar.position.y = 1.7;
+
+    // Bobinas de cobre
+    const copperMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.85, roughness: 0.22 });
+    for (let c = 0; c < 3; c++) {
+      const coil = new THREE.Mesh(new THREE.TorusGeometry(0.45 - c * 0.05, 0.07, 8, 20), copperMat);
+      coil.rotation.x = Math.PI / 2;
+      coil.position.y = 1.5 + c * 0.42;
+      group.add(coil);
+    }
+
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46 + level * 0.06, 1), glowMat);
+    orb.position.y = 3.05;
+
+    group.add(base, pillar, orb);
+    group.userData.orb = orb;
+  } else if (type === 'beacon') {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.7, 12), metalMat);
+    base.position.y = 0.35;
+
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+    crystal.position.y = 1.65;
+
+    const haloRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.05, 8, 28),
+      new THREE.MeshBasicMaterial({ color: 0x6ee7b7 })
+    );
+    haloRing.rotation.x = Math.PI / 2;
+    haloRing.position.y = 1.65;
+
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(7.5 + level * 1.5, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.07,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+
+    group.add(base, crystal, haloRing, dome);
+    group.userData.crystal = crystal;
+    group.userData.haloRing = haloRing;
+  } else if (type === 'mine') {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.78, 0.32, 16), metalMat);
+    body.position.y = 0.16;
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+    cap.position.y = 0.34;
+    const proxRing = new THREE.Mesh(
+      new THREE.RingGeometry(2.05, 2.2, 28),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+    );
+    proxRing.rotation.x = -Math.PI / 2;
+    proxRing.position.y = 0.04;
+    group.add(body, cap, proxRing);
+    group.userData.cap = cap;
+  }
+
+  return group;
+}
+
+function canAfford(cost) {
+  return state.resources.wood >= (cost.wood || 0) &&
+         state.resources.stone >= (cost.stone || 0) &&
+         state.resources.crystal >= (cost.crystal || 0);
+}
+
+function spendResources(cost) {
+  state.resources.wood -= (cost.wood || 0);
+  state.resources.stone -= (cost.stone || 0);
+  state.resources.crystal -= (cost.crystal || 0);
+}
+
+function placeStructure(slotItem, gx, gz, rotY) {
+  const key = cellKey(gx, gz);
+  if (occupiedCells.has(key)) return false;
+  if (!canAfford(slotItem.cost)) return false;
+
+  const wx = gx * GRID_SIZE;
+  const wz = gz * GRID_SIZE;
+  if (Math.hypot(wx, wz) < 5.5) return false;
+
+  spendResources(slotItem.cost);
+  const mesh = buildStructureMesh(slotItem.id, 1);
+  mesh.position.set(wx, getTerrainHeight(wx, wz), wz);
+  mesh.rotation.y = rotY;
+  scene.add(mesh);
+
+  const struct = {
+    id: slotItem.id,
+    name: slotItem.name,
+    gx, gz, x: wx, z: wz, rotY,
+    level: 1,
+    hp: slotItem.maxHp,
+    maxHp: slotItem.maxHp,
+    radius: slotItem.radius,
+    baseCost: { ...slotItem.cost },
+    mesh,
+    cooldown: 0,
+    spikeAnim: 0
+  };
+
+  structures.push(struct);
+  occupiedCells.add(key);
+  state.stats.structuresBuilt++;
+  sfx.buildPlace();
+  spawnParticles(new THREE.Vector3(wx, 1, wz), 0x34d399, 12);
+  return true;
+}
+
+function repairOrUpgradeStructure(struct) {
+  if (!struct) return;
+  if (struct.hp < struct.maxHp * 0.95) {
+    const missingRatio = 1 - (struct.hp / struct.maxHp);
+    const repairCost = {
+      wood: Math.ceil((struct.baseCost.wood || 0) * 0.4 * missingRatio),
+      stone: Math.ceil((struct.baseCost.stone || 0) * 0.4 * missingRatio),
+      crystal: Math.ceil((struct.baseCost.crystal || 0) * 0.4 * missingRatio)
+    };
+    if (!canAfford(repairCost)) {
+      showBanner('¡RECURSOS INSUFICIENTES PARA REPARAR!');
+      return;
+    }
+    spendResources(repairCost);
+    struct.hp = struct.maxHp;
+    sfx.upgradeStruct();
+    spawnParticles(new THREE.Vector3(struct.x, 1.5, struct.z), 0x38bdf8, 14);
+    return;
+  }
+
+  if (struct.level >= 3) return;
+  const upgCost = {
+    wood: Math.round((struct.baseCost.wood || 0) * (struct.level * 1.1)),
+    stone: Math.round((struct.baseCost.stone || 0) * (struct.level * 1.1)),
+    crystal: Math.max(5, Math.round((struct.baseCost.crystal || 5) * (struct.level * 1.1)))
+  };
+  if (!canAfford(upgCost)) {
+    showBanner('¡RECURSOS INSUFICIENTES PARA MEJORAR!');
+    return;
+  }
+
+  spendResources(upgCost);
+  struct.level++;
+  struct.maxHp = Math.round(struct.maxHp * 1.45);
+  struct.hp = struct.maxHp;
+
+  scene.remove(struct.mesh);
+  struct.mesh = buildStructureMesh(struct.id, struct.level);
+  struct.mesh.position.set(struct.x, getTerrainHeight(struct.x, struct.z), struct.z);
+  struct.mesh.rotation.y = struct.rotY;
+  scene.add(struct.mesh);
+
+  sfx.upgradeStruct();
+  spawnParticles(new THREE.Vector3(struct.x, 1.8, struct.z), 0xf59e0b, 20);
+  showBanner(`${struct.name.toUpperCase()} MEJORADO A NVL ${struct.level}`);
+}
+
+function demolishStructure(struct) {
+  if (!struct) return;
+  const idx = structures.indexOf(struct);
+  if (idx === -1) return;
+
+  state.resources.wood += Math.floor((struct.baseCost.wood || 0) * 0.75);
+  state.resources.stone += Math.floor((struct.baseCost.stone || 0) * 0.75);
+  state.resources.crystal += Math.floor((struct.baseCost.crystal || 0) * 0.75);
+
+  scene.remove(struct.mesh);
+  occupiedCells.delete(cellKey(struct.gx, struct.gz));
+  structures.splice(idx, 1);
+  sfx.chopWood();
+  spawnParticles(new THREE.Vector3(struct.x, 1.2, struct.z), 0x94a3b8, 12);
+}
+
+/**
+ * ============================================================================
+ * 11. ENEMIGOS ARTICULADOS, PORTALES SHADER Y EFECTOS DE PARTÍCULAS
+ * ============================================================================
+ */
+const ENEMY_TYPES = {
+  stalker: { name: 'Acechador Nocturno', hp: 65, speed: 6.4, damage: 12, scale: 1.0, color: 0x991b1b, eyeColor: 0xfacc15, crystalDrop: 3, flying: false, ranged: false, structurePriority: false },
+  brute: { name: 'Bruto Demoledor', hp: 240, speed: 3.3, damage: 32, scale: 1.65, color: 0x4c1d95, eyeColor: 0xf43f5e, crystalDrop: 8, flying: false, ranged: false, structurePriority: true },
+  spitter: { name: 'Escupidor Ácido', hp: 85, speed: 4.2, damage: 16, scale: 1.1, color: 0x15803d, eyeColor: 0xa3e635, crystalDrop: 5, flying: false, ranged: true, structurePriority: false },
+  wraith: { name: 'Espectro Etéreo', hp: 75, speed: 5.2, damage: 18, scale: 1.15, color: 0x0e7490, eyeColor: 0x22d3ee, crystalDrop: 6, flying: true, ranged: false, structurePriority: false },
+  boss: { name: 'Coloso de la Luna Roja', hp: 2200, speed: 2.5, damage: 55, scale: 3.1, color: 0x881337, eyeColor: 0xffffff, crystalDrop: 45, flying: false, ranged: false, structurePriority: true, isBoss: true }
+};
+
+function spawnEnemy(typeKey, pos) {
+  const def = ENEMY_TYPES[typeKey];
+  const nightScale = 1 + (state.day - 1) * 0.22;
+  const maxHp = Math.round(def.hp * nightScale);
+
+  const group = new THREE.Group();
+  group.position.copy(pos);
+
+  const bodyMat = new THREE.MeshStandardMaterial({
+    color: def.color,
+    roughness: 0.55,
+    emissive: def.color,
+    emissiveIntensity: 0.3,
+    transparent: def.flying,
+    opacity: def.flying ? 0.84 : 1.0
+  });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.7), bodyMat);
+  torso.position.y = def.flying ? 1.8 : 1.15;
+  torso.castShadow = !def.flying;
+
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), bodyMat);
+  head.position.y = def.flying ? 2.75 : 2.08;
+
+  const eyeMat = new THREE.MeshBasicMaterial({ color: def.eyeColor });
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.08), eyeMat);
+  eyeL.position.set(-0.16, head.position.y + 0.05, 0.34);
+  const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.08), eyeMat);
+  eyeR.position.set(0.16, head.position.y + 0.05, 0.34);
+
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.26), bodyMat);
+  armL.position.set(-0.65, torso.position.y, 0.15);
+  const armR = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.95, 0.26), bodyMat);
+  armR.position.set(0.65, torso.position.y, 0.15);
+
+  group.add(torso, head, eyeL, eyeR, armL, armR);
+  group.scale.setScalar(def.scale);
+  scene.add(group);
+
+  const enemy = {
+    typeKey, def, mesh: group, torso, armL, armR, bodyMat,
+    hp: maxHp, maxHp, speed: def.speed,
+    damage: Math.round(def.damage * (1 + (state.day - 1) * 0.14)),
+    radius: 0.75 * def.scale,
+    attackCooldown: 0, slowTimer: 0, flashTimer: 0,
+    animPhase: Math.random() * Math.PI * 2, shockwaveCooldown: 6
+  };
+
+  enemies.push(enemy);
+  return enemy;
+}
+
+// Vórtice Shader para Portales Dimensionales
+function createPortalVortexMesh() {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv * 2.0 - 1.0;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      varying vec2 vUv;
+      void main() {
+        float r = length(vUv);
+        if (r > 1.0) discard;
+        float a = atan(vUv.y, vUv.x);
+        float spiral = sin(a * 5.0 - r * 12.0 + uTime * 6.0) * 0.5 + 0.5;
+        float rim = smoothstep(0.55, 0.95, r) * (1.0 - smoothstep(0.95, 1.0, r));
+        vec3 col = mix(vec3(0.55, 0.05, 0.18), vec3(1.0, 0.25, 0.42), spiral + rim);
+        float alpha = (1.0 - smoothstep(0.75, 1.0, r)) * (0.45 + 0.45 * spiral) + rim;
+        gl_FragColor = vec4(col * 1.4, alpha);
+      }
+    `
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(5.8, 5.8), mat);
+}
+
+function spawnProjectile(opts) {
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(opts.size || 0.16, 8, 8),
+    new THREE.MeshBasicMaterial({ color: opts.color || 0x38bdf8 })
+  );
+  mesh.position.copy(opts.pos);
+  scene.add(mesh);
+
+  projectiles.push({
+    pos: opts.pos.clone(),
+    vel: opts.vel.clone(),
+    damage: opts.damage,
+    fromPlayer: opts.fromPlayer !== false,
+    cryo: !!opts.cryo,
+    acid: !!opts.acid,
+    gravity: opts.gravity || 0,
+    life: opts.life || 1.8,
+    mesh
+  });
+}
+
+function spawnParticles(pos, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.16, 0.16),
+      new THREE.MeshBasicMaterial({ color })
+    );
+    mesh.position.copy(pos);
+    scene.add(mesh);
+    particles.push({
+      mesh,
+      vel: new THREE.Vector3((Math.random() - 0.5) * 9, 2 + Math.random() * 6, (Math.random() - 0.5) * 9),
+      life: 0.45 + Math.random() * 0.35
+    });
+  }
+}
+
+function spawnFloatingDamage(pos, amount, color = '#fde047') {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  ctx.font = 'bold 34px Orbitron, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#000';
+  ctx.fillText(`-${Math.round(amount)}`, 66, 44);
+  ctx.fillStyle = color;
+  ctx.fillText(`-${Math.round(amount)}`, 64, 42);
+
+  const tex = new THREE.CanvasTexture(c);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sprite.position.copy(pos);
+  sprite.position.y += 1.6;
+  sprite.scale.set(1.8, 0.9, 1);
+  scene.add(sprite);
+
+  floatingTexts.push({ sprite, tex, life: 0.75 });
+}
+
+function drawLightningBolt(p1, p2) {
+  const points = [];
+  const segments = 7;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const pt = new THREE.Vector3().lerpVectors(p1, p2, t);
+    if (i > 0 && i < segments) {
+      pt.x += (Math.random() - 0.5) * 0.7;
+      pt.y += (Math.random() - 0.5) * 0.7;
+      pt.z += (Math.random() - 0.5) * 0.7;
+    }
+    points.push(pt);
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(points);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+  scene.add(line);
+  setTimeout(() => { scene.remove(line); geo.dispose(); }, 115);
+}
+
+// Partículas ambientales flotantes (polen dorado de día / luciérnagas y brasas de noche)
+const AMBIENT_COUNT = 180;
+const ambientGeo = new THREE.BufferGeometry();
+const ambientPositions = new Float32Array(AMBIENT_COUNT * 3);
+for (let i = 0; i < AMBIENT_COUNT; i++) {
+  ambientPositions[i * 3] = (Math.random() - 0.5) * 110;
+  ambientPositions[i * 3 + 1] = 0.6 + Math.random() * 14;
+  ambientPositions[i * 3 + 2] = (Math.random() - 0.5) * 110;
+}
+ambientGeo.setAttribute('position', new THREE.BufferAttribute(ambientPositions, 3));
+const ambientMat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.24, transparent: true, opacity: 0.7 });
+const ambientParticles = new THREE.Points(ambientGeo, ambientMat);
+scene.add(ambientParticles);
+
+/**
+ * ============================================================================
+ * 12. CONTROLES HÍBRIDOS (POINTER LOCK + ARRASTRE RATÓN + TECLADO)
+ * ============================================================================
+ */
+const keys = {};
+let isMouseDown = false;
+let isDraggingLook = false;
+let lastMouseX = 0;
+let lastMouseY = 0;
+
+window.addEventListener('keydown', (e) => {
+  const code = e.code;
+  keys[code] = true;
+
+  if (!state.running || state.gameOver) return;
+
+  if (code >= 'Digit1' && code <= 'Digit8') {
+    selectHotbarSlot(parseInt(code.replace('Digit', ''), 10) - 1);
+  }
+  if (code === 'KeyB') {
+    selectHotbarSlot(state.activeSlot >= 2 ? 0 : state.lastBuildSlot);
+  }
+  if (code === 'KeyR') {
+    state.buildRotation = (state.buildRotation + Math.PI / 2) % (Math.PI * 2);
+    sfx.pickupOrb();
+  }
+  if (code === 'KeyV' && state.hoveredTarget && state.hoveredTarget.kind === 'structure') {
+    repairOrUpgradeStructure(state.hoveredTarget.ref);
+  }
+  if (code === 'KeyC' && state.hoveredTarget && state.hoveredTarget.kind === 'structure') {
+    demolishStructure(state.hoveredTarget.ref);
+  }
+  if (code === 'KeyN' && !state.isNight) {
+    startNightPhase();
+  }
+  if (code === 'KeyG') {
+    applyGraphicsTier(state.gfxTierIndex + 1);
+    showBanner(`CALIDAD GRÁFICA: ${GRAPHICS_TIERS[state.gfxTierIndex]}`);
+  }
+  if (code === 'Space' && state.player.onGround) {
+    state.player.vel.y = 8.4;
+    state.player.onGround = false;
+  }
+  if ((code === 'ShiftLeft' || code === 'ShiftRight') && state.player.dashCooldown <= 0) {
+    const forward = new THREE.Vector3(-Math.sin(state.player.yaw), 0, -Math.cos(state.player.yaw));
+    state.player.vel.addScaledVector(forward, 16);
+    state.player.dashCooldown = 1.4;
+    sfx.pickupOrb();
+  }
+});
+
+window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+canvas.addEventListener('mousedown', (e) => {
+  if (!state.running || state.gameOver) return;
+  sfx.init();
+
+  if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+    try { canvas.requestPointerLock(); } catch (err) {}
+  }
+
+  if (e.button === 0) {
+    isMouseDown = true;
+    isDraggingLook = true;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    triggerPrimaryAction();
+  } else if (e.button === 2) {
+    if (state.hoveredTarget && state.hoveredTarget.kind === 'structure') {
+      repairOrUpgradeStructure(state.hoveredTarget.ref);
+    }
+  }
+});
+
+window.addEventListener('mouseup', (e) => {
+  if (e.button === 0) { isMouseDown = false; isDraggingLook = false; }
+});
+
+window.addEventListener('mousemove', (e) => {
+  if (!state.running || state.gameOver) return;
+  if (document.pointerLockElement === canvas) {
+    state.player.yaw -= e.movementX * 0.0023;
+    state.player.pitch = Math.max(-1.35, Math.min(1.35, state.player.pitch - e.movementY * 0.0023));
+  } else if (isDraggingLook) {
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+    state.player.yaw -= dx * 0.0045;
+    state.player.pitch = Math.max(-1.35, Math.min(1.35, state.player.pitch - dy * 0.0045));
+  }
+});
+
+window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/**
+ * ============================================================================
+ * 13. RAYCASTING, RECOLECCIÓN CON HAZ LÁSER Y ACCIONES
+ * ============================================================================
+ */
+const raycaster = new THREE.Raycaster();
+const screenCenter = new THREE.Vector2(0, 0);
+
+function getAimPointOnGround() {
+  raycaster.setFromCamera(screenCenter, camera);
+  const hit = new THREE.Vector3();
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  if (raycaster.ray.intersectPlane(plane, hit)) {
+    const dir = hit.clone().sub(state.player.pos);
+    dir.y = 0;
+    if (dir.length() > 18) {
+      dir.normalize().multiplyScalar(18);
+      hit.x = state.player.pos.x + dir.x;
+      hit.z = state.player.pos.z + dir.z;
+    }
+    return hit;
+  }
+  return null;
+}
+
+function updateHoverTarget() {
+  raycaster.setFromCamera(screenCenter, camera);
+  state.hoveredTarget = null;
+
+  let bestDist = 14;
+  for (const s of structures) {
+    const p = new THREE.Vector3(s.x, getTerrainHeight(s.x, s.z) + 1.1, s.z);
+    const distToRay = raycaster.ray.distanceToPoint(p);
+    const distFromCam = camera.position.distanceTo(p);
+    if (distToRay < 1.35 && distFromCam < bestDist) {
+      bestDist = distFromCam;
+      state.hoveredTarget = { kind: 'structure', ref: s };
+    }
+  }
+
+  if (!state.hoveredTarget) {
+    for (const n of resourceNodes) {
+      if (n.depleted) continue;
+      const p = new THREE.Vector3(n.x, n.y + 1.4, n.z);
+      const distToRay = raycaster.ray.distanceToPoint(p);
+      const distFromCam = camera.position.distanceTo(p);
+      if (distToRay < n.radius + 0.45 && distFromCam < 11.5) {
+        state.hoveredTarget = { kind: 'resource', ref: n };
+        break;
+      }
+    }
+  }
+}
+
+function damageResourceNode(node, amount) {
+  if (!node || node.depleted) return;
+  node.hp -= amount;
+  node.shakeTimer = 0.16;
+
+  if (node.type === 'wood') sfx.chopWood();
+  else if (node.type === 'stone') sfx.mineStone();
+  else sfx.mineCrystal();
+
+  const colors = { wood: 0xf59e0b, stone: 0x94a3b8, crystal: 0x22d3ee };
+  const hitPos = new THREE.Vector3(node.x, node.y + 1.5, node.z);
+  spawnParticles(hitPos, colors[node.type], 8);
+  showMiningBeam(hitPos, colors[node.type]);
+
+  if (node.hp <= 0) {
+    node.depleted = true;
+    node.mesh.visible = false;
+    const yieldAmount = Math.round((14 + state.toolLevel * 5) * (node.type === 'crystal' ? 0.7 : 1));
+    spawnResourceOrbs(node.type, new THREE.Vector3(node.x, node.y + 1.2, node.z), yieldAmount);
+  }
+}
+
+function triggerPrimaryAction() {
+  const slot = HOTBAR_ITEMS[state.activeSlot];
+
+  if (slot.type === 'build') {
+    const aim = getAimPointOnGround();
+    if (!aim) return;
+    const snap = snapToGrid(aim);
+    placeStructure(slot, snap.gx, snap.gz, state.buildRotation);
+    return;
+  }
+
+  if (state.player.fireCooldown > 0) return;
+
+  const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const muzzlePos = camera.position.clone().addScaledVector(forward, 0.85);
+  muzzlePos.y -= 0.15;
+
+  if (slot.id === 'multitool') {
+    state.player.fireCooldown = Math.max(0.14, 0.28 - state.toolLevel * 0.025);
+    state.player.recoil = 0.16;
+
+    // Fogonazo visual
+    mtMuzzleFlash.visible = true;
+    setTimeout(() => { mtMuzzleFlash.visible = false; }, 55);
+
+    if (state.hoveredTarget && state.hoveredTarget.kind === 'resource') {
+      const dist = Math.hypot(state.hoveredTarget.ref.x - state.player.pos.x, state.hoveredTarget.ref.z - state.player.pos.z);
+      if (dist < 7.2) {
+        damageResourceNode(state.hoveredTarget.ref, 24 + state.toolLevel * 12);
+        return;
+      }
+    }
+
+    sfx.plasmaShot();
+    spawnProjectile({
+      pos: muzzlePos,
+      vel: forward.multiplyScalar(46),
+      damage: 24 + (state.toolLevel - 1) * 14,
+      color: 0x38bdf8,
+      size: 0.16,
+      fromPlayer: true
+    });
+  } else if (slot.id === 'cryo') {
+    state.player.fireCooldown = 0.68;
+    state.player.recoil = 0.28;
+    sfx.cryoShot();
+
+    for (let i = 0; i < 7; i++) {
+      const spread = forward.clone();
+      spread.x += (Math.random() - 0.5) * 0.22;
+      spread.y += (Math.random() - 0.5) * 0.16;
+      spread.z += (Math.random() - 0.5) * 0.22;
+      spread.normalize();
+
+      spawnProjectile({
+        pos: muzzlePos,
+        vel: spread.multiplyScalar(32),
+        damage: 13 + (state.toolLevel - 1) * 7,
+        color: 0x60a5fa,
+        size: 0.14,
+        fromPlayer: true,
+        cryo: true,
+        life: 0.65
+      });
+    }
+  }
+}
+
+/**
+ * ============================================================================
+ * 14. CICLO DÍA / ATARDECER / NOCHE Y ACTUALIZACIÓN DE SISTEMAS
+ * ============================================================================
+ */
+let bannerTimeout = null;
+function showBanner(text, isDanger = false) {
+  const banner = document.getElementById('event-banner');
+  banner.textContent = text;
+  banner.style.borderColor = isDanger ? '#f43f5e' : '#38bdf8';
+  banner.style.color = isDanger ? '#fda4af' : '#f8fafc';
+  banner.classList.add('visible');
+  clearTimeout(bannerTimeout);
+  bannerTimeout = setTimeout(() => banner.classList.remove('visible'), 3200);
+}
+
+function clearPortals() {
+  portals.forEach(p => {
+    if (p.material) p.material.dispose();
+    scene.remove(p);
+  });
+  portals.length = 0;
+}
+
+function startNightPhase() {
+  if (state.isNight) return;
+  state.isNight = true;
+  sfx.nightAlarm();
+  showBanner(`NOCHE ${state.day}: ¡LAS HORDAS ASEDIAN EL BASTIÓN!`, true);
+
+  clearPortals();
+  const portalCount = 4;
+  const baseAngle = Math.random() * Math.PI * 2;
+  state.nightWave.portalAngles = [];
+
+  for (let i = 0; i < portalCount; i++) {
+    const angle = baseAngle + (i / portalCount) * Math.PI * 2;
+    state.nightWave.portalAngles.push(angle);
+
+    const px = Math.cos(angle) * (ARENA_RADIUS - 3.5);
+    const pz = Math.sin(angle) * (ARENA_RADIUS - 3.5);
+    const py = getTerrainHeight(px, pz) + 3.0;
+
+    const pMesh = createPortalVortexMesh();
+    pMesh.position.set(px, py, pz);
+    pMesh.lookAt(0, py, 0);
+    scene.add(pMesh);
+    portals.push(pMesh);
+  }
+
+  const queue = [];
+  const totalCount = 7 + state.day * 4;
+  for (let i = 0; i < totalCount; i++) {
+    const r = Math.random();
+    if (state.day >= 2 && r < 0.24) queue.push('brute');
+    else if (state.day >= 2 && r < 0.46) queue.push('spitter');
+    else if (state.day >= 3 && r < 0.64) queue.push('wraith');
+    else queue.push('stalker');
+  }
+  if (state.day % 3 === 0) queue.push('boss');
+
+  state.nightWave.toSpawn = queue;
+  state.nightWave.spawnTimer = 1.2;
+}
+
+function startDayPhase() {
+  state.isNight = false;
+  state.stats.nightsSurvived++;
+  state.day++;
+  state.phaseTimer = DAY_DURATION;
+  clearPortals();
+
+  sfx.dawnFanfare();
+  showBanner(`AMANECER DEL DÍA ${state.day} · NÚCLEO REPARADO +15%`);
+
+  state.core.hp = Math.min(state.core.maxHp, state.core.hp + Math.round(state.core.maxHp * 0.15));
+  state.player.hp = Math.min(state.player.maxHp, state.player.hp + 35);
+
+  for (const n of resourceNodes) {
+    if (n.depleted) {
+      n.hp = n.maxHp;
+      n.depleted = false;
+      n.mesh.visible = true;
+    }
+  }
+}
+
+function updateDayNightAtmosphere(dt, elapsed) {
+  skyUniforms.uTime.value = elapsed;
+
+  // Calcular factor de atardecer en los últimos 18 segundos del día
+  let sunsetFactor = 0;
+  if (!state.isNight && state.phaseTimer < 18) {
+    sunsetFactor = 1 - Math.max(0, state.phaseTimer / 18);
+  }
+
+  const targetNight = state.isNight ? 1.0 : 0.0;
+  skyUniforms.uNightFactor.value = THREE.MathUtils.lerp(skyUniforms.uNightFactor.value, targetNight, dt * 1.4);
+  const nf = skyUniforms.uNightFactor.value;
+
+  // Transición suave de colores de cielo y niebla: Día -> Atardecer Ámbar -> Noche Índigo
+  const dayTop = new THREE.Color(0x1d63b8);
+  const sunsetTop = new THREE.Color(0x3b1d5e);
+  const nightTop = new THREE.Color(0x060918);
+
+  const dayHor = new THREE.Color(0x93c5fd);
+  const sunsetHor = new THREE.Color(0xf97316);
+  const nightHor = new THREE.Color(0x230b1c);
+
+  const currentTop = dayTop.clone().lerp(sunsetTop, sunsetFactor).lerp(nightTop, nf);
+  const currentHor = dayHor.clone().lerp(sunsetHor, sunsetFactor).lerp(nightHor, nf);
+
+  skyUniforms.uTopColor.value.copy(currentTop);
+  skyUniforms.uHorizonColor.value.copy(currentHor);
+
+  scene.fog.color.copy(currentHor);
+  scene.fog.density = THREE.MathUtils.lerp(0.0072, 0.0135, nf);
+
+  // Luz solar y hemisférica
+  const sunCol = new THREE.Color(0xfffbeb).lerp(new THREE.Color(0xfb923c), sunsetFactor).lerp(new THREE.Color(0xf43f5e), nf);
+  sunLight.color.copy(sunCol);
+  sunLight.intensity = THREE.MathUtils.lerp(1.18, 0.22, nf);
+  hemiLight.intensity = THREE.MathUtils.lerp(0.78, 0.34, nf);
+  coreLight.intensity = THREE.MathUtils.lerp(1.5, 3.0, nf);
+
+  // Partículas ambientales
+  ambientMat.color.setHex(nf > 0.5 ? 0xfb7185 : 0xfef08a);
+  const posArr = ambientParticles.geometry.attributes.position.array;
+  for (let i = 0; i < AMBIENT_COUNT; i++) {
+    posArr[i * 3 + 1] += (nf > 0.5 ? 0.55 : 0.2) * dt;
+    posArr[i * 3] += Math.sin(elapsed + i) * 0.25 * dt;
+    if (posArr[i * 3 + 1] > 14) posArr[i * 3 + 1] = 0.6;
+  }
+  ambientParticles.geometry.attributes.position.needsUpdate = true;
+
+  // Balanceo del viento en la hierba 3D
+  const count = grassInstanced.count;
+  for (let i = 0; i < count; i++) {
+    const g = grassBaseData[i];
+    dummyObj.position.set(g.x, g.y, g.z);
+    dummyObj.rotation.set(
+      Math.sin(elapsed * 2.1 + g.phase) * 0.14,
+      g.rotY,
+      Math.cos(elapsed * 1.7 + g.phase) * 0.12
+    );
+    dummyObj.scale.set(1, g.scaleY, 1);
+    dummyObj.updateMatrix();
+    grassInstanced.setMatrixAt(i, dummyObj.matrix);
+  }
+  grassInstanced.instanceMatrix.needsUpdate = true;
+}
+
+function updatePlayer(dt) {
+  const p = state.player;
+  p.fireCooldown = Math.max(0, p.fireCooldown - dt);
+  p.dashCooldown = Math.max(0, p.dashCooldown - dt);
+
+  if (p.shieldRegenDelay > 0) p.shieldRegenDelay -= dt;
+  else if (p.shield < p.maxShield) p.shield = Math.min(p.maxShield, p.shield + 8 * dt);
+
+  const turnSpeed = 2.1;
+  if (keys['KeyQ']) p.yaw += turnSpeed * dt;
+  if (keys['KeyE']) p.yaw -= turnSpeed * dt;
+
+  let moveForward = 0;
+  let moveRight = 0;
+  if (keys['KeyW'] || keys['ArrowUp']) moveForward += 1;
+  if (keys['KeyS'] || keys['ArrowDown']) moveForward -= 1;
+  if (keys['KeyD'] || keys['ArrowRight']) moveRight += 1;
+  if (keys['KeyA'] || keys['ArrowLeft']) moveRight -= 1;
+
+  const isSprinting = (keys['ShiftLeft'] || keys['ShiftRight']) ? 1.38 : 1.0;
+  const moveSpeed = 9.5 * isSprinting;
+
+  const forwardVec = new THREE.Vector3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw));
+  const rightVec = new THREE.Vector3(Math.cos(p.yaw), 0, -Math.sin(p.yaw));
+  const wishDir = new THREE.Vector3()
+    .addScaledVector(forwardVec, moveForward)
+    .addScaledVector(rightVec, moveRight);
+
+  if (wishDir.lengthSq() > 0) {
+    wishDir.normalize();
+    p.walkBob += dt * 11 * isSprinting;
+  }
+
+  p.vel.x = THREE.MathUtils.lerp(p.vel.x, wishDir.x * moveSpeed, dt * 12);
+  p.vel.z = THREE.MathUtils.lerp(p.vel.z, wishDir.z * moveSpeed, dt * 12);
+
+  p.vel.y -= 22 * dt;
+  p.pos.addScaledVector(p.vel, dt);
+
+  const groundY = getTerrainHeight(p.pos.x, p.pos.z) + 1.8;
+  if (p.pos.y <= groundY) {
+    p.pos.y = groundY;
+    p.vel.y = 0;
+    p.onGround = true;
+  }
+
+  const distCore = Math.hypot(p.pos.x, p.pos.z);
+  if (distCore < 3.4) {
+    const pushAngle = Math.atan2(p.pos.z, p.pos.x);
+    p.pos.x = Math.cos(pushAngle) * 3.4;
+    p.pos.z = Math.sin(pushAngle) * 3.4;
+  }
+  if (distCore > ARENA_RADIUS - 2) {
+    const clampAngle = Math.atan2(p.pos.z, p.pos.x);
+    p.pos.x = Math.cos(clampAngle) * (ARENA_RADIUS - 2);
+    p.pos.z = Math.sin(clampAngle) * (ARENA_RADIUS - 2);
+  }
+
+  camera.position.copy(p.pos);
+  camera.position.y += Math.sin(p.walkBob) * 0.04;
+  camera.rotation.y = p.yaw;
+  camera.rotation.x = p.pitch;
+
+  // Color del núcleo de la Multiherramienta según modo activo
+  if (state.activeSlot >= 2) mtCoreMat.color.setHex(0x10b981); // Construcción
+  else if (state.hoveredTarget && state.hoveredTarget.kind === 'resource') mtCoreMat.color.setHex(0xf59e0b); // Recolección
+  else mtCoreMat.color.setHex(0x38bdf8); // Combate
+
+  p.recoil = THREE.MathUtils.lerp(p.recoil, 0, dt * 14);
+  weaponRig.position.set(
+    0.34 + Math.cos(p.walkBob * 0.5) * 0.015,
+    -0.28 + Math.abs(Math.sin(p.walkBob * 0.5)) * 0.015,
+    -0.52 + p.recoil
+  );
+  weaponRig.rotation.x = p.recoil * 0.8;
+
+  if ((isMouseDown || keys['KeyF']) && HOTBAR_ITEMS[state.activeSlot].type === 'weapon') {
+    triggerPrimaryAction();
+  }
+}
+
+function updateHologram() {
+  const slot = HOTBAR_ITEMS[state.activeSlot];
+  if (slot.type !== 'build') {
+    hologramGroup.visible = false;
+    return;
+  }
+
+  const aim = getAimPointOnGround();
+  if (!aim) {
+    hologramGroup.visible = false;
+    return;
+  }
+
+  const snap = snapToGrid(aim);
+  hologramGroup.visible = true;
+  hologramGroup.position.set(snap.x, getTerrainHeight(snap.x, snap.z), snap.z);
+  hologramGroup.rotation.y = state.buildRotation;
+
+  const blocked = occupiedCells.has(cellKey(snap.gx, snap.gz)) || Math.hypot(snap.x, snap.z) < 5.5;
+  const valid = !blocked && canAfford(slot.cost);
+
+  holoMat.color.setHex(valid ? 0x10b981 : 0xef4444);
+  holoWireMat.color.setHex(valid ? 0x6ee7b7 : 0xfca5a5);
+}
+
+function updateStructures(dt) {
+  for (let i = structures.length - 1; i >= 0; i--) {
+    const s = structures[i];
+    s.cooldown = Math.max(0, s.cooldown - dt);
+
+    if (s.id === 'turret') {
+      const range = 19 + s.level * 3;
+      let target = null;
+      let minDist = range;
+      for (const e of enemies) {
+        const d = Math.hypot(e.mesh.position.x - s.x, e.mesh.position.z - s.z);
+        if (d < minDist) { minDist = d; target = e; }
+      }
+
+      if (target && s.mesh.userData.head) {
+        const angle = Math.atan2(target.mesh.position.x - s.x, target.mesh.position.z - s.z);
+        s.mesh.userData.head.rotation.y = angle;
+
+        if (s.cooldown <= 0) {
+          s.cooldown = Math.max(0.22, 0.55 - s.level * 0.11);
+          const origin = new THREE.Vector3(s.x, s.mesh.position.y + 1.45, s.z);
+          const dir = new THREE.Vector3(
+            target.mesh.position.x - s.x,
+            (target.mesh.position.y + (target.def.flying ? 1.8 : 1.1)) - origin.y,
+            target.mesh.position.z - s.z
+          ).normalize();
+
+          spawnProjectile({
+            pos: origin.addScaledVector(dir, 1.1),
+            vel: dir.multiplyScalar(42),
+            damage: 16 + s.level * 9,
+            color: 0xfacc15,
+            size: 0.14,
+            fromPlayer: true
+          });
+          sfx.turretShot();
+          if (s.mesh.userData.muzzle) {
+            s.mesh.userData.muzzle.visible = true;
+            setTimeout(() => { if (s.mesh.userData.muzzle) s.mesh.userData.muzzle.visible = false; }, 50);
+          }
+        }
+      }
+    } else if (s.id === 'tesla') {
+      if (s.mesh.userData.orb) s.mesh.userData.orb.rotation.y += dt * 3.5;
+      if (s.cooldown <= 0) {
+        const range = 14 + s.level * 2.5;
+        const nearby = enemies
+          .filter(e => Math.hypot(e.mesh.position.x - s.x, e.mesh.position.z - s.z) <= range)
+          .slice(0, 2 + s.level);
+
+        if (nearby.length > 0) {
+          s.cooldown = Math.max(0.75, 1.35 - s.level * 0.2);
+          sfx.teslaZap();
+          let prevPos = new THREE.Vector3(s.x, s.mesh.position.y + 3.05, s.z);
+          for (const e of nearby) {
+            const ePos = e.mesh.position.clone().add(new THREE.Vector3(0, 1.3, 0));
+            drawLightningBolt(prevPos, ePos);
+            damageEnemy(e, 18 + s.level * 11, true);
+            prevPos = ePos;
+          }
+        }
+      }
+    } else if (s.id === 'spikes') {
+      let triggered = false;
+      for (const e of enemies) {
+        if (e.def.flying) continue;
+        if (Math.hypot(e.mesh.position.x - s.x, e.mesh.position.z - s.z) < 1.65) {
+          triggered = true;
+          e.slowTimer = Math.max(e.slowTimer, 0.3);
+          if (s.cooldown <= 0) damageEnemy(e, 12 + s.level * 8, false);
+        }
+      }
+      if (s.mesh.userData.spikeGroup) {
+        const targetY = triggered ? 0.22 : 0;
+        s.mesh.userData.spikeGroup.position.y = THREE.MathUtils.lerp(s.mesh.userData.spikeGroup.position.y, targetY, dt * 18);
+      }
+      if (s.cooldown <= 0) s.cooldown = 0.5;
+    } else if (s.id === 'beacon') {
+      if (s.mesh.userData.crystal) s.mesh.userData.crystal.rotation.y += dt * 2.2;
+      if (s.mesh.userData.haloRing) s.mesh.userData.haloRing.rotation.z -= dt * 1.5;
+      if (s.cooldown <= 0) {
+        s.cooldown = 2.5;
+        const healRadius = 7.5 + s.level * 1.5;
+        const healAmount = 14 + s.level * 8;
+
+        for (const other of structures) {
+          if (other !== s && other.hp < other.maxHp) {
+            if (Math.hypot(other.x - s.x, other.z - s.z) <= healRadius) {
+              other.hp = Math.min(other.maxHp, other.hp + healAmount);
+            }
+          }
+        }
+        if (Math.hypot(state.player.pos.x - s.x, state.player.pos.z - s.z) <= healRadius) {
+          state.player.hp = Math.min(state.player.maxHp, state.player.hp + 10);
+          state.player.shield = Math.min(state.player.maxShield, state.player.shield + 15);
+        }
+      }
+    } else if (s.id === 'mine') {
+      if (s.mesh.userData.cap) {
+        s.mesh.userData.cap.scale.setScalar(1 + Math.sin(performance.now() * 0.012) * 0.18);
+      }
+      let triggered = false;
+      for (const e of enemies) {
+        if (Math.hypot(e.mesh.position.x - s.x, e.mesh.position.z - s.z) < 2.2) {
+          triggered = true;
+          break;
+        }
+      }
+      if (triggered) {
+        sfx.explosion();
+        const blastRadius = 6.5 + s.level * 1.2;
+        const blastDmg = 130 + s.level * 65;
+        spawnParticles(new THREE.Vector3(s.x, s.mesh.position.y + 1, s.z), 0xf43f5e, 28);
+        for (let k = enemies.length - 1; k >= 0; k--) {
+          const e = enemies[k];
+          const d = Math.hypot(e.mesh.position.x - s.x, e.mesh.position.z - s.z);
+          if (d <= blastRadius) {
+            damageEnemy(e, blastDmg, true);
+            const push = new THREE.Vector3(e.mesh.position.x - s.x, 0, e.mesh.position.z - s.z).normalize();
+            e.mesh.position.addScaledVector(push, 3.2);
+          }
+        }
+        scene.remove(s.mesh);
+        occupiedCells.delete(cellKey(s.gx, s.gz));
+        structures.splice(i, 1);
+      }
+    }
+  }
+}
+
+function damagePlayer(amount) {
+  const p = state.player;
+  p.shieldRegenDelay = 3.5;
+
+  if (p.shield > 0) {
+    const absorbed = Math.min(p.shield, amount);
+    p.shield -= absorbed;
+    amount -= absorbed;
+  }
+  p.hp = Math.max(0, p.hp - amount);
+
+  const vig = document.getElementById('damage-vignette');
+  vig.style.boxShadow = 'inset 0 0 95px rgba(225, 29, 72, 0.78)';
+  setTimeout(() => { vig.style.boxShadow = 'inset 0 0 90px rgba(225, 29, 72, 0)'; }, 180);
+
+  if (p.hp <= 0 && !state.gameOver) triggerGameOver('HAS CAÍDO EN COMBATE');
+}
+
+function damageCore(amount) {
+  state.core.hp = Math.max(0, state.core.hp - amount);
+  if (state.core.hp <= 0 && !state.gameOver) triggerGameOver('EL NÚCLEO FUE DESTRUIDO');
+}
+
+function damageEnemy(enemy, amount, applySlow = false) {
+  enemy.hp -= amount;
+  enemy.flashTimer = 0.1;
+  if (applySlow) enemy.slowTimer = Math.max(enemy.slowTimer, 2.8);
+
+  spawnFloatingDamage(enemy.mesh.position, amount, applySlow ? '#38bdf8' : '#fde047');
+
+  if (enemy.hp <= 0) {
+    const idx = enemies.indexOf(enemy);
+    if (idx !== -1) {
+      enemies.splice(idx, 1);
+      scene.remove(enemy.mesh);
+      state.stats.kills++;
+      sfx.explosion();
+      spawnParticles(enemy.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)), enemy.def.color, enemy.def.isBoss ? 40 : 14);
+      spawnResourceOrbs('crystal', enemy.mesh.position, enemy.def.crystalDrop);
+    }
+  }
+}
+
+function updateEnemies(dt, elapsed) {
+  portals.forEach(p => {
+    if (p.material && p.material.uniforms) p.material.uniforms.uTime.value = elapsed;
+  });
+
+  if (state.isNight && state.nightWave.toSpawn.length > 0) {
+    state.nightWave.spawnTimer -= dt;
+    if (state.nightWave.spawnTimer <= 0) {
+      const nextType = state.nightWave.toSpawn.shift();
+      const angles = state.nightWave.portalAngles;
+      const angle = angles[Math.floor(Math.random() * angles.length)] + (Math.random() - 0.5) * 0.25;
+      const sx = Math.cos(angle) * (ARENA_RADIUS - 3.8);
+      const sz = Math.sin(angle) * (ARENA_RADIUS - 3.8);
+      spawnEnemy(nextType, new THREE.Vector3(sx, getTerrainHeight(sx, sz), sz));
+      state.nightWave.spawnTimer = Math.max(0.55, 1.6 - state.day * 0.08);
+    }
+  }
+
+  if (state.isNight && state.nightWave.toSpawn.length === 0 && enemies.length === 0) {
+    startDayPhase();
+    return;
+  }
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    e.attackCooldown = Math.max(0, e.attackCooldown - dt);
+    e.slowTimer = Math.max(0, e.slowTimer - dt);
+    e.flashTimer = Math.max(0, e.flashTimer - dt);
+
+    if (e.flashTimer > 0) {
+      e.bodyMat.emissive.setHex(0xffffff);
+      e.bodyMat.emissiveIntensity = 0.9;
+    } else if (e.slowTimer > 0) {
+      e.bodyMat.emissive.setHex(0x38bdf8);
+      e.bodyMat.emissiveIntensity = 0.6;
+    } else {
+      e.bodyMat.emissive.setHex(e.def.color);
+      e.bodyMat.emissiveIntensity = 0.3;
+    }
+
+    if (e.def.isBoss) {
+      e.shockwaveCooldown -= dt;
+      if (e.shockwaveCooldown <= 0) {
+        e.shockwaveCooldown = 6.5;
+        sfx.explosion();
+        spawnParticles(e.mesh.position, 0xf43f5e, 32);
+        for (const s of structures) {
+          if (Math.hypot(s.x - e.mesh.position.x, s.z - e.mesh.position.z) < 11) s.hp -= 45;
+        }
+        if (state.player.onGround && Math.hypot(state.player.pos.x - e.mesh.position.x, state.player.pos.z - e.mesh.position.z) < 12) {
+          damagePlayer(25);
+        }
+      }
+    }
+
+    let targetPos = new THREE.Vector3(0, 0, 0);
+    let targetType = 'core';
+    let targetStruct = null;
+
+    const distToPlayer = Math.hypot(state.player.pos.x - e.mesh.position.x, state.player.pos.z - e.mesh.position.z);
+    if (!e.def.structurePriority && distToPlayer < 13) {
+      targetPos.set(state.player.pos.x, 0, state.player.pos.z);
+      targetType = 'player';
+    } else if (!e.def.flying) {
+      let nearestS = null;
+      let minSDist = e.def.structurePriority ? 14 : 5.5;
+      for (const s of structures) {
+        if (s.id === 'spikes' || s.id === 'mine') continue;
+        const d = Math.hypot(s.x - e.mesh.position.x, s.z - e.mesh.position.z);
+        if (d < minSDist) { minSDist = d; nearestS = s; }
+      }
+      if (nearestS) {
+        targetPos.set(nearestS.x, 0, nearestS.z);
+        targetType = 'structure';
+        targetStruct = nearestS;
+      }
+    }
+
+    const toTarget = targetPos.clone().sub(e.mesh.position);
+    toTarget.y = 0;
+    const dist = toTarget.length();
+    const speedMult = e.slowTimer > 0 ? 0.52 : 1.0;
+
+    e.mesh.lookAt(targetPos.x, e.mesh.position.y, targetPos.z);
+
+    if (e.def.ranged && dist < 17 && dist > 6) {
+      if (e.attackCooldown <= 0) {
+        e.attackCooldown = 2.1;
+        const origin = e.mesh.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+        const dir = toTarget.clone().normalize();
+        spawnProjectile({
+          pos: origin,
+          vel: new THREE.Vector3(dir.x * 16, 4.5, dir.z * 16),
+          damage: e.damage,
+          color: 0x84cc16,
+          size: 0.24,
+          fromPlayer: false,
+          acid: true,
+          gravity: 9.8,
+          life: 2.5
+        });
+      }
+      continue;
+    }
+
+    const attackRange = (targetType === 'core' ? 3.8 : 2.1) + e.radius * 0.5;
+    if (dist > attackRange) {
+      toTarget.normalize();
+      e.mesh.position.addScaledVector(toTarget, e.speed * speedMult * dt);
+
+      const groundY = getTerrainHeight(e.mesh.position.x, e.mesh.position.z);
+      e.animPhase += dt * 8 * speedMult;
+      e.armL.rotation.x = Math.sin(e.animPhase) * 0.6;
+      e.armR.rotation.x = -Math.sin(e.animPhase) * 0.6;
+      e.mesh.position.y = e.def.flying ? (groundY + Math.sin(e.animPhase * 0.6) * 0.35) : groundY;
+    } else {
+      if (e.attackCooldown <= 0) {
+        e.attackCooldown = 1.15;
+        if (targetType === 'player') {
+          damagePlayer(e.damage);
+        } else if (targetType === 'structure' && targetStruct) {
+          targetStruct.hp -= e.damage;
+          spawnParticles(new THREE.Vector3(targetStruct.x, 1.2, targetStruct.z), 0xf97316, 6);
+          if (targetStruct.hp <= 0) {
+            const sIdx = structures.indexOf(targetStruct);
+            if (sIdx !== -1) {
+              scene.remove(targetStruct.mesh);
+              occupiedCells.delete(cellKey(targetStruct.gx, targetStruct.gz));
+              structures.splice(sIdx, 1);
+              sfx.explosion();
+            }
+          }
+        } else if (targetType === 'core') {
+          damageCore(e.damage);
+          spawnParticles(new THREE.Vector3(0, 2.5, 0), 0x38bdf8, 8);
+        }
+      }
+    }
+  }
+}
+
+function updateProjectilesAndParticles(dt) {
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const pr = projectiles[i];
+    pr.life -= dt;
+    if (pr.gravity) pr.vel.y -= pr.gravity * dt;
+    pr.pos.addScaledVector(pr.vel, dt);
+    pr.mesh.position.copy(pr.pos);
+
+    const floorY = getTerrainHeight(pr.pos.x, pr.pos.z) + 0.05;
+    let hit = pr.life <= 0 || pr.pos.y <= floorY;
+
+    if (!hit && pr.fromPlayer) {
+      for (const e of enemies) {
+        const center = e.mesh.position.clone().add(new THREE.Vector3(0, e.def.scale * 1.15, 0));
+        if (pr.pos.distanceTo(center) < e.radius + 0.35) {
+          damageEnemy(e, pr.damage, pr.cryo);
+          spawnParticles(pr.pos, pr.cryo ? 0x60a5fa : 0x38bdf8, 5);
+          hit = true;
+          break;
+        }
+      }
+      if (!hit && !pr.cryo) {
+        for (const n of resourceNodes) {
+          if (n.depleted) continue;
+          if (Math.hypot(pr.pos.x - n.x, pr.pos.z - n.z) < n.radius && pr.pos.y < n.y + 3.6) {
+            damageResourceNode(n, pr.damage * 0.75);
+            hit = true;
+            break;
+          }
+        }
+      }
+    } else if (!hit && !pr.fromPlayer) {
+      if (pr.pos.distanceTo(state.player.pos) < 1.3) {
+        damagePlayer(pr.damage);
+        hit = true;
+      } else if (Math.hypot(pr.pos.x, pr.pos.z) < 3.5 && pr.pos.y < 4.5) {
+        damageCore(pr.damage);
+        hit = true;
+      } else {
+        for (const s of structures) {
+          if (Math.hypot(pr.pos.x - s.x, pr.pos.z - s.z) < 1.5 && pr.pos.y < s.mesh.position.y + 2.6) {
+            s.hp -= pr.damage;
+            hit = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (hit) {
+      if (pr.acid) spawnParticles(pr.pos, 0x84cc16, 7);
+      scene.remove(pr.mesh);
+      projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = resourceOrbs.length - 1; i >= 0; i--) {
+    const orb = resourceOrbs[i];
+    orb.age += dt;
+    orb.mesh.rotation.y += dt * 4;
+
+    if (orb.age < 0.35) {
+      orb.vel.y -= 15 * dt;
+      orb.mesh.position.addScaledVector(orb.vel, dt);
+    } else {
+      const toPlayer = state.player.pos.clone().sub(orb.mesh.position);
+      const dist = toPlayer.length();
+      toPlayer.normalize();
+      orb.mesh.position.addScaledVector(toPlayer, (16 + orb.age * 10) * dt);
+
+      if (dist < 1.35) {
+        state.resources[orb.type] += orb.amount;
+        sfx.pickupOrb();
+        scene.remove(orb.mesh);
+        resourceOrbs.splice(i, 1);
+      }
+    }
+  }
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const pt = particles[i];
+    pt.life -= dt;
+    pt.vel.y -= 16 * dt;
+    pt.mesh.position.addScaledVector(pt.vel, dt);
+    const fy = getTerrainHeight(pt.mesh.position.x, pt.mesh.position.z) + 0.1;
+    if (pt.mesh.position.y < fy) {
+      pt.mesh.position.y = fy;
+      pt.vel.y *= -0.4;
+    }
+    pt.mesh.scale.setScalar(Math.max(0.01, pt.life * 1.5));
+    if (pt.life <= 0) {
+      scene.remove(pt.mesh);
+      particles.splice(i, 1);
+    }
+  }
+
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    const ft = floatingTexts[i];
+    ft.life -= dt;
+    ft.sprite.position.y += 1.6 * dt;
+    ft.sprite.material.opacity = Math.max(0, ft.life / 0.75);
+    if (ft.life <= 0) {
+      scene.remove(ft.sprite);
+      ft.tex.dispose();
+      floatingTexts.splice(i, 1);
+    }
+  }
+
+  for (const n of resourceNodes) {
+    if (n.shakeTimer > 0) {
+      n.shakeTimer -= dt;
+      n.mesh.rotation.z = Math.sin(n.shakeTimer * 60) * 0.08;
+    } else {
+      n.mesh.rotation.z = 0;
+    }
+  }
+
+  coreCrystal.rotation.y += dt * 0.95;
+  coreCrystal.position.y = 3.2 + Math.sin(performance.now() * 0.003) * 0.16;
+  coreRing1.rotation.z += dt * 1.25;
+  coreRing2.rotation.y -= dt * 1.45;
+}
+
+/**
+ * ============================================================================
+ * 15. INTERFAZ HUD, HOTBAR Y MINIMAPA
+ * ============================================================================
+ */
+const hotbarEl = document.getElementById('hotbar');
+function buildHotbarUI() {
+  hotbarEl.innerHTML = '';
+  HOTBAR_ITEMS.forEach((item, index) => {
+    const slot = document.createElement('div');
+    slot.className = `hotbar-slot ${item.type === 'build' ? 'build-slot' : ''} ${index === state.activeSlot ? 'active' : ''}`;
+    let costStr = 'Combate';
+    if (item.cost) {
+      const parts = [];
+      if (item.cost.wood) parts.push(`${item.cost.wood}M`);
+      if (item.cost.stone) parts.push(`${item.cost.stone}P`);
+      if (item.cost.crystal) parts.push(`${item.cost.crystal}C`);
+      costStr = parts.join(' ');
+    }
+    slot.innerHTML = `
+      <span class="slot-key">${item.key}</span>
+      <div class="slot-icon">${item.icon}</div>
+      <div class="slot-name">${item.name}</div>
+      <div class="slot-cost">${costStr}</div>
+    `;
+    slot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectHotbarSlot(index);
+    });
+    hotbarEl.appendChild(slot);
+  });
+}
+
+function selectHotbarSlot(index) {
+  if (index < 0 || index >= HOTBAR_ITEMS.length) return;
+  state.activeSlot = index;
+  if (HOTBAR_ITEMS[index].type === 'build') state.lastBuildSlot = index;
+
+  multiToolMesh.visible = (index === 0 || index >= 2);
+  cryoGunMesh.visible = (index === 1);
+
+  document.getElementById('crosshair').classList.toggle('build-mode', HOTBAR_ITEMS[index].type === 'build');
+  document.querySelectorAll('.hotbar-slot').forEach((el, idx) => el.classList.toggle('active', idx === index));
+}
+
+const minimapCanvas = document.getElementById('minimap-canvas');
+const mCtx = minimapCanvas.getContext('2d');
+
+function renderMinimap() {
+  const w = minimapCanvas.width;
+  const h = minimapCanvas.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const scale = (w / 2 - 8) / ARENA_RADIUS;
+
+  mCtx.clearRect(0, 0, w, h);
+
+  mCtx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+  mCtx.lineWidth = 1;
+  [0.33, 0.66, 1].forEach(r => {
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, (w / 2 - 6) * r, 0, Math.PI * 2);
+    mCtx.stroke();
+  });
+
+  for (const n of resourceNodes) {
+    if (n.depleted) continue;
+    mCtx.fillStyle = n.type === 'wood' ? '#d97706' : (n.type === 'stone' ? '#94a3b8' : '#22d3ee');
+    mCtx.fillRect(cx + n.x * scale - 1.5, cy + n.z * scale - 1.5, 3, 3);
+  }
+
+  for (const s of structures) {
+    mCtx.fillStyle = '#34d399';
+    mCtx.fillRect(cx + s.x * scale - 2.5, cy + s.z * scale - 2.5, 5, 5);
+  }
+
+  for (const angle of state.nightWave.portalAngles) {
+    if (!state.isNight) break;
+    const px = cx + Math.cos(angle) * (ARENA_RADIUS - 3.5) * scale;
+    const py = cy + Math.sin(angle) * (ARENA_RADIUS - 3.5) * scale;
+    mCtx.fillStyle = '#fb7185';
+    mCtx.beginPath();
+    mCtx.arc(px, py, 4.5, 0, Math.PI * 2);
+    mCtx.fill();
+  }
+
+  for (const e of enemies) {
+    mCtx.fillStyle = e.def.isBoss ? '#ffffff' : '#f43f5e';
+    mCtx.beginPath();
+    mCtx.arc(cx + e.mesh.position.x * scale, cy + e.mesh.position.z * scale, e.def.isBoss ? 5 : 2.8, 0, Math.PI * 2);
+    mCtx.fill();
+  }
+
+  mCtx.fillStyle = '#38bdf8';
+  mCtx.beginPath();
+  mCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+  mCtx.fill();
+
+  const jx = cx + state.player.pos.x * scale;
+  const jy = cy + state.player.pos.z * scale;
+  mCtx.save();
+  mCtx.translate(jx, jy);
+  mCtx.rotate(-state.player.yaw);
+  mCtx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  mCtx.beginPath();
+  mCtx.moveTo(0, 0);
+  mCtx.lineTo(-9, -18);
+  mCtx.lineTo(9, -18);
+  mCtx.closePath();
+  mCtx.fill();
+
+  mCtx.fillStyle = '#ffffff';
+  mCtx.beginPath();
+  mCtx.arc(0, 0, 3.5, 0, Math.PI * 2);
+  mCtx.fill();
+  mCtx.restore();
+}
+
+function updateHUD() {
+  const phasePanel = document.getElementById('phase-panel');
+  const phaseTitle = document.getElementById('phase-title');
+  const phaseSub = document.getElementById('phase-sub');
+  const phaseTimer = document.getElementById('phase-timer');
+  const skipBtn = document.getElementById('btn-skip-day');
+
+  if (state.isNight) {
+    phasePanel.classList.add('night-active');
+    phaseTitle.textContent = `NOCHE ${state.day} · ASEDIO`;
+    const remaining = state.nightWave.toSpawn.length + enemies.length;
+    phaseSub.textContent = `Amenazas restantes: ${remaining}`;
+    phaseTimer.textContent = `☠ ${remaining}`;
+    skipBtn.classList.add('hidden');
+  } else {
+    phasePanel.classList.remove('night-active');
+    phaseTitle.textContent = `DÍA ${state.day} · EXPLORACIÓN`;
+    phaseSub.textContent = 'Recolecta y construye';
+    const secs = Math.max(0, Math.ceil(state.phaseTimer));
+    const m = String(Math.floor(secs / 60)).padStart(2, '0');
+    const s = String(secs % 60).padStart(2, '0');
+    phaseTimer.textContent = `${m}:${s}`;
+    skipBtn.classList.remove('hidden');
+  }
+
+  document.getElementById('core-hp-text').textContent = `${Math.ceil(state.core.hp)} / ${state.core.maxHp}`;
+  document.getElementById('core-hp-fill').style.width = `${(state.core.hp / state.core.maxHp) * 100}%`;
+
+  document.getElementById('res-wood').textContent = state.resources.wood;
+  document.getElementById('res-stone').textContent = state.resources.stone;
+  document.getElementById('res-crystal').textContent = state.resources.crystal;
+  document.getElementById('tool-upg-cost').textContent = state.toolLevel * 15;
+
+  document.getElementById('player-hp-text').textContent = `${Math.ceil(state.player.hp)} / ${state.player.maxHp}`;
+  document.getElementById('player-hp-fill').style.width = `${(state.player.hp / state.player.maxHp) * 100}%`;
+  document.getElementById('player-shield-text').textContent = `${Math.ceil(state.player.shield)} / ${state.player.maxShield}`;
+  document.getElementById('player-shield-fill').style.width = `${(state.player.shield / state.player.maxShield) * 100}%`;
+
+  const boss = enemies.find(e => e.def.isBoss);
+  const bossBar = document.getElementById('boss-bar-container');
+  if (boss) {
+    bossBar.classList.remove('hidden');
+    document.getElementById('boss-hp-text').textContent = `${Math.ceil(boss.hp)} / ${boss.maxHp}`;
+    document.getElementById('boss-hp-fill').style.width = `${(boss.hp / boss.maxHp) * 100}%`;
+  } else {
+    bossBar.classList.add('hidden');
+  }
+
+  const promptEl = document.getElementById('context-prompt');
+  if (state.hoveredTarget) {
+    promptEl.classList.remove('hidden');
+    if (state.hoveredTarget.kind === 'structure') {
+      const s = state.hoveredTarget.ref;
+      const needsRepair = s.hp < s.maxHp * 0.95;
+      const actionText = needsRepair
+        ? `Reparar [V / Clic Der]`
+        : (s.level < 3 ? `Mejorar a Nvl ${s.level + 1} [V / Clic Der]` : `Nivel Máximo`);
+      promptEl.innerHTML = `<strong>${s.name} (Nvl ${s.level})</strong> · HP: ${Math.ceil(s.hp)}/${s.maxHp}<br><span style="color:#38bdf8;">${actionText}</span> · <span style="color:#fda4af;">Demoler [C]</span>`;
+    } else if (state.hoveredTarget.kind === 'resource') {
+      const n = state.hoveredTarget.ref;
+      const names = { wood: 'Árbol (Madera)', stone: 'Veta de Roca (Piedra)', crystal: 'Cristal Etéreo' };
+      promptEl.innerHTML = `<strong>${names[n.type]}</strong> · Integridad: ${Math.ceil(n.hp)}/${n.maxHp}<br><span style="color:#34d399;">Usa Multiherramienta [1] para extraer</span>`;
+    }
+  } else {
+    promptEl.classList.add('hidden');
+  }
+
+  renderMinimap();
+}
+
+/**
+ * ============================================================================
+ * 16. INICIO, REINICIO Y BUCLE PRINCIPAL
+ * ============================================================================
+ */
+function resetGame() {
+  structures.forEach(s => scene.remove(s.mesh));
+  structures.length = 0;
+  occupiedCells.clear();
+
+  enemies.forEach(e => scene.remove(e.mesh));
+  enemies.length = 0;
+
+  projectiles.forEach(p => scene.remove(p.mesh));
+  projectiles.length = 0;
+
+  resourceOrbs.forEach(o => scene.remove(o.mesh));
+  resourceOrbs.length = 0;
+
+  clearPortals();
+
+  state.running = true;
+  state.gameOver = false;
+  state.day = 1;
+  state.isNight = false;
+  state.phaseTimer = DAY_DURATION;
+  state.toolLevel = 1;
+  state.resources = { wood: 60, stone: 45, crystal: 20 };
+  state.core = { hp: 1000, maxHp: 1000 };
+  state.stats = { nightsSurvived: 0, kills: 0, structuresBuilt: 0 };
+
+  state.player.pos.set(0, 1.8, 11);
+  state.player.vel.set(0, 0, 0);
+  state.player.yaw = 0;
+  state.player.pitch = -0.06;
+  state.player.hp = 100;
+  state.player.shield = 50;
+
+  populateValleyResources();
+  selectHotbarSlot(0);
+
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('gameover-screen').classList.add('hidden');
+  document.getElementById('hud').classList.remove('hidden');
+  showBanner('DÍA 1: RECOLECTA RECURSOS Y PROTEGE EL NÚCLEO');
+}
+
+function triggerGameOver(reason) {
+  state.gameOver = true;
+  state.running = false;
+  if (document.pointerLockElement) {
+    try { document.exitPointerLock(); } catch (e) {}
+  }
+
+  document.getElementById('gameover-reason').textContent = reason;
+  document.getElementById('stat-nights').textContent = state.stats.nightsSurvived;
+  document.getElementById('stat-kills').textContent = state.stats.kills;
+  document.getElementById('stat-built').textContent = state.stats.structuresBuilt;
+
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('gameover-screen').classList.remove('hidden');
+}
+
+document.getElementById('btn-start').addEventListener('click', () => { sfx.init(); resetGame(); });
+document.getElementById('btn-restart').addEventListener('click', () => { sfx.init(); resetGame(); });
+
+document.getElementById('btn-skip-day').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!state.isNight && state.running) startNightPhase();
+});
+
+document.getElementById('btn-upgrade-tool').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const cost = state.toolLevel * 15;
+  if (state.resources.crystal >= cost) {
+    state.resources.crystal -= cost;
+    state.toolLevel++;
+    sfx.upgradeStruct();
+    showBanner(`ARMAMENTO MEJORADO A NIVEL ${state.toolLevel}`);
+  } else {
+    showBanner(`NECESITAS ${cost} CRISTALES ETÉREOS`);
+  }
+});
+
+document.getElementById('btn-graphics').addEventListener('click', (e) => {
+  e.stopPropagation();
+  applyGraphicsTier(state.gfxTierIndex + 1);
+});
+
+document.getElementById('btn-audio').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const muted = sfx.toggleMute();
+  e.target.textContent = muted ? '🔇' : '🔊';
+});
+
+document.getElementById('act-mode').addEventListener('click', (e) => {
+  e.stopPropagation();
+  selectHotbarSlot(state.activeSlot >= 2 ? 0 : state.lastBuildSlot);
+});
+document.getElementById('act-rotate').addEventListener('click', (e) => {
+  e.stopPropagation();
+  state.buildRotation = (state.buildRotation + Math.PI / 2) % (Math.PI * 2);
+});
+document.getElementById('act-repair').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (state.hoveredTarget && state.hoveredTarget.kind === 'structure') repairOrUpgradeStructure(state.hoveredTarget.ref);
+});
+document.getElementById('act-demolish').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (state.hoveredTarget && state.hoveredTarget.kind === 'structure') demolishStructure(state.hoveredTarget.ref);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let lastTime = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  const elapsed = now * 0.001;
+  lastTime = now;
+
+  if (state.running && !state.gameOver) {
+    if (!state.isNight) {
+      state.phaseTimer -= dt;
+      if (state.phaseTimer <= 0) startNightPhase();
+    }
+
+    updateDayNightAtmosphere(dt, elapsed);
+    updatePlayer(dt);
+    updateHoverTarget();
+    updateHologram();
+    updateStructures(dt);
+    updateEnemies(dt, elapsed);
+    updateProjectilesAndParticles(dt);
+    updateHUD();
+  } else {
+    updateDayNightAtmosphere(dt, elapsed);
+    coreCrystal.rotation.y += dt * 0.65;
+    coreRing1.rotation.z += dt * 0.85;
+  }
+
+  if (usePostProcessing && composer) {
+    composer.render();
+  } else {
+    renderer.render(scene, camera);
+  }
+}
+
+window.onload = function () {
+  buildHotbarUI();
+  populateValleyResources();
+  applyGraphicsTier(0);
+  animate(performance.now());
+};
+</script>
+</body>
+</html>

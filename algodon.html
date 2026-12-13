@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Algodón: De esclavo a magnate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     VARIABLES DE TEMAS Y ESTÉTICA DE LIBRO CONTABLE DEL SIGLO XIX
+     ========================================================================== */
+  :root {
+    --bg-main: #f3ead8;
+    --bg-parchment: radial-gradient(circle at 50% 25%, #fcf6e8 0%, #efe2c6 65%, #e0cea8 100%);
+    --bg-card: #fbf6ea;
+    --bg-card-hover: #fffcf4;
+    --bg-inset: #e8dac0;
+    --wood-dark: #261810;
+    --wood-mid: #3a2419;
+    --wood-light: #523525;
+    --gold: #c9a24b;
+    --gold-bright: #ebd07a;
+    --bronze: #997027;
+    --olive: #475c3c;
+    --olive-light: #617d52;
+    --crimson: #8f2d2d;
+    --text-main: #2a1d15;
+    --text-muted: #665041;
+    --text-light: #f7eedc;
+    --border-color: #c5af86;
+    --shadow-soft: 0 4px 14px rgba(38, 24, 16, 0.14);
+    --shadow-wood: 0 4px 18px rgba(0, 0, 0, 0.38);
+    --font-display: 'Cinzel', Georgia, 'Palatino Linotype', serif;
+    --font-serif: 'Crimson Text', Georgia, serif;
+    --font-sans: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  body.theme-dark {
+    --bg-main: #171310;
+    --bg-parchment: radial-gradient(circle at 50% 25%, #241e19 0%, #181310 75%, #100c09 100%);
+    --bg-card: #251e19;
+    --bg-card-hover: #302720;
+    --bg-inset: #1c1612;
+    --wood-dark: #120c08;
+    --wood-mid: #23160f;
+    --wood-light: #382419;
+    --gold: #d4ae56;
+    --gold-bright: #f2cf78;
+    --bronze: #a87e30;
+    --olive: #59734a;
+    --olive-light: #71915e;
+    --crimson: #bd4646;
+    --text-main: #efe5d1;
+    --text-muted: #b09d84;
+    --text-light: #f8f0df;
+    --border-color: #4a3a2c;
+    --shadow-soft: 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  body.theme-map {
+    --bg-main: #e6dfd1;
+    --bg-parchment: radial-gradient(circle at 50% 30%, #f3ede1 0%, #dfd5c0 70%, #cbbca0 100%);
+    --bg-card: #f5efe2;
+    --bg-card-hover: #fcf8ef;
+    --bg-inset: #d8ccb5;
+    --wood-dark: #1d2930;
+    --wood-mid: #2a3c47;
+    --wood-light: #3d5463;
+    --gold: #b88b3b;
+    --gold-bright: #dba951;
+    --bronze: #856124;
+    --olive: #3a6357;
+    --olive-light: #4e8071;
+    --text-main: #1f282e;
+    --text-muted: #526069;
+    --border-color: #b5a68c;
+  }
+
+  body.theme-steam {
+    --bg-main: #1b1e21;
+    --bg-parchment: radial-gradient(circle at 50% 25%, #272b30 0%, #1a1d20 75%, #111316 100%);
+    --bg-card: #282d32;
+    --bg-card-hover: #32383e;
+    --bg-inset: #1e2226;
+    --wood-dark: #141619;
+    --wood-mid: #22262b;
+    --wood-light: #343a42;
+    --gold: #c98842;
+    --gold-bright: #e6a55c;
+    --bronze: #8f5a24;
+    --olive: #4a6b5c;
+    --olive-light: #5f8775;
+    --text-main: #e6e9ec;
+    --text-muted: #9aa3ad;
+    --border-color: #464e57;
+  }
+
+  body.theme-imperial {
+    --bg-main: #211618;
+    --bg-parchment: radial-gradient(circle at 50% 25%, #302023 0%, #211518 75%, #140c0e 100%);
+    --bg-card: #2c1e21;
+    --bg-card-hover: #38262a;
+    --bg-inset: #1f1416;
+    --wood-dark: #170d10;
+    --wood-mid: #29161b;
+    --wood-light: #402229;
+    --gold: #e0b84c;
+    --gold-bright: #fae078;
+    --bronze: #b38827;
+    --olive: #567346;
+    --olive-light: #6e915a;
+    --text-main: #faf0d7;
+    --text-muted: #c2ad90;
+    --border-color: #6b4e31;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg-main);
+    color: var(--text-main);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  h1, h2, h3, .display {
+    font-family: var(--font-display);
+    letter-spacing: 0.4px;
+  }
+
+  h4, .serif {
+    font-family: var(--font-serif);
+  }
+
+  /* ==========================================================================
+     LAYOUT PRINCIPAL Y HUD SUPERIOR
+     ========================================================================== */
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    background: var(--bg-parchment);
+    background-image:
+      radial-gradient(rgba(156,116,44,0.06) 1px, transparent 0),
+      var(--bg-parchment);
+    background-size: 22px 22px, 100% 100%;
+  }
+
+  #top-hud {
+    background: linear-gradient(180deg, var(--wood-mid) 0%, var(--wood-dark) 100%);
+    color: var(--text-light);
+    border-bottom: 3px solid var(--gold);
+    box-shadow: var(--shadow-wood);
+    padding: 7px 12px;
+    z-index: 50;
+    flex-shrink: 0;
+  }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 7px;
+    align-items: center;
+  }
+
+  .hud-stat {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(201, 162, 75, 0.35);
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 46px;
+    position: relative;
+  }
+
+  .hud-stat.timer-stat {
+    border-color: var(--gold-bright);
+    background: rgba(201, 162, 75, 0.12);
+  }
+
+  .hud-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gold-bright);
+    opacity: 0.92;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .hud-value {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-mini-bar {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 4px;
+    margin-top: 3px;
+    overflow: hidden;
+  }
+
+  .hud-mini-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* BARRA DE MEJORAS ACTIVAS (BUFFS HUD) */
+  #buffs-hud {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 14px;
+    background: linear-gradient(90deg, rgba(38,24,16,0.94), rgba(58,36,25,0.94));
+    border-bottom: 2px solid var(--gold);
+    z-index: 45;
+    flex-shrink: 0;
+  }
+
+  #buffs-hud.active {
+    display: flex;
+  }
+
+  .buff-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.38);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 4px 10px;
+    color: #fff;
+    font-size: 0.78rem;
+    min-width: 170px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .buff-chip.rarity-rara { border-color: #4aa3ff; }
+  .buff-chip.rarity-epica { border-color: #c278ff; }
+  .buff-chip.rarity-legendaria { border-color: #ffd859; box-shadow: 0 0 12px rgba(255,216,89,0.4); }
+
+  .buff-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 4px;
+    margin-top: 3px;
+    overflow: hidden;
+  }
+
+  .buff-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+    transition: width 0.15s linear;
+  }
+
+  /* CUERPO PRINCIPAL */
+  #workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #sidebar {
+    width: 222px;
+    background: linear-gradient(180deg, var(--wood-dark) 0%, #170e09 100%);
+    border-right: 2px solid var(--bronze);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+    padding: 8px 6px;
+    gap: 3px;
+  }
+
+  .brand-plate {
+    text-align: center;
+    padding: 7px 6px 9px;
+    border-bottom: 1px solid rgba(201, 162, 75, 0.32);
+    margin-bottom: 5px;
+  }
+
+  .brand-plate h1 {
+    font-size: 1.08rem;
+    color: var(--gold-bright);
+    line-height: 1.15;
+  }
+
+  .brand-plate span {
+    font-size: 0.72rem;
+    color: #c9bba4;
+    font-style: italic;
+    font-family: var(--font-serif);
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #e3d5be;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    transition: all 0.16s ease;
+    position: relative;
+    text-align: left;
+  }
+
+  .nav-btn:hover {
+    background: rgba(201, 162, 75, 0.14);
+    border-color: rgba(201, 162, 75, 0.35);
+    color: #fff;
+  }
+
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(201, 162, 75, 0.3), rgba(156, 116, 44, 0.14));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--gold-bright);
+  }
+
+  .nav-icon { font-size: 1.06rem; width: 22px; text-align: center; flex-shrink: 0; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    display: none;
+  }
+
+  .nav-badge.visible { display: inline-block; }
+
+  #main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  #event-banner {
+    background: linear-gradient(90deg, var(--wood-mid), var(--olive), var(--wood-mid));
+    color: #fff;
+    padding: 7px 16px;
+    font-size: 0.83rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px solid var(--gold);
+    flex-shrink: 0;
+  }
+
+  #event-banner.active { display: flex; }
+  #event-banner.negative { background: linear-gradient(90deg, #4a1818, #7a2626, #4a1818); }
+
+  #content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 40px;
+  }
+
+  .tab-panel {
+    display: none;
+    max-width: 1180px;
+    margin: 0 auto;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .tab-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==========================================================================
+     COMPONENTES REUTILIZABLES
+     ========================================================================== */
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 9px;
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  .section-header h2 {
+    font-size: 1.38rem;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    font-family: var(--font-serif);
+  }
+
+  .buy-mode-bar {
+    display: flex;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .buy-mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .buy-mode-btn.active {
+    background: var(--wood-mid);
+    color: var(--gold-bright);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 13px;
+    box-shadow: var(--shadow-soft);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .card.affordable {
+    border-color: var(--gold);
+    box-shadow: 0 4px 16px rgba(201, 162, 75, 0.22);
+  }
+
+  .card:hover { border-color: var(--gold-bright); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+
+  .btn {
+    background: linear-gradient(180deg, var(--olive-light), var(--olive));
+    color: #fff;
+    border: 1px solid rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.18);
+  }
+
+  .btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.45); }
+  .btn-gold { background: linear-gradient(180deg, var(--gold-bright), var(--bronze)); color: #1f140a; border-color: var(--bronze); }
+  .btn-wood { background: linear-gradient(180deg, var(--wood-light), var(--wood-dark)); color: var(--gold-bright); border-color: var(--gold); }
+  .btn-danger { background: linear-gradient(180deg, #b33b3b, #7d2222); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 0.77rem; }
+
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: var(--bg-inset);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+  }
+  .pill-gold { background: rgba(201, 162, 75, 0.22); color: var(--bronze); border-color: var(--gold); }
+  .pill-olive { background: rgba(74, 93, 63, 0.2); color: var(--olive); border-color: var(--olive); }
+  .pill-danger { background: rgba(143, 45, 45, 0.18); color: var(--crimson); border-color: var(--crimson); }
+
+  /* ==========================================================================
+     ESCENARIO PANORÁMICO EN VIVO + PLANTA DE ALGODÓN + COMBO METER
+     ========================================================================== */
+  .harvest-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .field-stage {
+    position: relative;
+    border-radius: 14px;
+    border: 2px solid var(--gold);
+    overflow: hidden;
+    min-height: 430px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-wood);
+    cursor: pointer;
+    background: #3d3121;
+  }
+
+  #scene-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .stage-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 4;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stage-badge {
+    background: rgba(22, 14, 9, 0.76);
+    color: var(--gold-bright);
+    border: 1px solid rgba(201, 162, 75, 0.6);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    backdrop-filter: blur(2px);
+  }
+
+  #cotton-plant-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 3;
+    transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.3, 1.35);
+    outline: none;
+    position: relative;
+  }
+
+  #cotton-plant-btn.clicked {
+    transform: scale(1.06, 0.89) rotate(-1.5deg);
+  }
+
+  #cotton-plant-btn.aura-active #cotton-svg {
+    filter: drop-shadow(0 0 22px rgba(255, 216, 89, 0.85)) drop-shadow(0 10px 14px rgba(0,0,0,0.4));
+  }
+
+  #cotton-svg {
+    width: 245px;
+    height: 245px;
+    filter: drop-shadow(0 12px 16px rgba(0,0,0,0.4));
+    transition: filter 0.3s ease;
+  }
+
+  /* Medidor de Racha de Clics (Combo Meter) */
+  .combo-box {
+    position: absolute;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+    z-index: 4;
+    background: rgba(20, 13, 9, 0.78);
+    border: 1px solid rgba(201, 162, 75, 0.55);
+    border-radius: 10px;
+    padding: 6px 12px;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 0.78rem;
+  }
+
+  .combo-bar-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.16);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .combo-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #627a54, #ebd07a, #ff7b29);
+    transition: width 0.1s linear;
+  }
+
+  .float-num {
+    position: absolute;
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: #fff;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+    pointer-events: none;
+    z-index: 12;
+    animation: floatUp 0.9s ease-out forwards;
+  }
+
+  .float-num.crit {
+    color: #ffe066;
+    font-size: 1.35rem;
+    text-shadow: 0 2px 10px rgba(143, 45, 45, 0.98);
+  }
+
+  .float-num.coin {
+    color: #ffe066;
+    font-size: 1.15rem;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+    20% { transform: translate(-50%, -18px) scale(1.12); }
+    100% { opacity: 0; transform: translate(-50%, -80px) scale(0.95); }
+  }
+
+  .cotton-puff {
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    background: radial-gradient(circle, #ffffff 35%, #e8e2d5 100%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 10;
+    animation: puffFly 0.7s ease-out forwards;
+  }
+
+  @keyframes puffFly {
+    0% { opacity: 0.95; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+  }
+
+  .rank-card {
+    background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-inset) 100%);
+    border: 2px solid var(--gold);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 11px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 7px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--olive), var(--gold));
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  /* ==========================================================================
+     TARJETAS DE ENTIDADES, HITOS Y FILTROS
+     ========================================================================== */
+  .entity-card { display: flex; flex-direction: column; justify-content: space-between; gap: 9px; }
+  .entity-top { display: flex; gap: 11px; align-items: flex-start; }
+  .entity-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--wood-mid); border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem; flex-shrink: 0;
+  }
+  .entity-info { flex: 1; min-width: 0; }
+  .entity-title-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .entity-title { font-family: var(--font-display); font-weight: 700; font-size: 0.96rem; }
+  .entity-count {
+    font-size: 0.9rem; font-weight: 800; color: var(--bronze);
+    background: var(--bg-inset); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border-color);
+  }
+  .entity-desc { font-size: 0.79rem; color: var(--text-muted); margin-top: 3px; line-height: 1.35; }
+  .entity-stats { display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.74rem; }
+  .entity-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-top: 7px; border-top: 1px dashed var(--border-color);
+  }
+
+  .milestone-wrap {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .milestone-track {
+    width: 100%; height: 6px; background: var(--bg-inset); border-radius: 4px; overflow: hidden;
+  }
+  .milestone-fill {
+    height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  }
+
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+  .filter-btn {
+    background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+    padding: 5px 11px; border-radius: 20px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+  }
+  .filter-btn.active { background: var(--wood-mid); color: var(--gold-bright); border-color: var(--gold); }
+
+  /* ==========================================================================
+     OBJETO FLOTANTE CLICABLE + MODAL DE 3 CARTAS (ROGUELITE)
+     ========================================================================== */
+  #floating-bonus {
+    position: fixed;
+    z-index: 190;
+    display: none;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: bobFloat 1.8s ease-in-out infinite;
+    filter: drop-shadow(0 0 18px rgba(255, 215, 70, 0.95));
+  }
+
+  #floating-bonus.visible { display: flex; }
+
+  @keyframes bobFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-10px) scale(1.06); }
+  }
+
+  .fb-orb {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff7d6, #e5b742 60%, #8f6118 100%);
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    position: relative;
+    box-shadow: 0 0 24px rgba(255, 215, 70, 0.9);
+  }
+
+  .fb-label {
+    background: rgba(26, 16, 10, 0.92);
+    color: #ffe066;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 2px 9px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .fb-timer-bar {
+    width: 66px;
+    height: 5px;
+    background: rgba(0,0,0,0.55);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .fb-timer-fill {
+    height: 100%;
+    background: #ffe066;
+    width: 100%;
+  }
+
+  /* Modal de 3 Cartas */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .choice-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .choice-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+  }
+
+  .choice-card.r-comun { border-color: #9aa3ad; }
+  .choice-card.r-rara { border-color: #3b82f6; box-shadow: 0 0 14px rgba(59,130,246,0.22); }
+  .choice-card.r-epica { border-color: #a855f7; box-shadow: 0 0 16px rgba(168,85,247,0.3); }
+  .choice-card.r-legendaria {
+    border-color: #f59e0b;
+    background: linear-gradient(180deg, rgba(245,158,11,0.16), var(--bg-card));
+    box-shadow: 0 0 22px rgba(245,158,11,0.45);
+  }
+
+  .choice-icon { font-size: 2.3rem; }
+  .choice-rarity {
+    font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .r-comun .choice-rarity { background: #e2e8f0; color: #334155; }
+  .r-rara .choice-rarity { background: #dbeafe; color: #1d4ed8; }
+  .r-epica .choice-rarity { background: #f3e8ff; color: #7e22ce; }
+  .r-legendaria .choice-rarity { background: #fef3c7; color: #b45309; }
+
+  /* ==========================================================================
+     PESTAÑA RANKING GLOBAL (PODIO + TABLA)
+     ========================================================================== */
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+    align-items: end;
+  }
+
+  .podium-card {
+    text-align: center;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-card);
+  }
+
+  .podium-card.p1 { border-color: #f59e0b; background: linear-gradient(180deg, rgba(245,158,11,0.18), var(--bg-card)); transform: translateY(-6px); }
+  .podium-card.p2 { border-color: #94a3b8; }
+  .podium-card.p3 { border-color: #b45309; }
+
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  .ranking-table th, .ranking-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: left;
+  }
+
+  .ranking-table th {
+    background: var(--bg-inset);
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    color: var(--bronze);
+  }
+
+  /* ==========================================================================
+     MERCADO, TECNOLOGÍA, LOGROS, TOASTS, MODALES
+     ========================================================================== */
+  .market-canvas-wrap {
+    background: var(--bg-card); border: 2px solid var(--border-color);
+    border-radius: 12px; padding: 12px; margin-bottom: 14px;
+  }
+  #market-chart { width: 100%; height: 210px; display: block; border-radius: 6px; }
+
+  .tech-era { margin-bottom: 16px; }
+  .tech-era-title {
+    font-family: var(--font-display); font-size: 1rem; color: var(--bronze);
+    margin-bottom: 8px; padding-left: 8px; border-left: 4px solid var(--gold);
+  }
+  .tech-node.purchased { border-color: var(--olive); background: rgba(74, 93, 63, 0.1); }
+
+  .ach-card { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
+  .ach-card.locked { opacity: 0.55; filter: grayscale(0.7); }
+  .ach-card.unlocked { border-color: var(--gold); }
+
+  .timeline-list { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
+  .timeline-item {
+    display: flex; gap: 12px; padding: 8px 11px; background: var(--bg-inset);
+    border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; font-size: 0.83rem;
+  }
+  .timeline-year { font-family: var(--font-display); font-weight: 800; color: var(--bronze); min-width: 44px; }
+
+  #toast-container {
+    position: fixed; bottom: 16px; right: 16px; display: flex; flex-direction: column;
+    gap: 8px; z-index: 220; max-width: 340px; pointer-events: none;
+  }
+  .toast {
+    background: linear-gradient(135deg, var(--wood-mid), var(--wood-dark));
+    color: var(--text-light); border: 2px solid var(--gold); border-radius: 10px;
+    padding: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    animation: toastIn 0.28s ease, toastOut 0.4s ease 4s forwards; pointer-events: auto;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(35px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+
+  #tooltip {
+    position: fixed; background: rgba(24, 15, 10, 0.96); color: #f7eedc;
+    border: 1px solid var(--gold); border-radius: 8px; padding: 8px 11px;
+    font-size: 0.77rem; max-width: 260px; line-height: 1.4; z-index: 300;
+    pointer-events: none; display: none; box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(12, 8, 5, 0.76); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; z-index: 260; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--bg-card); border: 2px solid var(--gold); border-radius: 14px;
+    max-width: 680px; width: 100%; padding: 20px 22px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.58); color: var(--text-main);
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-title {
+    font-family: var(--font-display); font-size: 1.25rem; color: var(--bronze);
+    margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+
+  textarea.save-box, input.text-input {
+    width: 100%; background: var(--bg-inset); color: var(--text-main);
+    border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem;
+  }
+  textarea.save-box { height: 80px; font-family: monospace; font-size: 0.74rem; resize: none; }
+
+  @media (max-width: 1050px) {
+    .hud-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .harvest-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 740px) {
+    #workspace { flex-direction: column; }
+    #sidebar {
+      width: 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden;
+      border-right: none; border-bottom: 2px solid var(--bronze); padding: 5px; gap: 5px;
+    }
+    .brand-plate { display: none; }
+    .nav-btn {
+      flex-direction: column; gap: 2px; padding: 6px 9px; font-size: 0.7rem;
+      white-space: nowrap; text-align: center; min-width: 68px;
+    }
+    .nav-btn.active { box-shadow: inset 0 -3px 0 var(--gold-bright); }
+    .nav-badge { position: absolute; top: 2px; right: 3px; font-size: 0.6rem; padding: 0 4px; }
+    .hud-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .hud-stat { min-height: 38px; padding: 4px 6px; }
+    .hud-value { font-size: 0.83rem; }
+    .choices-grid, .podium-grid { grid-template-columns: 1fr; }
+    .field-stage { min-height: 340px; }
+    #cotton-svg { width: 190px; height: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- BARRA SUPERIOR PERSISTENTE (HUD + CRONÓMETRO SPEEDRUN) -->
+  <header id="top-hud">
+    <div class="hud-grid">
+      <div class="hud-stat" data-tooltip="Capital líquido disponible para comprar tierras, trabajadores, edificios y mejoras.">
+        <span class="hud-label">Dinero <span id="hud-income-rate">+$0/s</span></span>
+        <span class="hud-value" id="hud-money">$0</span>
+      </div>
+      <div class="hud-stat" data-tooltip="Algodón almacenado actualmente en tus sacos, graneros y almacenes.">
+        <span class="hud-label">Algodón <span id="hud-storage-pct">0%</span></span>
+        <span class="hud-value" id="hud-cotton">0 / 150 lb</span>
+        <div class="hud-mini-bar"><div class="hud-mini-fill" id="hud-storage-bar"></div></div>
+      </div>
+      <div class="hud-stat" data-tooltip="Libras de algodón producidas automáticamente cada segundo.">
+        <span class="hud-label">Algodón / seg</span>
+        <span class="hud-value" id="hud-cps">0 lb/s</span>
+      </div>
+      <div class="hud-stat" data-tooltip="Libras de algodón recolectadas con cada clic manual en la planta.">
+        <span class="hud-label">Algodón / clic</span>
+        <span class="hud-value" id="hud-cpc">1 lb</span>
+      </div>
+      <div class="hud-stat" data-tooltip="Patrimonio total acumulado: dinero, algodón y valor de tu imperio.">
+        <span class="hud-label">Patrimonio</span>
+        <span class="hud-value" id="hud-networth">$0</span>
+      </div>
+      <div class="hud-stat" data-tooltip="Tu rango histórico actual. Llega a Rango 10 para registrar tu tiempo oficial.">
+        <span class="hud-label">Rango <span id="hud-rank-num">1/10</span></span>
+        <span class="hud-value" id="hud-rank-name">Esclavo recolector</span>
+        <div class="hud-mini-bar"><div class="hud-mini-fill" id="hud-rank-bar"></div></div>
+      </div>
+      <div class="hud-stat" data-tooltip="Año histórico en curso y clima actual en la plantación.">
+        <span class="hud-label">Año <span id="hud-day-icon">☀️</span></span>
+        <span class="hud-value" id="hud-year">1820 · Despejado</span>
+      </div>
+      <div class="hud-stat timer-stat" data-tooltip="Cronómetro oficial de Speedrun para alcanzar el Rango 10 (Emperador del algodón).">
+        <span class="hud-label">⏱️ Speedrun <span id="hud-run-cat">Puro</span></span>
+        <span class="hud-value" id="hud-timer">00:00:00.0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE MEJORAS TEMPORALES ACTIVAS (BUFFS HUD) -->
+  <div id="buffs-hud"></div>
+
+  <div id="workspace">
+    <!-- BARRA LATERAL (12 SECCIONES INCLUYENDO RANKING) -->
+    <nav id="sidebar">
+      <div class="brand-plate">
+        <h1>Algodón</h1>
+        <span>De esclavo a magnate</span>
+      </div>
+      <button class="nav-btn active" data-tab="recoleccion"><span class="nav-icon">🌿</span><span>Recolección</span><span class="nav-badge" id="badge-recoleccion"></span></button>
+      <button class="nav-btn" data-tab="trabajadores"><span class="nav-icon">👥</span><span>Trabajadores</span><span class="nav-badge" id="badge-trabajadores"></span></button>
+      <button class="nav-btn" data-tab="plantaciones"><span class="nav-icon">🌾</span><span>Plantaciones</span><span class="nav-badge" id="badge-plantaciones"></span></button>
+      <button class="nav-btn" data-tab="mejoras"><span class="nav-icon">⚒️</span><span>Mejoras</span><span class="nav-badge" id="badge-mejoras"></span></button>
+      <button class="nav-btn" data-tab="mercado"><span class="nav-icon">⚖️</span><span>Mercado</span><span class="nav-badge" id="badge-mercado"></span></button>
+      <button class="nav-btn" data-tab="industria"><span class="nav-icon">🏭</span><span>Industria</span><span class="nav-badge" id="badge-industria"></span></button>
+      <button class="nav-btn" data-tab="tecnologia"><span class="nav-icon">⚙️</span><span>Tecnología</span><span class="nav-badge" id="badge-tecnologia"></span></button>
+      <button class="nav-btn" data-tab="ranking"><span class="nav-icon">🥇</span><span>Ranking</span><span class="nav-badge" id="badge-ranking"></span></button>
+      <button class="nav-btn" data-tab="estadisticas"><span class="nav-icon">📜</span><span>Estadísticas</span></button>
+      <button class="nav-btn" data-tab="logros"><span class="nav-icon">🏆</span><span>Logros</span><span class="nav-badge" id="badge-logros"></span></button>
+      <button class="nav-btn" data-tab="legado"><span class="nav-icon">👑</span><span>Legado</span><span class="nav-badge" id="badge-legado"></span></button>
+      <button class="nav-btn" data-tab="configuracion"><span class="nav-icon">🔧</span><span>Configuración</span></button>
+    </nav>
+
+    <main id="main-area">
+      <!-- BANNER DE EVENTO ACTIVO -->
+      <div id="event-banner">
+        <div><strong id="event-banner-title">Evento</strong>: <span id="event-banner-desc"></span></div>
+        <span class="pill pill-gold" id="event-banner-timer">30s</span>
+      </div>
+
+      <div id="content-scroll">
+
+        <!-- 1. RECOLECCIÓN -->
+        <section id="tab-recoleccion" class="tab-panel active">
+          <div class="harvest-layout">
+            <div class="field-stage" id="field-stage">
+              <canvas id="scene-canvas"></canvas>
+              <div class="stage-hud-top">
+                <span class="stage-badge" id="stage-time-label">☀️ Día · 1820</span>
+                <span class="stage-badge" id="stage-crit-label">Crítico: 6% (x3)</span>
+              </div>
+              <button id="cotton-plant-btn" aria-label="Recolectar algodón">
+                <svg id="cotton-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                  <ellipse cx="120" cy="214" rx="68" ry="12" fill="rgba(0,0,0,0.34)"/>
+                  <path d="M120 212 C118 165 120 120 120 65" stroke="#4a3823" stroke-width="8" stroke-linecap="round" fill="none"/>
+                  <path d="M120 168 C95 152 75 135 60 112" stroke="#4a3823" stroke-width="6" stroke-linecap="round" fill="none"/>
+                  <path d="M120 156 C148 140 168 122 182 102" stroke="#4a3823" stroke-width="6" stroke-linecap="round" fill="none"/>
+                  <path d="M120 118 C95 102 80 86 72 68" stroke="#4a3823" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M120 112 C145 96 162 82 170 64" stroke="#4a3823" stroke-width="5" stroke-linecap="round" fill="none"/>
+                  <path d="M118 175 C85 170 62 185 52 162 C72 150 96 155 118 175Z" fill="#4a5d3f" stroke="#2d3b26" stroke-width="2"/>
+                  <path d="M122 165 C155 160 178 175 190 152 C170 140 144 145 122 165Z" fill="#556b48" stroke="#2d3b26" stroke-width="2"/>
+                  <path d="M118 128 C88 125 65 132 56 112 C76 105 98 112 118 128Z" fill="#5d754f" stroke="#2d3b26" stroke-width="2"/>
+                  <path d="M122 122 C152 118 175 125 186 106 C166 98 142 105 122 122Z" fill="#4a5d3f" stroke="#2d3b26" stroke-width="2"/>
+                  <g id="boll-1">
+                    <path d="M105 64 L120 78 L135 64 L120 55 Z" fill="#5c462b"/>
+                    <circle cx="111" cy="54" r="14" fill="#fbf9f2" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="129" cy="54" r="14" fill="#ffffff" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="120" cy="43" r="15" fill="#fffdf8" stroke="#d9d0be" stroke-width="1.5"/>
+                  </g>
+                  <g id="boll-2">
+                    <path d="M46 112 L62 122 L72 106 Z" fill="#5c462b"/>
+                    <circle cx="52" cy="103" r="13" fill="#fffdf8" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="67" cy="99" r="12" fill="#f7f3e8" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="59" cy="91" r="13" fill="#ffffff" stroke="#d9d0be" stroke-width="1.5"/>
+                  </g>
+                  <g id="boll-3">
+                    <path d="M168 102 L182 114 L194 98 Z" fill="#5c462b"/>
+                    <circle cx="175" cy="92" r="13" fill="#ffffff" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="190" cy="95" r="12" fill="#f7f3e8" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="183" cy="83" r="13" fill="#fffdf8" stroke="#d9d0be" stroke-width="1.5"/>
+                  </g>
+                  <g id="boll-4" style="display:none">
+                    <circle cx="66" cy="64" r="12" fill="#ffffff" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="79" cy="60" r="11" fill="#f7f3e8" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="72" cy="52" r="12" fill="#fffdf8" stroke="#d9d0be" stroke-width="1.5"/>
+                  </g>
+                  <g id="boll-5" style="display:none">
+                    <circle cx="163" cy="60" r="12" fill="#ffffff" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="176" cy="63" r="11" fill="#f7f3e8" stroke="#d9d0be" stroke-width="1.5"/>
+                    <circle cx="170" cy="51" r="12" fill="#fffdf8" stroke="#d9d0be" stroke-width="1.5"/>
+                  </g>
+                </svg>
+              </button>
+              <div class="combo-box">
+                <span>🔥 Ritmo: <strong id="combo-mult-label">x1,00</strong></span>
+                <div class="combo-bar-track"><div class="combo-bar-fill" id="combo-bar-fill"></div></div>
+                <span style="font-size:0.72rem; opacity:0.85;">Máx x3,0</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:13px;">
+              <div class="card rank-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="pill pill-gold" id="rec-rank-pill">Rango 1 de 10</span>
+                  <span style="font-size:0.77rem; color:var(--text-muted);" id="rec-rank-bonus">Bono: +0%</span>
+                </div>
+                <h3 style="margin-top:6px; font-size:1.22rem;" id="rec-rank-title">Esclavo recolector</h3>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px; line-height:1.4;" id="rec-rank-desc"></p>
+                <div class="progress-track"><div class="progress-fill" id="rec-rank-progress"></div></div>
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:10px;">
+                  <span id="rec-rank-req-label">Siguiente: Trabajador emancipado</span>
+                  <strong id="rec-rank-req-val">$20</strong>
+                </div>
+                <button class="btn btn-gold" id="btn-rank-up" style="width:100%;" disabled>Ascender de Rango</button>
+              </div>
+
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <h4 style="font-size:1.05rem;">⚖️ Venta Rápida</h4>
+                  <span class="pill pill-olive" id="quick-price-pill">$0,28 / lb</span>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+                  Almacén: <strong id="quick-storage-text">0 / 150 lb</strong>.
+                </p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btn-quick-sell-50" style="flex:1;">Vender 50%</button>
+                  <button class="btn btn-gold btn-sm" id="btn-quick-sell-all" style="flex:1.4;">Vender Todo (<span id="quick-sell-val">$0</span>)</button>
+                </div>
+              </div>
+
+              <div class="card" style="font-size:0.81rem;">
+                <h4 style="margin-bottom:6px; font-size:1rem;">📊 Eficiencia y Multiplicadores</h4>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                  <div>Global: <strong id="eff-global">x1,00</strong></div>
+                  <div>Logros: <strong id="eff-ach">+0%</strong></div>
+                  <div>Legado: <strong id="eff-leg">+0%</strong></div>
+                  <div>Reputación: <strong id="eff-rep">100%</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TRABAJADORES -->
+        <section id="tab-trabajadores" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>👥 Gestión Laboral</h2>
+              <div class="section-sub">Administra salarios, supervisores y dirige la transición hacia el trabajo libre y mecanizado.</div>
+            </div>
+            <div class="buy-mode-bar" data-buymode-group></div>
+          </div>
+          <div class="card" id="emancipation-card" style="margin-bottom:14px; border-left:4px solid var(--gold);">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+              <div style="flex:1; min-width:240px;">
+                <h3 style="font-size:1.02rem;">🕊️ Emancipación y Transición Laboral</h3>
+                <p style="font-size:0.81rem; color:var(--text-muted); margin-top:4px; line-height:1.4;">
+                  La esclavitud en el siglo XIX fue un sistema histórico de explotación coercitiva. Puedes optar desde el principio por trabajo 100% asalariado o declarar tu <strong>Plantación Libre</strong> para obtener un +15% permanente en el precio internacional.
+                </p>
+              </div>
+              <button class="btn btn-gold" id="btn-voluntary-emancipate">Declarar Plantación Libre (+15% Precio)</button>
+            </div>
+          </div>
+          <div class="grid-2" id="workers-list"></div>
+        </section>
+
+        <!-- 3. PLANTACIONES -->
+        <section id="tab-plantaciones" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>🌾 Plantaciones y Tierras</h2>
+              <div class="section-sub">Al alcanzar 10, 25, 50, 100 y 200 unidades de cualquier edificio, su producción se duplica (x2) automáticamente.</div>
+            </div>
+            <div class="buy-mode-bar" data-buymode-group></div>
+          </div>
+          <div class="grid-2" id="plantations-list"></div>
+        </section>
+
+        <!-- 4. MEJORAS -->
+        <section id="tab-mejoras" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>⚒️ Mejoras y Desarrollo</h2>
+              <div class="section-sub">66 mejoras históricas en 9 categorías económicas y técnicas.</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="pill pill-gold" id="upgrades-counter">0 / 66 adquiridas</span>
+              <button class="btn btn-sm btn-wood" id="btn-toggle-bought-upg">Mostrar compradas</button>
+            </div>
+          </div>
+          <div class="filter-bar" id="upgrade-filters"></div>
+          <div class="grid-3" id="upgrades-list"></div>
+        </section>
+
+        <!-- 5. MERCADO -->
+        <section id="tab-mercado" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>⚖️ Lonja y Mercado del Algodón</h2>
+              <div class="section-sub">Los precios fluctúan en tiempo real según oferta, demanda internacional, clima y eventos históricos.</div>
+            </div>
+            <span class="pill pill-gold" id="market-trend-pill">Lonja Abierta</span>
+          </div>
+          <div class="market-canvas-wrap"><canvas id="market-chart"></canvas></div>
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="margin-bottom:8px;">📊 Indicadores</h3>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.83rem;">
+                <div>Precio base: <strong id="mkt-base-price">$0,28</strong></div>
+                <div>Precio neto / lb: <strong id="mkt-net-price" style="color:var(--olive);">$0,28</strong></div>
+                <div>Demanda: <strong id="mkt-demand">Normal</strong></div>
+                <div>Coste logístico: <strong id="mkt-logistics">10%</strong></div>
+                <div>Clima: <strong id="mkt-weather">Despejado</strong></div>
+                <div>Presión oferta: <strong id="mkt-pressure">0%</strong></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin-bottom:8px;">💰 Operaciones de Venta</h3>
+              <p style="font-size:0.81rem; color:var(--text-muted); margin-bottom:10px;">
+                Disponible: <strong id="mkt-avail-cotton">0 lb</strong> (Valor: <strong id="mkt-avail-value">$0</strong>)
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <button class="btn btn-sm" id="btn-sell-10" style="flex:1;">Vender 10%</button>
+                <button class="btn btn-sm" id="btn-sell-50" style="flex:1;">Vender 50%</button>
+                <button class="btn btn-gold btn-sm" id="btn-sell-100" style="flex:1.4;">Vender Todo</button>
+              </div>
+              <div style="padding-top:8px; border-top:1px dashed var(--border-color); font-size:0.81rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="chk-autosell"> <strong>Auto-venta</strong>
+                </label>
+                <select id="sel-autosell-pct" style="padding:3px 6px; border-radius:6px; background:var(--bg-inset); color:var(--text-main); border:1px solid var(--border-color);">
+                  <option value="0.9">Al 90%</option>
+                  <option value="0.75">Al 75%</option>
+                  <option value="0.5">Al 50%</option>
+                </select>
+                <span class="pill" id="autosell-status">Bloqueado</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INDUSTRIA -->
+        <section id="tab-industria" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>🏭 Industria, Transporte y Comercio</h2>
+              <div class="section-sub">Desmotadoras, molinos, ferrocarriles, fábricas textiles y puertos comerciales con hitos x2.</div>
+            </div>
+            <div class="buy-mode-bar" data-buymode-group></div>
+          </div>
+          <div class="grid-2" id="industry-list"></div>
+        </section>
+
+        <!-- 7. TECNOLOGÍA -->
+        <section id="tab-tecnologia" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>⚙️ Árbol Tecnológico (4 Eras)</h2>
+              <div class="section-sub">Desbloquea los grandes avances industriales del siglo XIX.</div>
+            </div>
+            <span class="pill pill-gold" id="tech-progress-pill">0 / 16 investigadas</span>
+          </div>
+          <div id="tech-tree-container"></div>
+        </section>
+
+        <!-- 8. RANKING ONLINE GLOBAL DE SPEEDRUN -->
+        <section id="tab-ranking" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>🥇 Ranking Global de Speedrun</h2>
+              <div class="section-sub">Compite por el mejor tiempo real en alcanzar el Rango 10 (Emperador del algodón).</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <span class="pill pill-olive" id="ranking-conn-pill">🌐 Conectando...</span>
+              <button class="btn btn-sm btn-wood" id="btn-edit-name">✏️ Apodo: <span id="player-name-label">Magnate</span></button>
+              <button class="btn btn-sm btn-gold" id="btn-refresh-ranking">🔄 Actualizar</button>
+            </div>
+          </div>
+
+          <!-- Tiempos parciales (Splits) de la partida actual -->
+          <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; font-size:0.83rem;">
+              <div><strong>Splits de tu partida actual:</strong></div>
+              <div>Emancipación (R2): <strong id="split-r2">--:--</strong></div>
+              <div>Plantación (R6): <strong id="split-r6">--:--</strong></div>
+              <div>Emperador (R10): <strong id="split-r10">--:--</strong></div>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <button class="filter-btn active" data-rk-cat="puro">Sin Legado — Puro (Any%)</button>
+            <button class="filter-btn" data-rk-cat="legado">Con Legado — NG+</button>
+            <button class="filter-btn" data-rk-cat="mine">Mis Mejores Tiempos</button>
+          </div>
+
+          <!-- Podio Top 3 -->
+          <div class="podium-grid" id="ranking-podium"></div>
+
+          <!-- Tabla Global -->
+          <div class="card" style="overflow-x:auto; padding:0;">
+            <table class="ranking-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Jugador</th>
+                  <th>Tiempo Oficial</th>
+                  <th>Modo</th>
+                  <th>Patrimonio</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 9. ESTADÍSTICAS -->
+        <section id="tab-estadisticas" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>📜 Libro Contable y Cronología</h2>
+              <div class="section-sub">Registro histórico y financiero de tu imperio.</div>
+            </div>
+          </div>
+          <div class="grid-3" id="stats-grid" style="margin-bottom:16px;"></div>
+          <div class="card">
+            <h3 style="margin-bottom:10px;">🗓️ Cronología Histórica</h3>
+            <div class="timeline-list" id="timeline-list"></div>
+          </div>
+        </section>
+
+        <!-- 10. LOGROS -->
+        <section id="tab-logros" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>🏆 Logros Históricos</h2>
+              <div class="section-sub">Cada logro otorga un <strong>+1% permanente</strong> a toda tu producción.</div>
+            </div>
+            <span class="pill pill-gold" id="ach-counter">0 / 108 (+0%)</span>
+          </div>
+          <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" id="ach-progress-bar"></div></div>
+          <div class="filter-bar">
+            <button class="filter-btn active" data-ach-filter="all">Todos</button>
+            <button class="filter-btn" data-ach-filter="unlocked">Desbloqueados</button>
+            <button class="filter-btn" data-ach-filter="locked">Bloqueados</button>
+          </div>
+          <div class="grid-3" id="achievements-list"></div>
+        </section>
+
+        <!-- 11. LEGADO -->
+        <section id="tab-legado" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>👑 Sistema de Legado (Prestigio)</h2>
+              <div class="section-sub">Consolida tu fortuna para reiniciar con Puntos de Legado permanentes (categoría NG+).</div>
+            </div>
+            <span class="pill pill-gold" id="legacy-points-pill">0 Puntos de Legado</span>
+          </div>
+          <div class="card rank-card" style="margin-bottom:16px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+              <div style="flex:1; min-width:260px;">
+                <h3>Consolidar Legado Familiar</h3>
+                <p style="font-size:0.83rem; color:var(--text-muted); margin-top:4px; line-height:1.45;">
+                  Al alcanzar al menos <strong>$500 Mil</strong> de patrimonio en esta partida, puedes reiniciar para ganar <strong>Puntos de Legado (PL)</strong> permanentes y acelerar futuras partidas.
+                </p>
+                <div style="margin-top:8px; font-size:0.9rem;">
+                  Puntos a recibir: <strong id="legacy-pending-val" style="color:var(--bronze); font-size:1.1rem;">0 PL</strong>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px; min-width:210px;">
+                <select id="sel-scenario" style="padding:7px; border-radius:8px; background:var(--bg-card); color:var(--text-main); border:1px solid var(--gold); font-size:0.82rem;">
+                  <option value="classic">1820: Recolector clásico</option>
+                </select>
+                <button class="btn btn-gold" id="btn-prestige" disabled>Consolidar Legado</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2" id="legacy-shop-list"></div>
+        </section>
+
+        <!-- 12. CONFIGURACIÓN -->
+        <section id="tab-configuracion" class="tab-panel">
+          <div class="section-header">
+            <div>
+              <h2>🔧 Configuración y Guardado</h2>
+              <div class="section-sub">Audio, temas visuales, progreso sin conexión y copias de seguridad.</div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card" style="display:flex; flex-direction:column; gap:11px;">
+              <h3>🎨 Audio y Apariencia</h3>
+              <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span>Efectos de sonido</span><input type="checkbox" id="cfg-sfx" checked></label>
+              <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span>Música ambiental histórica</span><input type="checkbox" id="cfg-music"></label>
+              <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span>Modo Oscuro rápido</span><input type="checkbox" id="cfg-dark"></label>
+              <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;"><span>Ciclo visual Día/Noche</span><input type="checkbox" id="cfg-daynight" checked></label>
+              <div>
+                <div style="font-size:0.84rem; margin-bottom:4px;">Tema Visual:</div>
+                <select id="cfg-theme" style="width:100%; padding:7px; border-radius:8px; background:var(--bg-inset); color:var(--text-main); border:1px solid var(--border-color);"></select>
+              </div>
+              <div>
+                <div style="font-size:0.84rem; margin-bottom:4px;">Límite sin conexión:</div>
+                <select id="cfg-offline-cap" style="width:100%; padding:7px; border-radius:8px; background:var(--bg-inset); color:var(--text-main); border:1px solid var(--border-color);">
+                  <option value="7200">2 horas</option>
+                  <option value="28800" selected>8 horas</option>
+                  <option value="86400">24 horas</option>
+                </select>
+              </div>
+              <button class="btn btn-wood btn-sm" id="btn-replay-tutorial">📖 Ver Tutorial</button>
+            </div>
+            <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+              <h3>💾 Guardado y Respaldo</h3>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="btn-manual-save" style="flex:1;">Guardar ahora</button>
+                <button class="btn btn-gold btn-sm" id="btn-export-save" style="flex:1;">Exportar Base64</button>
+              </div>
+              <textarea class="save-box" id="save-io-box" placeholder="Pega aquí tu código Base64 para importar..."></textarea>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-wood btn-sm" id="btn-import-save" style="flex:1;">Importar</button>
+                <button class="btn btn-danger btn-sm" id="btn-hard-reset" style="flex:1;">Reiniciar todo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- OBJETO FLOTANTE CLICABLE (OPORTUNIDAD HISTÓRICA) -->
+<div id="floating-bonus" title="¡Haz clic para elegir 1 de 3 mejoras temporales!">
+  <div class="fb-orb" id="fb-orb-icon">✨</div>
+  <div class="fb-label" id="fb-orb-name">Bala Dorada</div>
+  <div class="fb-timer-bar"><div class="fb-timer-fill" id="fb-timer-fill"></div></div>
+</div>
+
+<div id="toast-container"></div>
+<div id="tooltip"></div>
+
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal-box">
+    <h3 class="modal-title" id="modal-title">Título</h3>
+    <div id="modal-body" style="font-size:0.88rem; line-height:1.5;"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+/* ==========================================================================
+   1. MÓDULO FIREBASE PARA RANKING ONLINE GLOBAL (CON RESPALDO LOCAL)
+   ========================================================================== */
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'algodon-magnate-global';
+let db = null;
+let fbUser = null;
+let onlineScores = [];
+let firebaseReady = false;
+
+const HISTORICAL_GHOSTS = [
+  { name: 'Eli Whitney', timeMs: 1185000, category: 'puro', worth: 3.1e9, date: '1824', isAI: true },
+  { name: 'Barón de Natchez', timeMs: 1540000, category: 'puro', worth: 2.7e9, date: '1842', isAI: true },
+  { name: 'Duque de Liverpool', timeMs: 2120000, category: 'puro', worth: 2.6e9, date: '1858', isAI: true },
+  { name: 'Magnate del Vapor', timeMs: 540000, category: 'legado', worth: 8.5e9, date: '1872', isAI: true },
+  { name: 'Emperatriz Textil', timeMs: 790000, category: 'legado', worth: 5.2e9, date: '1885', isAI: true }
+];
+
+async function initFirebaseRanking() {
+  const pill = document.getElementById('ranking-conn-pill');
+  try {
+    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+      throw new Error('Modo local');
+    }
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      const cred = await signInWithCustomToken(auth, __initial_auth_token);
+      fbUser = cred.user;
+    } else {
+      const cred = await signInAnonymously(auth);
+      fbUser = cred.user;
+    }
+    if (!fbUser) return;
+    firebaseReady = true;
+    if (pill) pill.textContent = '🌐 Online Global';
+
+    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'speedrun_leaderboard');
+    onSnapshot(colRef, (snap) => {
+      onlineScores = [];
+      snap.forEach(d => onlineScores.push({ id: d.id, ...d.data(), isAI: false }));
+      if (currentTab === 'ranking') renderRanking();
+    }, () => {
+      if (pill) pill.textContent = '💾 Modo Local';
+    });
+  } catch (e) {
+    firebaseReady = false;
+    if (pill) pill.textContent = '💾 Ranking Local + IA';
+  }
+}
+
+async function submitScoreToRanking(entry) {
+  // Guardar siempre en respaldo local
+  const localKey = 'algodon_local_ranking_v1';
+  let localList = [];
+  try { localList = JSON.parse(localStorage.getItem(localKey) || '[]'); } catch (e) {}
+  localList.push(entry);
+  try { localStorage.setItem(localKey, JSON.stringify(localList)); } catch (e) {}
+
+  if (firebaseReady && db && fbUser) {
+    try {
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'speedrun_leaderboard');
+      await addDoc(colRef, { ...entry, uid: fbUser.uid });
+      showToast('🥇 ¡Marca publicada!', 'Tu tiempo ya figura en el Ranking Global Online.');
+      return;
+    } catch (e) {}
+  }
+  showToast('🥇 ¡Marca guardada!', 'Tu tiempo ha sido registrado en el Ranking Local.');
+}
+
+/* ==========================================================================
+   2. FORMATEO EN ESPAÑOL Y CRONÓMETRO
+   ========================================================================== */
+const SUFFIXES = [
+  { val: 1e24, s: 'Cuatrillón', p: 'Cuatrillones' },
+  { val: 1e21, s: 'Mil trillones', p: 'Mil trillones' },
+  { val: 1e18, s: 'Trillón', p: 'Trillones' },
+  { val: 1e15, s: 'Mil billones', p: 'Mil billones' },
+  { val: 1e12, s: 'Billón', p: 'Billones' },
+  { val: 1e9,  s: 'Mil millones', p: 'Mil millones' },
+  { val: 1e6,  s: 'Millón', p: 'Millones' },
+  { val: 1e3,  s: 'Mil', p: 'Mil' }
+];
+
+function fmt(n, decimals = 2) {
+  if (!isFinite(n) || isNaN(n)) return '0';
+  const sign = n < 0 ? '-' : '';
+  const abs = Math.abs(n);
+  if (abs < 1000) {
+    if (abs < 10 && decimals > 0 && Math.abs(abs - Math.round(abs)) > 0.001) {
+      return sign + abs.toFixed(decimals).replace('.', ',');
+    }
+    return sign + Math.floor(abs).toLocaleString('es-ES');
+  }
+  for (const sf of SUFFIXES) {
+    if (abs >= sf.val) {
+      const scaled = abs / sf.val;
+      return sign + scaled.toFixed(2).replace('.', ',') + ' ' + (scaled >= 1.995 ? sf.p : sf.s);
+    }
+  }
+  return sign + abs.toExponential(2).replace('.', ',');
+}
+
+function fmtMoney(n) {
+  if (Math.abs(n) < 100 && Math.abs(n - Math.round(n)) > 0.005) {
+    return '$' + n.toFixed(2).replace('.', ',');
+  }
+  return '$' + fmt(n, 2);
+}
+
+function fmtTime(ms) {
+  const totalDec = Math.floor(ms / 100);
+  const dec = totalDec % 10;
+  const totalSec = Math.floor(totalDec / 10);
+  const sec = totalSec % 60;
+  const min = Math.floor(totalSec / 60) % 60;
+  const hr = Math.floor(totalSec / 3600);
+  const pad = v => String(v).padStart(2, '0');
+  return `${pad(hr)}:${pad(min)}:${pad(sec)}.${dec}`;
+}
+
+/* ==========================================================================
+   3. MOTOR DE AUDIO PROCEDURAL (WEB AUDIO API)
+   ========================================================================== */
+const AudioEngine = {
+  ctx: null, musicTimer: null, musicStep: 0,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  play(type) {
+    if (!state.settings.sfx) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const tone = (freq, endFreq, dur, wave = 'triangle', vol = 0.08, delay = 0) => {
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = wave;
+        o.frequency.setValueAtTime(freq, now + delay);
+        if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+        g.gain.setValueAtTime(vol, now + delay);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + delay + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now + delay); o.stop(now + delay + dur + 0.02);
+      };
+      if (type === 'click') tone(330 + Math.random() * 65, 150, 0.07, 'triangle', 0.07);
+      else if (type === 'crit') tone(540, 920, 0.14, 'sine', 0.1);
+      else if (type === 'sell') { tone(980, 1100, 0.07, 'sine', 0.08, 0); tone(1320, 1500, 0.12, 'sine', 0.08, 0.05); }
+      else if (type === 'buy') tone(240, 360, 0.09, 'square', 0.045);
+      else if (type === 'chime') { tone(880, 880, 0.18, 'sine', 0.08, 0); tone(1318, 1318, 0.25, 'sine', 0.08, 0.1); }
+      else if (type === 'fanfare' || type === 'rank') {
+        [440, 554, 659, 880].forEach((f, i) => tone(f, f, 0.24, 'triangle', 0.09, i * 0.075));
+      } else if (type === 'ach') {
+        [523, 659, 784].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.08, i * 0.07));
+      }
+    } catch (e) {}
+  },
+  toggleMusic(on) {
+    if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+    if (!on) return;
+    const scale = [220, 261.63, 293.66, 329.63, 392.00, 440, 392.00, 329.63];
+    this.musicTimer = setInterval(() => {
+      if (!state.settings.music) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(scale[this.musicStep++ % scale.length], now);
+        g.gain.setValueAtTime(0.025, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + 0.95);
+      } catch (e) {}
+    }, 950);
+  }
+};
+
+/* ==========================================================================
+   4. DATOS BALANCEADOS PARA SPEEDRUN ÁGIL (15–30 MIN) Y PROGRESIÓN ADICTIVA
+   ========================================================================== */
+const RANKS = [
+  { id: 0, name: 'Esclavo recolector', reqMoney: 0, reqWorth: 0, reqCotton: 0, bonus: 0,
+    desc: 'Comienzas sin tierras ni libertad. Recolecta algodón y ahorra tus primeros jornales para comprar tu Carta de Emancipación.' },
+  { id: 1, name: 'Trabajador emancipado', reqMoney: 20, reqWorth: 0, reqCotton: 35, bonus: 0.20,
+    desc: 'Has logrado tu emancipación. Trabajas por cuenta propia y desbloqueas tus primeras Parcelas.' },
+  { id: 2, name: 'Jornalero', reqMoney: 0, reqWorth: 140, reqCotton: 0, bonus: 0.40,
+    desc: 'Tu habilidad te permite ampliar almacenes y negociar mejores precios en la lonja.' },
+  { id: 3, name: 'Pequeño agricultor', reqMoney: 0, reqWorth: 950, reqCotton: 0, bonus: 0.65,
+    desc: 'Desbloqueas Campos de cultivo y Trabajadores agrícolas asalariados.' },
+  { id: 4, name: 'Propietario de tierras', reqMoney: 0, reqWorth: 8500, reqCotton: 0, bonus: 1.00,
+    desc: 'Desbloqueas Pequeñas granjas, Graneros y Sistemas de riego.' },
+  { id: 5, name: 'Dueño de una plantación', reqMoney: 0, reqWorth: 65000, reqCotton: 0, bonus: 1.50,
+    desc: 'Desbloqueas Plantaciones completas y el panel íntegro de Gestión Laboral y Transición.' },
+  { id: 6, name: 'Terrateniente', reqMoney: 0, reqWorth: 650000, reqCotton: 0, bonus: 2.40,
+    desc: 'Desbloqueas Desmotadoras de algodón, Molinos y Tecnología de vapor.' },
+  { id: 7, name: 'Magnate del algodón', reqMoney: 0, reqWorth: 9e6, reqCotton: 0, bonus: 3.80,
+    desc: 'Desbloqueas Ferrocarriles, Puertos comerciales y el Legado familiar.' },
+  { id: 8, name: 'Empresario textil', reqMoney: 0, reqWorth: 140e6, reqCotton: 0, bonus: 6.50,
+    desc: 'Desbloqueas Fábricas textiles a gran escala y Mansiones señoriales.' },
+  { id: 9, name: 'Emperador del algodón', reqMoney: 0, reqWorth: 2.5e9, reqCotton: 0, bonus: 12.0,
+    desc: '¡Has completado el imperio algodonero del siglo XIX! Tu tiempo oficial queda registrado en el Ranking Mundial.' }
+];
+
+const MILESTONES = [10, 25, 50, 100, 200];
+
+const BUILDINGS = [
+  { id: 'parcela', tab: 'plantaciones', name: 'Parcelas de algodón', icon: '🌱', baseCost: 15, growth: 1.13, cps: 1.2, storage: 60, minRank: 1,
+    desc: 'Pequeñas tierras cultivables con producción constante.' },
+  { id: 'campo', tab: 'plantaciones', name: 'Campos de cultivo', icon: '🌾', baseCost: 180, growth: 1.14, cps: 9, storage: 180, minRank: 3,
+    desc: 'Extensos terrenos arados con surcos regulares de alta densidad.' },
+  { id: 'granja', tab: 'plantaciones', name: 'Pequeñas granjas', icon: '🏡', baseCost: 1900, growth: 1.14, cps: 60, storage: 700, minRank: 4,
+    desc: 'Explotaciones agrícolas completas con cobertizos y cuadras.' },
+  { id: 'plantacion', tab: 'plantaciones', name: 'Plantaciones', icon: '🏛️', baseCost: 26000, growth: 1.14, cps: 460, storage: 3500, minRank: 5,
+    desc: 'Grandes haciendas algodoneras de escala regional.' },
+  { id: 'almacen', tab: 'plantaciones', name: 'Almacenes', icon: '📦', baseCost: 75, growth: 1.18, cps: 0, storage: 750, minRank: 2,
+    desc: 'Amplían generosamente tu capacidad para esperar precios altos.' },
+  { id: 'granero', tab: 'plantaciones', name: 'Graneros', icon: '🏚️', baseCost: 1400, growth: 1.17, cps: 16, storage: 4500, minRank: 4,
+    desc: 'Conservan la fibra seca y reducen pérdidas logísticas.' },
+  { id: 'riego', tab: 'plantaciones', name: 'Sistemas de riego', icon: '💧', baseCost: 5200, growth: 1.18, cps: 40, storage: 0, agriMult: 0.10, minRank: 4,
+    desc: '+10% producción agrícola por nivel y escudo frente a sequías.' },
+  { id: 'desmotadora', tab: 'industria', name: 'Desmotadoras de algodón', icon: '⚙️', baseCost: 110000, growth: 1.15, cps: 1600, priceBonus: 0.025, minRank: 6,
+    desc: 'Separan semillas velozmente: +2,5% valor de venta cada una.' },
+  { id: 'molino', tab: 'industria', name: 'Molinos', icon: '🌀', baseCost: 900000, growth: 1.15, cps: 7500, cashPerSec: 3200, minRank: 6,
+    desc: 'Hilan algodón generando ingresos directos constantes ($/s).' },
+  { id: 'ferrocarril', tab: 'industria', name: 'Ferrocarriles', icon: '🚂', baseCost: 6.5e6, growth: 1.15, cps: 18000, logiRed: 0.015, priceBonus: 0.035, minRank: 7,
+    desc: 'Trenes de vapor en tu paisaje: reducen logística y +3,5% precio.' },
+  { id: 'puerto', tab: 'industria', name: 'Puertos comerciales', icon: '⚓', baseCost: 55e6, growth: 1.16, cps: 95000, globalMult: 0.07, minRank: 7,
+    desc: 'Rutas transatlánticas hacia Liverpool (+7% producción global).' },
+  { id: 'fabrica', tab: 'industria', name: 'Fábricas textiles', icon: '🏭', baseCost: 28e6, growth: 1.15, cps: 32000, cashPerSec: 85000, minRank: 8,
+    desc: 'Manufactura textil masiva con enormes beneficios directos ($/s).' },
+  { id: 'mansion', tab: 'industria', name: 'Mansiones', icon: '🏰', baseCost: 220e6, growth: 1.20, cps: 0, legacyBonus: 0.06, globalMult: 0.06, minRank: 8,
+    desc: 'Aparece en tu horizonte: +6% Legado y +6% eficiencia global.' },
+  { id: 'banco', tab: 'industria', name: 'Banco Algodonero', icon: '🏦', baseCost: 3.5e6, growth: 1.20, cps: 0, cashPerSec: 40000, globalMult: 0.12, minRank: 3, legacyReq: 'leg_bank',
+    desc: 'Exclusivo de Legado: intereses compuestos y +12% global.' },
+  { id: 'instituto', tab: 'industria', name: 'Instituto Agronómico', icon: '🎓', baseCost: 18e6, growth: 1.22, cps: 55000, agriMult: 0.25, minRank: 4, legacyReq: 'leg_inst',
+    desc: 'Exclusivo de Legado: investigación botánica (+25% agrícola).' }
+];
+
+const WORKERS = [
+  { id: 'asalariado', name: 'Trabajadores agrícolas asalariados', icon: '👨‍🌾', baseCost: 95, growth: 1.14, cps: 5, upkeep: 0.2, minRank: 3,
+    desc: 'Personal contratado con salario justo. Producción estable y excelente reputación.' },
+  { id: 'experimentado', name: 'Recolectores experimentados', icon: '🧺', baseCost: 780, growth: 1.15, cps: 26, upkeep: 1.1, critBonus: 0.005, minRank: 4,
+    desc: 'Expertos en fibra larga: +0,5% probabilidad de cosecha crítica.' },
+  { id: 'esclavizado', name: 'Mano de obra esclavizada', icon: '⛓️', baseCost: 520, growth: 1.15, cps: 20, upkeep: 0.25, repPenalty: 0.015, minRank: 5, historicalSlavery: true,
+    desc: 'Sistema histórico coercitivo (solo antes de 1865). Penaliza reputación y puede ser emancipado en cualquier momento.' },
+  { id: 'supervisor', name: 'Supervisores agrícolas', icon: '📋', baseCost: 9500, growth: 1.18, cps: 45, upkeep: 10, workerMult: 0.07, minRank: 5,
+    desc: 'Coordinan cuadrillas: +7% producción de todos los trabajadores.' },
+  { id: 'operador', name: 'Operadores de maquinaria', icon: '🔧', baseCost: 85000, growth: 1.18, cps: 260, upkeep: 70, indMult: 0.09, minRank: 6,
+    desc: 'Especialistas en vapor y desmotadoras: +9% rendimiento industrial.' },
+  { id: 'fabril', name: 'Obreros fabriles', icon: '🧵', baseCost: 1.8e6, growth: 1.17, cps: 2200, cashPerSec: 7500, upkeep: 650, minRank: 7,
+    desc: 'Operan telares e hilanderías generando gran valor directo.' },
+  { id: 'administrador', name: 'Administradores de plantación', icon: '🎩', baseCost: 12e6, growth: 1.20, cps: 0, upkeep: 2000, upkeepRed: 0.04, globalMult: 0.06, minRank: 7,
+    desc: 'Optimizan finanzas: -4% mantenimiento y +6% producción global.' }
+];
+
+const UPGRADE_CATS = ['Herramientas','Agricultura','Producción','Transporte','Comercio','Automatización','Tecnología','Industria','Gestión empresarial'];
+const UPGRADES = [
+  // Herramientas (8)
+  { id:'u_h1', cat:'Herramientas', name:'Cesta de recolección', icon:'🧺', cost:8, type:'cpc', val:1.5, desc:'+1,5 lb de algodón por clic.' },
+  { id:'u_h2', cat:'Herramientas', name:'Guantes de trabajo', icon:'🧤', cost:35, type:'cpcMult', val:1.6, desc:'Multiplica por x1,6 el algodón por clic.' },
+  { id:'u_h3', cat:'Herramientas', name:'Navaja de poda', icon:'🔪', cost:130, type:'cpc', val:5, desc:'+5 lb de algodón por clic.' },
+  { id:'u_h4', cat:'Herramientas', name:'Saco de arpillera reforzado', icon:'🎒', cost:320, type:'storageMult', val:1.6, desc:'+60% capacidad de almacenamiento total.' },
+  { id:'u_h5', cat:'Herramientas', name:'Herramientas agrícolas mejoradas', icon:'⚒️', cost:1200, type:'cpcMult', val:2, desc:'Duplica el algodón por clic.' },
+  { id:'u_h6', cat:'Herramientas', name:'Rastrillo de acero', icon:'🔱', cost:6500, type:'cpcFromCps', val:0.03, desc:'Cada clic añade un 3% de tu ApS.' },
+  { id:'u_h7', cat:'Herramientas', name:'Cuchilla de fibra rápida', icon:'✂️', cost:48000, type:'critChance', val:0.06, desc:'+6% probabilidad de cosecha crítica.' },
+  { id:'u_h8', cat:'Herramientas', name:'Prensadora manual', icon:'🗜️', cost:280000, type:'cpcFromCps', val:0.05, desc:'Cada clic añade un 5% adicional de tu ApS.' },
+  // Agricultura (8)
+  { id:'u_a1', cat:'Agricultura', name:'Semillas de fibra larga', icon:'🌱', cost:75, type:'bldMult', target:'parcela', val:2, desc:'Duplica las Parcelas de algodón.' },
+  { id:'u_a2', cat:'Agricultura', name:'Rotación de cultivos', icon:'🔄', cost:680, type:'bldMult', target:'campo', val:2, desc:'Duplica los Campos de cultivo.' },
+  { id:'u_a3', cat:'Agricultura', name:'Arado de hierro', icon:'🚜', cost:2400, type:'agriGlobal', val:1.4, desc:'+40% a toda la producción agrícola.', techEra:1 },
+  { id:'u_a4', cat:'Agricultura', name:'Compostaje orgánico', icon:'🍂', cost:11000, type:'bldMult', target:'granja', val:2, desc:'Duplica las Pequeñas granjas.' },
+  { id:'u_a5', cat:'Agricultura', name:'Sistema de riego avanzado', icon:'💧', cost:36000, type:'bldMult', target:'riego', val:2.2, desc:'x2,2 eficacia de los Sistemas de riego.', techEra:2 },
+  { id:'u_a6', cat:'Agricultura', name:'Drenaje de pantanos', icon:'🏞️', cost:160000, type:'bldMult', target:'plantacion', val:2, desc:'Duplica las Plantaciones.' },
+  { id:'u_a7', cat:'Agricultura', name:'Selección botánica', icon:'🌿', cost:1.2e6, type:'agriGlobal', val:1.5, desc:'+50% a toda la producción agrícola.' },
+  { id:'u_a8', cat:'Agricultura', name:'Abono de guano importado', icon:'⚓', cost:12e6, type:'agriGlobal', val:1.8, desc:'+80% a toda la producción agrícola.' },
+  // Producción (7)
+  { id:'u_p1', cat:'Producción', name:'Recolección matutina', icon:'🌅', cost:95, type:'globalMult', val:1.25, desc:'+25% producción global.' },
+  { id:'u_p2', cat:'Producción', name:'Empaquetado en balas', icon:'📦', cost:850, type:'storageMult', val:2, desc:'Duplica la capacidad de almacenamiento.' },
+  { id:'u_p3', cat:'Producción', name:'Clasificación por blancura', icon:'✨', cost:5200, type:'priceMult', val:1.18, desc:'+18% precio de venta.' },
+  { id:'u_p4', cat:'Producción', name:'Turnos organizados', icon:'⏱️', cost:24000, type:'workerGlobal', val:1.45, desc:'+45% producción de trabajadores.' },
+  { id:'u_p5', cat:'Producción', name:'Prensas hidráulicas', icon:'⚙️', cost:220000, type:'storageMult', val:2.5, desc:'x2,5 capacidad de almacenamiento.', techEra:2 },
+  { id:'u_p6', cat:'Producción', name:'Cosecha crítica perfeccionada', icon:'⭐', cost:1.8e6, type:'critMult', val:2, desc:'Duplica el multiplicador crítico.' },
+  { id:'u_p7', cat:'Producción', name:'Control de merma', icon:'📏', cost:16e6, type:'globalMult', val:1.5, desc:'+50% producción global.' },
+  // Transporte (7)
+  { id:'u_tr1', cat:'Transporte', name:'Carretas de mulas', icon:'🐴', cost:260, type:'logiRed', val:0.02, desc:'-2% coste logístico.' },
+  { id:'u_tr2', cat:'Transporte', name:'Caminos afirmados', icon:'🛤️', cost:2100, type:'globalMult', val:1.25, desc:'+25% producción global.' },
+  { id:'u_tr3', cat:'Transporte', name:'Barcazas fluviales', icon:'🛶', cost:15000, type:'logiRed', val:0.02, desc:'-2% coste logístico adicional.' },
+  { id:'u_tr4', cat:'Transporte', name:'Barcos de vapor del Misisipi', icon:'🚢', cost:110000, type:'priceMult', val:1.22, desc:'+22% precio de venta fluvial.', techEra:2 },
+  { id:'u_tr5', cat:'Transporte', name:'Transporte ferroviario', icon:'🚂', cost:11e6, type:'bldMult', target:'ferrocarril', val:2, desc:'Duplica los Ferrocarriles.', techEra:3 },
+  { id:'u_tr6', cat:'Transporte', name:'Doble vía férrea', icon:'🛤️', cost:85e6, type:'priceMult', val:1.25, desc:'+25% precio de venta.' },
+  { id:'u_tr7', cat:'Transporte', name:'Flota mercante transatlántica', icon:'⛵', cost:480e6, type:'bldMult', target:'puerto', val:2.2, desc:'x2,2 Puertos comerciales.' },
+  // Comercio (7)
+  { id:'u_c1', cat:'Comercio', name:'Mercaderes locales', icon:'🤝', cost:160, type:'priceMult', val:1.15, desc:'+15% precio de venta.' },
+  { id:'u_c2', cat:'Comercio', name:'Corredores de algodón', icon:'📜', cost:3600, type:'priceMult', val:1.18, desc:'+18% precio de venta.' },
+  { id:'u_c3', cat:'Comercio', name:'Contratos a futuros', icon:'📈', cost:42000, type:'priceMult', val:1.2, desc:'+20% precio de venta.' },
+  { id:'u_c4', cat:'Comercio', name:'Agentes en Liverpool', icon:'🇬🇧', cost:550000, type:'priceMult', val:1.25, desc:'+25% precio de exportación.' },
+  { id:'u_c5', cat:'Comercio', name:'Cámara de comercio', icon:'🏛️', cost:8e6, type:'globalMult', val:1.4, desc:'+40% producción global.' },
+  { id:'u_c6', cat:'Comercio', name:'Arbitraje internacional', icon:'⚖️', cost:120e6, type:'priceMult', val:1.3, desc:'+30% precio de venta.' },
+  { id:'u_c7', cat:'Comercio', name:'Monopolio exportador', icon:'👑', cost:900e6, type:'globalMult', val:2, desc:'Duplica toda la producción.' },
+  // Automatización (6)
+  { id:'u_au1', cat:'Automatización', name:'Venta automática inteligente', icon:'🤖', cost:1500, type:'unlockAutoSell', val:1, desc:'Desbloquea auto-venta en Mercado.', techEra:1 },
+  { id:'u_au2', cat:'Automatización', name:'Compuertas de riego automáticas', icon:'🚰', cost:65000, type:'agriGlobal', val:1.4, desc:'+40% producción agrícola.', techEra:2 },
+  { id:'u_au3', cat:'Automatización', name:'Clasificadora mecánica', icon:'⚙️', cost:700000, type:'globalMult', val:1.35, desc:'+35% producción global.', techEra:3 },
+  { id:'u_au4', cat:'Automatización', name:'Cosechadora de tracción', icon:'🚜', cost:12e6, type:'autoClick', val:6, desc:'6 clics automáticos por segundo.', techEra:3 },
+  { id:'u_au5', cat:'Automatización', name:'Contabilidad automatizada', icon:'📒', cost:95e6, type:'upkeepRed', val:0.3, desc:'-30% costes de mantenimiento.' },
+  { id:'u_au6', cat:'Automatización', name:'Producción industrial automatizada', icon:'🏭', cost:650e6, type:'indGlobal', val:2.2, desc:'x2,2 producción industrial.', techEra:4 },
+  // Tecnología (8)
+  { id:'u_te1', cat:'Tecnología', name:'Desmotadora perfeccionada', icon:'⚙️', cost:140000, type:'bldMult', target:'desmotadora', val:2, desc:'Duplica las Desmotadoras.', techEra:1 },
+  { id:'u_te2', cat:'Tecnología', name:'Maquinaria de vapor', icon:'💨', cost:820000, type:'indGlobal', val:1.5, desc:'+50% producción industrial.', techEra:2 },
+  { id:'u_te3', cat:'Tecnología', name:'Telégrafo comercial', icon:'⚡', cost:4.8e6, type:'priceMult', val:1.22, desc:'+22% precio de venta.', techEra:3 },
+  { id:'u_te4', cat:'Tecnología', name:'Telar mecánico', icon:'🧵', cost:32e6, type:'bldMult', target:'fabrica', val:2, desc:'Duplica las Fábricas textiles.', techEra:3 },
+  { id:'u_te5', cat:'Tecnología', name:'Turbinas hidráulicas', icon:'🌊', cost:140e6, type:'bldMult', target:'molino', val:2.5, desc:'x2,5 rendimiento de Molinos.', techEra:4 },
+  { id:'u_te6', cat:'Tecnología', name:'Motores de alta presión', icon:'🔥', cost:450e6, type:'globalMult', val:1.6, desc:'+60% producción global.', techEra:4 },
+  { id:'u_te7', cat:'Tecnología', name:'Electrificación industrial', icon:'💡', cost:1.2e9, type:'globalMult', val:2.2, desc:'x2,2 producción total.', techEra:4 },
+  { id:'u_te8', cat:'Tecnología', name:'Ingeniería agrícola moderna', icon:'📐', cost:2.2e9, type:'globalMult', val:2.5, desc:'x2,5 eficiencia del imperio.' },
+  // Industria (7)
+  { id:'u_i1', cat:'Industria', name:'Hilandería mecanizada', icon:'🧶', cost:1.6e6, type:'bldMult', target:'molino', val:2, desc:'Duplica los Molinos.' },
+  { id:'u_i2', cat:'Industria', name:'Tintes sintéticos', icon:'🎨', cost:42e6, type:'indGlobal', val:1.45, desc:'+45% industria.' },
+  { id:'u_i3', cat:'Industria', name:'Telares de alta velocidad', icon:'⚡', cost:160e6, type:'bldMult', target:'fabrica', val:2, desc:'Duplica las Fábricas textiles.' },
+  { id:'u_i4', cat:'Industria', name:'Integración vertical', icon:'🏗️', cost:420e6, type:'globalMult', val:1.5, desc:'+50% producción global.' },
+  { id:'u_i5', cat:'Industria', name:'Aceite de semilla de algodón', icon:'🧴', cost:850e6, type:'cashMult', val:1.7, desc:'+70% ingresos directos ($/s).' },
+  { id:'u_i6', cat:'Industria', name:'Complejo textil integrado', icon:'🏭', cost:1.6e9, type:'indGlobal', val:2, desc:'Duplica toda la industria.' },
+  { id:'u_i7', cat:'Industria', name:'Siderurgia auxiliar', icon:'⚒️', cost:2.8e9, type:'globalMult', val:2, desc:'Duplica producción global.' },
+  // Gestión empresarial (8)
+  { id:'u_g1', cat:'Gestión empresarial', name:'Contabilidad de doble partida', icon:'📖', cost:500, type:'globalMult', val:1.2, desc:'+20% producción global.', techEra:1 },
+  { id:'u_g2', cat:'Gestión empresarial', name:'Contratos laborales justos', icon:'✍️', cost:7200, type:'workerGlobal', val:1.4, desc:'+40% producción de trabajadores.' },
+  { id:'u_g3', cat:'Gestión empresarial', name:'Escuelas de oficios', icon:'🎓', cost:95000, type:'workerGlobal', val:1.5, desc:'+50% eficiencia laboral.' },
+  { id:'u_g4', cat:'Gestión empresarial', name:'Seguro agrícola', icon:'🛡️', cost:1.1e6, type:'eventShield', val:0.4, desc:'-40% penalizaciones climáticas.' },
+  { id:'u_g5', cat:'Gestión empresarial', name:'Financiación bancaria', icon:'🏦', cost:20e6, type:'globalMult', val:1.45, desc:'+45% producción global.' },
+  { id:'u_g6', cat:'Gestión empresarial', name:'Corporación algodonera', icon:'🏢', cost:190e6, type:'cashMult', val:1.6, desc:'+60% ingresos directos.' },
+  { id:'u_g7', cat:'Gestión empresarial', name:'Holding textil global', icon:'🌍', cost:1.1e9, type:'globalMult', val:1.8, desc:'+80% producción global.' },
+  { id:'u_g8', cat:'Gestión empresarial', name:'Fundación Filantrópica', icon:'🕊️', cost:2e9, type:'legacyMult', val:0.25, desc:'+25% Puntos de Legado.' }
+];
+
+/* ==========================================================================
+   5. POOL DE 15 MEJORAS TEMPORALES (OBJETOS FLOTANTES CLICABLES)
+   ========================================================================== */
+const FLOATING_TYPES = [
+  { name: 'Bala de Algodón Dorada', icon: '🧶' },
+  { name: 'Telegrama de la Lonja', icon: '📜' },
+  { name: 'Barco de Vapor Express', icon: '🚢' },
+  { name: 'Sello del Gobernador', icon: '🎖️' },
+  { name: 'Cofre Ferroviario', icon: '🚂' }
+];
+
+const TEMP_BUFFS_POOL = [
+  { id:'tb_1', name:'Frenesí de Recolección', rarity:'comun', icon:'🔥', dur:30, short:'x6 Clic', desc:'x6 algodón por clic durante 30 s.', clickMult:6 },
+  { id:'tb_2', name:'Viento a Favor', rarity:'comun', icon:'🍃', dur:45, short:'x2,5 ApS', desc:'x2,5 producción por segundo durante 45 s.', prodMult:2.5 },
+  { id:'tb_3', name:'Demanda Urgente', rarity:'comun', icon:'⚖️', dur:35, short:'x2 Precio', desc:'Precio del algodón en lonja x2 durante 35 s.', priceMult:2 },
+  { id:'tb_4', name:'Manos Incansables', rarity:'rara', icon:'⭐', dur:25, short:'100% Crít x5', desc:'100% probabilidad de crítico (x5) durante 25 s.', forceCrit:5 },
+  { id:'tb_5', name:'Fiebre del Oro Blanco', rarity:'rara', icon:'🌾', dur:40, short:'x4 ApS', desc:'x4 producción por segundo durante 40 s.', prodMult:4 },
+  { id:'tb_6', name:'Subvención Estatal', rarity:'rara', icon:'🏛️', dur:35, short:'-35% Costes', desc:'35% de descuento en edificios y trabajadores durante 35 s.', discount:0.35 },
+  { id:'tb_7', name:'Vapor a Toda Máquina', rarity:'rara', icon:'⚙️', dur:45, short:'x5 Industria', desc:'Edificios industriales producen x5 durante 45 s.', indMult:5 },
+  { id:'tb_8', name:'Lluvia Fértil', rarity:'rara', icon:'🌧️', dur:30, short:'+180s + x2 ApS', desc:'Cosecha instantánea de 180s + x2 prod/s durante 30 s.', prodMult:2, instantCottonSec:180 },
+  { id:'tb_9', name:'Almacén Imperial', rarity:'epica', icon:'📦', dur:45, short:'x10 Alm +50%', desc:'Capacidad x10 y auto-venta con +50% precio durante 45 s.', storageMult:10, priceMult:1.5, forceAutoSell:true },
+  { id:'tb_10', name:'Boom Bursátil de Liverpool', rarity:'epica', icon:'🇬🇧', dur:30, short:'x3,5 Precio', desc:'Precio del algodón x3,5 durante 30 s.', priceMult:3.5 },
+  { id:'tb_11', name:'Combo Dorado', rarity:'epica', icon:'✨', dur:25, short:'x12 Clic Crít x8', desc:'x12 algodón por clic y críticos x8 durante 25 s.', clickMult:12, forceCrit:8 },
+  { id:'tb_12', name:'Expreso Transcontinental', rarity:'epica', icon:'🚂', dur:35, short:'x6 ApS', desc:'x6 producción por segundo durante 35 s.', prodMult:6 },
+  { id:'tb_13', name:'Cosecha del Siglo', rarity:'legendaria', icon:'👑', dur:30, short:'x8 Todo y Clic', desc:'x8 producción total Y x8 por clic durante 30 s.', prodMult:8, clickMult:8 },
+  { id:'tb_14', name:'Monopolio Absoluto', rarity:'legendaria', icon:'💎', dur:30, short:'x3 Pr x4 ApS -40%', desc:'Precio x3, Producción x4 y 40% descuento durante 30 s.', priceMult:3, prodMult:4, discount:0.4 },
+  { id:'tb_15', name:'Tesoro del Misisipi', rarity:'legendaria', icon:'💰', dur:40, short:'+5m $ + x3 ApS', desc:'Dinero instantáneo de 5 min de ventas + x3 prod/s durante 40 s.', prodMult:3, instantMoneySec:300 }
+];
+
+const HISTORICAL_EVENTS = [
+  { year: 1825, id:'he_1825', title:'Expansión fluvial y barcos de vapor', desc:'+20% precio del algodón durante 60s.', dur:60, priceMult:1.2, prodMult:1 },
+  { year: 1830, id:'he_1830', title:'Revolución industrial textil en Europa', desc:'+35% precio del algodón durante 75s.', dur:75, priceMult:1.35, prodMult:1 },
+  { year: 1837, id:'he_1837', title:'Pánico financiero de 1837', desc:'Crisis bancaria: -20% precio durante 50s.', dur:50, priceMult:0.8, prodMult:1, neg:true },
+  { year: 1846, id:'he_1846', title:'Expansión ferroviaria del Sur', desc:'+30% producción durante 70s.', dur:70, priceMult:1.1, prodMult:1.3 },
+  { year: 1852, id:'he_1852', title:'Tratados comerciales atlánticos', desc:'+25% precio durante 60s.', dur:60, priceMult:1.25, prodMult:1 },
+  { year: 1861, id:'he_1861', title:'Guerra de Secesión', desc:'-25% producción pero +45% precio por escasez durante 75s.', dur:75, priceMult:1.45, prodMult:0.75, neg:true },
+  { year: 1865, id:'he_1865', title:'Abolición de la esclavitud (XIII Enmienda)', desc:'La esclavitud queda abolida. Toda mano de obra pasa a ser libre y la industria gana +25% permanente.', dur:85, priceMult:1.2, prodMult:1.2, abolish:true },
+  { year: 1875, id:'he_1875', title:'Mecanización agrícola avanzada', desc:'+45% producción durante 80s.', dur:80, priceMult:1, prodMult:1.45 },
+  { year: 1888, id:'he_1888', title:'Auge textil internacional', desc:'+50% precio y +35% producción durante 90s.', dur:90, priceMult:1.5, prodMult:1.35 }
+];
+
+const RANDOM_EVENTS = [
+  { title:'Sequía prolongada', desc:'-25% producción, +15% precio.', dur:38, prodMult:0.75, priceMult:1.15, weather:'Seco', neg:true, drought:true },
+  { title:'Tormenta tropical', desc:'Lluvias intensas (-20% producción).', dur:35, prodMult:0.8, priceMult:1.08, weather:'Tormenta', neg:true },
+  { title:'Plaga del gorgojo', desc:'-28% producción, +20% precio.', dur:38, prodMult:0.72, priceMult:1.2, weather:'Plaga', neg:true },
+  { title:'Cosecha extraordinaria', desc:'¡Clima dorado! +55% producción.', dur:45, prodMult:1.55, priceMult:0.96, weather:'Óptimo', neg:false },
+  { title:'Auge de demanda europea', desc:'+40% precio en lonja.', dur:45, prodMult:1, priceMult:1.4, weather:'Despejado', neg:false },
+  { title:'Descubrimiento técnico local', desc:'+35% producción.', dur:45, prodMult:1.35, priceMult:1.1, weather:'Despejado', neg:false }
+];
+
+const LEGACY_SHOP = [
+  { id:'leg_prod', name:'Herencia Productiva', icon:'🌿', baseCost:1, growth:2, max:20, desc:'+25% producción global permanente por nivel.' },
+  { id:'leg_cash', name:'Capital Inicial', icon:'💰', baseCost:2, growth:2.2, max:10, desc:'Fondos iniciales crecientes al comenzar partida.' },
+  { id:'leg_fast', name:'Progresión Acelerada', icon:'⚡', baseCost:2, growth:2.4, max:10, desc:'+50% clic y -5% requisito de rangos por nivel.' },
+  { id:'leg_mkt', name:'Maestría Mercantil', icon:'⚖️', baseCost:3, growth:2.2, max:12, desc:'+15% precio de venta por nivel.' },
+  { id:'leg_bank', name:'Banco Algodonero', icon:'🏦', baseCost:6, growth:1, max:1, desc:'Desbloquea el Banco Algodonero en Industria.' },
+  { id:'leg_inst', name:'Instituto Agronómico', icon:'🎓', baseCost:10, growth:1, max:1, desc:'Desbloquea el Instituto Agronómico en Industria.' },
+  { id:'leg_tech', name:'Tecnología Precursora', icon:'⚙️', baseCost:5, growth:1, max:1, desc:'Empieza con Cesta, Guantes y Auto-venta.' },
+  { id:'leg_auto', name:'Automatización Heredada', icon:'🤖', baseCost:8, growth:2.4, max:5, desc:'+4 clics automáticos/s desde el inicio.' },
+  { id:'leg_resil', name:'Resiliencia Climática', icon:'🛡️', baseCost:4, growth:1, max:1, desc:'Reduce a la mitad las penalizaciones climáticas.' },
+  { id:'leg_scen', name:'Escenarios Iniciales', icon:'🗺️', baseCost:7, growth:1, max:1, desc:'Desbloquea escenarios de 1845 y 1866.' }
+];
+
+const THEMES = [
+  { id:'classic', name:'Pergamino Clásico', reqRank:0 },
+  { id:'dark', name:'Noche de Plantación (Oscuro)', reqRank:0 },
+  { id:'map', name:'Cartografía Antigua (Rango 4)', reqRank:3 },
+  { id:'steam', name:'Hierro y Vapor (Rango 7)', reqRank:6 },
+  { id:'imperial', name:'Oro Imperial (Rango 9 o Legado)', reqRank:8 }
+];
+
+// 108 Logros
+const ACHIEVEMENTS = [];
+(function buildAchievements() {
+  const add = (id, name, desc, check) => ACHIEVEMENTS.push({ id, name, desc, check });
+  [1, 10, 50, 150, 500, 1500, 5000, 15000, 50000, 100000].forEach((n, i) =>
+    add('ac_clk_'+i, `Manos incansables ${i+1}`, `Realiza ${fmt(n,0)} clics.`, s => s.stats.clicks >= n));
+  [1, 10, 50, 200, 1000, 5000].forEach((n, i) =>
+    add('ac_crit_'+i, `Ojo para la fibra ${i+1}`, `Consigue ${fmt(n,0)} críticos.`, s => s.stats.crits >= n));
+  [50, 500, 2500, 15000, 100000, 1e6, 10e6, 100e6, 1e9, 25e9, 500e9, 1e12, 50e12, 1e15].forEach((n, i) =>
+    add('ac_cot_'+i, `Cosecha histórica ${i+1}`, `Produce ${fmt(n,0)} lb de algodón.`, s => s.stats.totalCotton >= n));
+  [25, 250, 1500, 15000, 120000, 1.5e6, 25e6, 250e6, 2.5e9, 25e9, 500e9, 10e12, 500e12, 10e15].forEach((n, i) =>
+    add('ac_wth_'+i, `Fortuna creciente ${i+1}`, `Alcanza ${fmtMoney(n)} de patrimonio.`, s => getNetWorth() >= n));
+  for (let r = 1; r < RANKS.length; r++) {
+    add('ac_rk_'+r, `Rango: ${RANKS[r].name}`, `Asciende a ${RANKS[r].name}.`, s => s.rank >= r);
+  }
+  BUILDINGS.slice(0, 13).forEach(b => {
+    add('ac_b1_'+b.id, `Primeras ${b.name}`, `Posee 1 de ${b.name}.`, s => (s.buildings[b.id]||0) >= 1);
+    add('ac_b25_'+b.id, `Hito 25: ${b.name}`, `Posee 25 de ${b.name}.`, s => (s.buildings[b.id]||0) >= 25);
+  });
+  [1, 10, 50, 150, 500].forEach((n, i) =>
+    add('ac_wk_'+i, `Fuerza laboral ${i+1}`, `Emplea ${n} trabajadores.`, s => totalWorkers() >= n));
+  add('ac_wk_free', 'Trabajo Libre', 'Declara tu Plantación Libre.', s => s.voluntaryEmancipated);
+  add('ac_wk_ab', 'Nueva Era (1865)', 'Vive la Abolición de 1865.', s => s.abolished);
+  add('ac_wk_adm', 'Gestión Moderna', 'Contrata 5 Administradores.', s => (s.workers.administrador||0) >= 5);
+  [1, 5, 15, 30, 50, 65].forEach((n, i) =>
+    add('ac_up_'+i, `Innovador ${i+1}`, `Adquiere ${n} mejoras.`, s => Object.keys(s.upgrades).length >= n));
+  add('ac_te_half', 'Ingeniero del Vapor', 'Investiga 8 tecnologías.', s => countTechs() >= 8);
+  add('ac_te_all', 'Mente Industrial', 'Investiga las 16 tecnologías.', s => countTechs() >= 16);
+  [1, 25, 150, 1000].forEach((n, i) =>
+    add('ac_sl_'+i, `Comerciante ${i+1}`, `Realiza ${n} ventas.`, s => s.stats.sales >= n));
+  add('ac_mk_hi', 'Venta en la Cima', 'Vende cuando el precio base supere $0,38/lb.', s => s.stats.highPriceSale);
+  add('ac_mk_au', 'Comercio Automático', 'Activa la venta automática.', s => s.autoSell.enabled);
+  add('ac_ev_5', 'Superviviente del Siglo XIX', 'Supera 5 eventos.', s => s.stats.eventsSeen >= 5);
+  add('ac_lg_1', 'Primer Legado', 'Consolida tu Legado 1 vez.', s => s.legacy.resets >= 1);
+  add('ac_lg_3', 'Dinastía Algodonera', 'Consolida tu Legado 3 veces.', s => s.legacy.resets >= 3);
+  add('ac_lg_10', 'Herencia Dorada', 'Acumula 10 PL.', s => s.legacy.totalPoints >= 10);
+  add('ac_lg_100', 'Linaje Imperial', 'Acumula 100 PL.', s => s.legacy.totalPoints >= 100);
+  add('ac_lg_bk', 'Banquero del Sur', 'Desbloquea el Banco Algodonero.', s => (s.legacy.upgrades.leg_bank||0) >= 1);
+  add('ac_lg_sc', 'Viajero Histórico', 'Desbloquea Escenarios Iniciales.', s => (s.legacy.upgrades.leg_scen||0) >= 1);
+})();
+
+/* ==========================================================================
+   6. ESTADO DEL JUEGO
+   ========================================================================== */
+const SAVE_KEY = 'algodon_magnate_save_v2';
+
+function createFreshState() {
+  return {
+    playerName: 'Magnate #' + Math.floor(100 + Math.random() * 899),
+    money: 0,
+    cotton: 0,
+    rank: 0,
+    year: 1820,
+    yearProgress: 0,
+    dayTime: 0.25,
+    runTimeMs: 0,
+    runCompleted: false,
+    splits: { r2: null, r6: null, r10: null },
+    buildings: {},
+    workers: {},
+    upgrades: {},
+    achievements: {},
+    voluntaryEmancipated: false,
+    abolished: false,
+    historicalTriggered: {},
+    activeEvent: null,
+    activeBuffs: [], // { id, name, icon, rarity, short, remaining, total, ... }
+    weather: 'Despejado',
+    market: { basePrice: 0.28, history: Array.from({length: 60}, () => 0.28), demand: 1.0, supplyPressure: 0 },
+    autoSell: { enabled: false, threshold: 0.9 },
+    stats: { clicks: 0, crits: 0, totalCotton: 0, runEarned: 0, lifetimeEarned: 0, sales: 0, highPriceSale: false, eventsSeen: 0, playSeconds: 0 },
+    timeline: [{ year: 1820, text: 'Comienzas como esclavo recolector en 1820.' }],
+    legacy: { points: 0, totalPoints: 0, resets: 0, upgrades: {} },
+    settings: { sfx: true, music: false, dark: false, dayNight: true, theme: 'classic', offlineCap: 28800, tutorialDone: false },
+    lastSaveTime: Date.now()
+  };
+}
+
+let state = createFreshState();
+let buyMode = 1;
+let currentTab = 'recoleccion';
+let upgradeFilter = 'Todas';
+let showBoughtUpgrades = false;
+let achFilter = 'all';
+let rankingFilter = 'puro';
+let autoClickAccum = 0;
+let eventCooldown = 40;
+let comboValue = 0; // 0..100 -> x1.0 .. x3.0
+let timerPaused = false;
+
+// Estado del Objeto Flotante Clicable
+let floatingBonus = { active: false, remaining: 0, total: 14, nextIn: 38, type: FLOATING_TYPES[0] };
+
+/* ==========================================================================
+   7. FÓRMULAS ECONÓMICAS, HITOS (MILESTONES) Y BUFFS TEMPORALES
+   ========================================================================== */
+function getBuffMult(prop, mode = 'mult') {
+  if (mode === 'mult') {
+    return state.activeBuffs.reduce((acc, b) => acc * (b[prop] || 1), 1);
+  }
+  if (mode === 'max') {
+    return state.activeBuffs.reduce((acc, b) => Math.max(acc, b[prop] || 0), 0);
+  }
+  return state.activeBuffs.some(b => !!b[prop]);
+}
+
+function getDiscountFactor() {
+  const disc = getBuffMult('discount', 'max');
+  return Math.max(0.4, 1 - disc);
+}
+
+function exactGeoCost(base, growth, owned, count) {
+  const first = base * Math.pow(growth, owned) * getDiscountFactor();
+  return first * (Math.pow(growth, count) - 1) / (growth - 1);
+}
+
+function getMaxAffordable(base, growth, owned, money) {
+  const first = base * Math.pow(growth, owned) * getDiscountFactor();
+  if (money < first) return 0;
+  return Math.max(0, Math.floor(Math.log(1 + (money * (growth - 1)) / first) / Math.log(growth)));
+}
+
+function getBulkCost(base, growth, owned, amount) {
+  if (amount === 'MAX') {
+    const count = Math.max(1, getMaxAffordable(base, growth, owned, state.money));
+    return { count, cost: exactGeoCost(base, growth, owned, count) };
+  }
+  return { count: amount, cost: exactGeoCost(base, growth, owned, amount) };
+}
+
+function getMilestoneInfo(owned) {
+  let mult = 1;
+  let next = null;
+  let prev = 0;
+  for (const m of MILESTONES) {
+    if (owned >= m) { mult *= 2; prev = m; }
+    else { next = m; break; }
+  }
+  return { mult, next, prev };
+}
+
+function totalWorkers() { return Object.values(state.workers).reduce((a, b) => a + b, 0); }
+function countTechs() { return UPGRADES.filter(u => u.techEra && state.upgrades[u.id]).length; }
+function getAchBonus() { return Object.keys(state.achievements).length * 0.01; }
+function getLegacyProdBonus() { return (state.legacy.upgrades.leg_prod || 0) * 0.25; }
+
+function getReputation() {
+  let rep = 1.0;
+  if (state.voluntaryEmancipated) rep += 0.15;
+  if (state.abolished) rep += 0.05;
+  rep -= Math.min(0.25, (state.workers.esclavizado || 0) * 0.015);
+  return Math.max(0.75, rep);
+}
+
+function getGlobalMultiplier() {
+  let mult = 1 + RANKS[state.rank].bonus + getAchBonus() + getLegacyProdBonus();
+  mult *= 1 + (state.buildings.puerto || 0) * 0.07;
+  mult *= 1 + (state.buildings.mansion || 0) * 0.06;
+  mult *= 1 + (state.buildings.banco || 0) * 0.12;
+  mult *= 1 + (state.workers.administrador || 0) * 0.06;
+  for (const u of UPGRADES) {
+    if (state.upgrades[u.id] && u.type === 'globalMult') mult *= u.val;
+  }
+  mult *= getBuffMult('prodMult', 'mult');
+  if (state.activeEvent && state.activeEvent.prodMult !== 1) {
+    let em = state.activeEvent.prodMult;
+    if (em < 1) {
+      let shield = (state.upgrades.u_g4 ? 0.4 : 0) + (state.legacy.upgrades.leg_resil ? 0.5 : 0);
+      if (state.activeEvent.drought) shield += Math.min(0.5, (state.buildings.riego || 0) * 0.05);
+      em = 1 - (1 - em) * (1 - Math.min(0.85, shield));
+    }
+    mult *= em;
+  }
+  return mult;
+}
+
+function getAgriMultiplier() {
+  let mult = 1 + (state.buildings.riego || 0) * 0.10 * (state.upgrades.u_a5 ? 2.2 : 1) + (state.buildings.instituto || 0) * 0.25;
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'agriGlobal') mult *= u.val;
+  return mult;
+}
+
+function getIndMultiplier() {
+  let mult = (1 + (state.workers.operador || 0) * 0.09) * (state.abolished ? 1.25 : 1) * getBuffMult('indMult', 'mult');
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'indGlobal') mult *= u.val;
+  return mult;
+}
+
+function getWorkerMultiplier() {
+  let mult = 1 + (state.workers.supervisor || 0) * 0.07;
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'workerGlobal') mult *= u.val;
+  return mult;
+}
+
+function getBuildingMult(id) {
+  let m = getMilestoneInfo(state.buildings[id] || 0).mult;
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'bldMult' && u.target === id) m *= u.val;
+  return m;
+}
+
+function getCottonPerSec() {
+  let agri = 0, ind = 0, work = 0;
+  for (const b of BUILDINGS) {
+    const c = state.buildings[b.id] || 0;
+    if (!c || !b.cps) continue;
+    const val = c * b.cps * getBuildingMult(b.id);
+    if (b.tab === 'plantaciones') agri += val; else ind += val;
+  }
+  for (const w of WORKERS) {
+    const c = state.workers[w.id] || 0;
+    if (c && w.cps) work += c * w.cps;
+  }
+  return (agri * getAgriMultiplier() + ind * getIndMultiplier() + work * getWorkerMultiplier()) * getGlobalMultiplier();
+}
+
+function getTotalUpkeep() {
+  let up = 0;
+  for (const w of WORKERS) up += (state.workers[w.id] || 0) * w.upkeep;
+  let red = Math.min(0.65, (state.workers.administrador || 0) * 0.04 + (state.upgrades.u_au5 ? 0.3 : 0));
+  return up * (1 - red);
+}
+
+function getCashPerSec() {
+  let raw = 0;
+  for (const b of BUILDINGS) {
+    const c = state.buildings[b.id] || 0;
+    if (c && b.cashPerSec) raw += c * b.cashPerSec * getBuildingMult(b.id);
+  }
+  for (const w of WORKERS) {
+    const c = state.workers[w.id] || 0;
+    if (c && w.cashPerSec) raw += c * w.cashPerSec;
+  }
+  let cm = 1;
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'cashMult') cm *= u.val;
+  const gross = raw * getIndMultiplier() * getGlobalMultiplier() * cm;
+  // Mantenimiento nunca bloquea en negativo si no hay ingresos directos
+  const effectiveUpkeep = Math.min(getTotalUpkeep(), gross * 0.45 + getCottonPerSec() * getNetCottonPrice() * 0.15);
+  return gross - effectiveUpkeep;
+}
+
+function getStorageCapacity() {
+  let cap = 150 + state.rank * 100;
+  for (const b of BUILDINGS) {
+    const c = state.buildings[b.id] || 0;
+    if (c && b.storage) cap += c * b.storage;
+  }
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'storageMult') cap *= u.val;
+  cap *= getBuffMult('storageMult', 'mult');
+  return cap;
+}
+
+function getComboMult() {
+  return 1 + (comboValue / 100) * 2.0; // 1.0 .. 3.0
+}
+
+function getCottonPerClick() {
+  let base = 1.2;
+  let mult = (1 + (state.legacy.upgrades.leg_fast || 0) * 0.5) * getComboMult() * getBuffMult('clickMult', 'mult');
+  let fromCps = 0;
+  for (const u of UPGRADES) {
+    if (!state.upgrades[u.id]) continue;
+    if (u.type === 'cpc') base += u.val;
+    if (u.type === 'cpcMult') mult *= u.val;
+    if (u.type === 'cpcFromCps') fromCps += u.val;
+  }
+  return (base * mult + getCottonPerSec() * fromCps) * getGlobalMultiplier();
+}
+
+function getCritChance() {
+  if (getBuffMult('forceCrit', 'max') > 0) return 1.0;
+  let ch = 0.06 + (state.workers.experimentado || 0) * 0.005 + (state.upgrades.u_h7 ? 0.06 : 0);
+  return Math.min(0.75, ch);
+}
+
+function getCritMult() {
+  const fc = getBuffMult('forceCrit', 'max');
+  const base = state.upgrades.u_p6 ? 6 : 3;
+  return Math.max(base, fc);
+}
+
+function getLogisticsFee() {
+  let fee = 0.10 - (state.buildings.ferrocarril || 0) * 0.015 - Math.min(0.03, (state.buildings.granero || 0) * 0.003);
+  if (state.upgrades.u_tr1) fee -= 0.02;
+  if (state.upgrades.u_tr3) fee -= 0.02;
+  return Math.max(0.01, fee);
+}
+
+function getNetCottonPrice() {
+  let p = state.market.basePrice * state.market.demand * (1 - state.market.supplyPressure);
+  p *= 1 + (state.buildings.desmotadora || 0) * 0.025;
+  p *= 1 + (state.buildings.ferrocarril || 0) * 0.035;
+  p *= 1 + (state.legacy.upgrades.leg_mkt || 0) * 0.15;
+  p *= getReputation() * getBuffMult('priceMult', 'mult');
+  for (const u of UPGRADES) if (state.upgrades[u.id] && u.type === 'priceMult') p *= u.val;
+  if (state.activeEvent && state.activeEvent.priceMult) p *= state.activeEvent.priceMult;
+  return Math.max(0.06, p * (1 - getLogisticsFee()));
+}
+
+function getNetWorth() {
+  return state.money + state.cotton * getNetCottonPrice() + state.stats.runEarned * 0.5;
+}
+
+function getRankReqFactor() {
+  return Math.max(0.5, 1 - (state.legacy.upgrades.leg_fast || 0) * 0.05);
+}
+
+function getPendingLegacyPoints() {
+  const baseWorth = Math.max(getNetWorth(), state.stats.runEarned);
+  if (baseWorth < 500000) return 0;
+  let pts = Math.floor(Math.pow(baseWorth / 500000, 0.42));
+  let bonus = 1 + (state.buildings.mansion || 0) * 0.06 + (state.upgrades.u_g8 ? 0.25 : 0) + (state.rank === 9 ? 0.5 : 0);
+  return Math.floor(pts * bonus);
+}
+
+/* ==========================================================================
+   8. OBJETOS FLOTANTES CLICABLES Y SELECTOR DE 3 CARTAS
+   ========================================================================== */
+function spawnFloatingBonus() {
+  const type = FLOATING_TYPES[Math.floor(Math.random() * FLOATING_TYPES.length)];
+  floatingBonus = { active: true, remaining: 14, total: 14, nextIn: 35 + Math.random() * 30, type };
+  const el = document.getElementById('floating-bonus');
+  document.getElementById('fb-orb-icon').textContent = type.icon;
+  document.getElementById('fb-orb-name').textContent = type.name;
+  el.style.left = (14 + Math.random() * 68) + 'vw';
+  el.style.top = (18 + Math.random() * 58) + 'vh';
+  el.classList.add('visible');
+  AudioEngine.play('chime');
+}
+
+function openBuffChoiceModal() {
+  if (!floatingBonus.active) return;
+  floatingBonus.active = false;
+  document.getElementById('floating-bonus').classList.remove('visible');
+  AudioEngine.play('fanfare');
+  timerPaused = true;
+
+  // Elegir 3 cartas distintas ponderadas por rareza
+  const pool = [...TEMP_BUFFS_POOL];
+  const picks = [];
+  while (picks.length < 3 && pool.length) {
+    const idx = Math.floor(Math.random() * pool.length);
+    picks.push(pool.splice(idx, 1)[0]);
+  }
+
+  const rarLabels = { comun: 'Común', rara: 'Rara', epica: 'Épica', legendaria: 'Legendaria' };
+  const cardsHtml = `<p style="color:var(--text-muted); font-size:0.84rem;">Has capturado <strong>${floatingBonus.type.name}</strong>. Selecciona <strong>1 sola mejora temporal</strong>:</p>
+    <div class="choices-grid">` +
+    picks.map((c, idx) => `
+      <div class="choice-card r-${c.rarity}" data-pick-idx="${idx}">
+        <span class="choice-rarity">${rarLabels[c.rarity]}</span>
+        <div class="choice-icon">${c.icon}</div>
+        <strong style="font-family:var(--font-display); font-size:0.95rem;">${c.name}</strong>
+        <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.35;">${c.desc}</div>
+        <span class="pill pill-gold">⏱️ ${c.dur}s</span>
+      </div>`).join('') + `</div>`;
+
+  openModal('✨ ¡Oportunidad Histórica! Elige 1 de estas 3 mejoras', cardsHtml, []);
+  document.querySelectorAll('[data-pick-idx]').forEach(card => {
+    card.onclick = () => {
+      const chosen = picks[parseInt(card.dataset.pickIdx, 10)];
+      activateTempBuff(chosen);
+      timerPaused = false;
+      closeModal();
+    };
+  });
+}
+
+function activateTempBuff(b) {
+  // Efectos instantáneos
+  if (b.instantCottonSec) {
+    const gain = Math.max(50, getCottonPerSec() * b.instantCottonSec);
+    state.cotton = Math.min(getStorageCapacity(), state.cotton + gain);
+    state.stats.totalCotton += gain;
+  }
+  if (b.instantMoneySec) {
+    const gain = Math.max(100, (getCottonPerSec() * getNetCottonPrice() + Math.max(0, getCashPerSec())) * b.instantMoneySec);
+    state.money += gain;
+    state.stats.runEarned += gain;
+    state.stats.lifetimeEarned += gain;
+  }
+  // Reemplazar si ya está el mismo ID o añadir apilado
+  state.activeBuffs = state.activeBuffs.filter(x => x.id !== b.id);
+  state.activeBuffs.push({ ...b, remaining: b.dur, total: b.dur });
+  AudioEngine.play('buy');
+  showToast(`${b.icon} ${b.name}`, b.desc);
+  renderBuffsHUD();
+  renderActiveTab();
+}
+
+function renderBuffsHUD() {
+  const hud = document.getElementById('buffs-hud');
+  if (!state.activeBuffs.length) {
+    hud.classList.remove('active');
+    hud.innerHTML = '';
+    return;
+  }
+  hud.classList.add('active');
+  hud.innerHTML = state.activeBuffs.map(b => {
+    const pct = Math.max(0, (b.remaining / b.total) * 100);
+    return `<div class="buff-chip rarity-${b.rarity}">
+      <span style="font-size:1.15rem;">${b.icon}</span>
+      <div style="flex:1;">
+        <div style="display:flex; justify-content:space-between; gap:8px;">
+          <strong>${b.short}</strong>
+          <span>${Math.ceil(b.remaining)}s</span>
+        </div>
+        <div class="buff-bar-wrap"><div class="buff-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ==========================================================================
+   9. ESCENARIO PANORÁMICO ANIMADO EN VIVO (CANVAS DETRÁS DE LA PLANTA)
+   ========================================================================== */
+const clouds = Array.from({length: 5}, (_, i) => ({ x: i * 160, y: 30 + (i % 3) * 28, w: 70 + (i % 2) * 35, spd: 8 + i * 2 }));
+const weatherParts = Array.from({length: 36}, () => ({ x: Math.random(), y: Math.random(), s: 1 + Math.random() * 2 }));
+let trainX = -120;
+
+function drawSceneCanvas(dt) {
+  const canvas = document.getElementById('scene-canvas');
+  if (!canvas || currentTab !== 'recoleccion') return;
+  const w = canvas.clientWidth || 500;
+  const h = canvas.clientHeight || 420;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const ctx = canvas.getContext('2d');
+
+  // Cielo según ciclo día/noche
+  const t = state.settings.dayNight ? state.dayTime : 0.35;
+  let cTop = '#568bb5', cMid = '#a3c9e2', cBot = '#e2ebd8';
+  let isNight = false;
+  if (t < 0.2) { cTop = '#445370'; cMid = '#c78565'; cBot = '#ebc594'; }
+  else if (t < 0.6) { cTop = '#568bb5'; cMid = '#a3c9e2'; cBot = '#e2ebd8'; }
+  else if (t < 0.78) { cTop = '#302847'; cMid = '#a85241'; cBot = '#db965a'; }
+  else { cTop = '#0e1422'; cMid = '#1b263b'; cBot = '#2a3545'; isNight = true; }
+
+  const sky = ctx.createLinearGradient(0, 0, 0, h * 0.72);
+  sky.addColorStop(0, cTop); sky.addColorStop(0.6, cMid); sky.addColorStop(1, cBot);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h * 0.72);
+
+  // Estrellas de noche
+  if (isNight) {
+    ctx.fillStyle = 'rgba(255,250,220,0.8)';
+    for (let i = 0; i < 24; i++) {
+      const sx = ((i * 97) % 100) / 100 * w;
+      const sy = ((i * 53) % 45) / 100 * h;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  // Sol o Luna
+  const orbX = w * (0.15 + ((t * 1.2) % 0.75));
+  const orbY = h * (0.18 + Math.sin(t * Math.PI * 2) * 0.08);
+  ctx.fillStyle = isNight ? '#f4f0d8' : '#ffe380';
+  ctx.beginPath(); ctx.arc(orbX, orbY, isNight ? 18 : 24, 0, Math.PI * 2); ctx.fill();
+
+  // Nubes en movimiento
+  ctx.fillStyle = isNight ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.55)';
+  clouds.forEach(c => {
+    c.x += c.spd * dt;
+    if (c.x > w + 90) c.x = -110;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y, c.w * 0.5, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(c.x + 22, c.y - 6, c.w * 0.35, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Colinas lejanas
+  ctx.fillStyle = isNight ? '#1f2b22' : '#5f734e';
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.72);
+  ctx.quadraticCurveTo(w * 0.25, h * 0.60, w * 0.55, h * 0.69);
+  ctx.quadraticCurveTo(w * 0.82, h * 0.62, w, h * 0.70);
+  ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.fill();
+
+  // Edificios evolutivos en el horizonte
+  const horizonY = h * 0.69;
+  if ((state.buildings.granero || 0) > 0 || (state.buildings.granja || 0) > 0) {
+    ctx.fillStyle = '#6e2c23';
+    ctx.fillRect(w * 0.12, horizonY - 26, 36, 26);
+    ctx.beginPath(); ctx.moveTo(w * 0.10, horizonY - 26); ctx.lineTo(w * 0.12 + 18, horizonY - 40); ctx.lineTo(w * 0.12 + 42, horizonY - 26); ctx.fill();
+  }
+  if ((state.buildings.fabrica || 0) > 0 || (state.buildings.molino || 0) > 0) {
+    ctx.fillStyle = '#3b3532';
+    ctx.fillRect(w * 0.74, horizonY - 34, 52, 34);
+    ctx.fillRect(w * 0.77, horizonY - 56, 10, 22);
+    ctx.fillRect(w * 0.82, horizonY - 52, 9, 18);
+    ctx.fillStyle = 'rgba(230,230,230,0.45)';
+    ctx.beginPath(); ctx.arc(w * 0.78 + Math.sin(state.stats.playSeconds * 2) * 5, horizonY - 65, 9, 0, Math.PI * 2); ctx.fill();
+  }
+  if ((state.buildings.mansion || 0) > 0) {
+    ctx.fillStyle = '#f2e8d5';
+    ctx.fillRect(w * 0.40, horizonY - 32, 60, 32);
+    ctx.fillStyle = '#8c6a32';
+    ctx.beginPath(); ctx.moveTo(w * 0.39, horizonY - 32); ctx.lineTo(w * 0.40 + 30, horizonY - 48); ctx.lineTo(w * 0.40 + 64, horizonY - 32); ctx.fill();
+  }
+  // Tren de vapor si posee Ferrocarriles
+  if ((state.buildings.ferrocarril || 0) > 0) {
+    trainX += 42 * dt;
+    if (trainX > w + 140) trainX = -140;
+    ctx.fillStyle = '#221c18';
+    ctx.fillRect(trainX, horizonY - 12, 34, 12);
+    ctx.fillRect(trainX - 38, horizonY - 10, 34, 10);
+    ctx.fillRect(trainX - 76, horizonY - 10, 34, 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.arc(trainX + 26, horizonY - 20, 7, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Suelo de plantación con hileras de algodón
+  const soil = ctx.createLinearGradient(0, h * 0.70, 0, h);
+  soil.addColorStop(0, isNight ? '#2b2218' : '#5e4b34');
+  soil.addColorStop(1, isNight ? '#17120c' : '#3a2d1d');
+  ctx.fillStyle = soil;
+  ctx.fillRect(0, h * 0.70, w, h * 0.30);
+
+  const rows = Math.min(18, 3 + (state.buildings.parcela || 0) + (state.buildings.campo || 0) * 2);
+  ctx.fillStyle = 'rgba(255,252,240,0.75)';
+  for (let i = 0; i < rows; i++) {
+    const rx = ((i + 0.5) / rows) * w;
+    const ry = h * 0.75 + (i % 3) * 14;
+    ctx.beginPath(); ctx.arc(rx, ry, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Partículas climáticas (lluvia en tormenta, partículas doradas en cosecha, polen)
+  const isStorm = state.weather === 'Tormenta';
+  const isGold = state.weather === 'Óptimo' || state.activeBuffs.length > 0;
+  weatherParts.forEach(p => {
+    p.y += (isStorm ? 0.9 : 0.14) * dt;
+    if (p.y > 1) { p.y = 0; p.x = Math.random(); }
+    ctx.fillStyle = isStorm ? 'rgba(180,210,255,0.55)' : isGold ? 'rgba(255,224,102,0.7)' : 'rgba(255,255,255,0.35)';
+    if (isStorm) ctx.fillRect(p.x * w, p.y * h, 1.5, 11);
+    else { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.s, 0, Math.PI * 2); ctx.fill(); }
+  });
+}
+
+/* ==========================================================================
+   10. ACCIONES DEL JUGADOR Y COMPLETAR RANGO 10 (MODAL SPEEDRUN)
+   ========================================================================== */
+function harvestClick(ev, isAuto = false) {
+  const cap = getStorageCapacity();
+  if (!isAuto) comboValue = Math.min(100, comboValue + 11);
+  let gain = getCottonPerClick();
+  let isCrit = false;
+  if (!isAuto && Math.random() < getCritChance()) {
+    isCrit = true;
+    gain *= getCritMult();
+    state.stats.crits++;
+  }
+  const added = Math.min(gain, Math.max(0, cap - state.cotton));
+  state.cotton += added;
+  state.stats.totalCotton += added;
+  if (!isAuto) {
+    state.stats.clicks++;
+    AudioEngine.play(isCrit ? 'crit' : 'click');
+    spawnClickFX(ev, added > 0 ? added : gain, isCrit, added <= 0);
+  }
+}
+
+function spawnClickFX(ev, amount, isCrit, full, coinText = null) {
+  const stage = document.getElementById('field-stage');
+  const rect = stage.getBoundingClientRect();
+  let x = rect.width / 2, y = rect.height / 2 - 20;
+  if (ev && ev.clientX) { x = ev.clientX - rect.left; y = ev.clientY - rect.top; }
+  const el = document.createElement('div');
+  el.className = 'float-num' + (coinText ? ' coin' : isCrit ? ' crit' : '');
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.textContent = coinText || (full ? '¡Almacén lleno!' : (isCrit ? `¡CRÍTICO! +${fmt(amount, 1)} lb` : `+${fmt(amount, 1)} lb`));
+  stage.appendChild(el);
+  setTimeout(() => el.remove(), 920);
+
+  if (!coinText) {
+    for (let i = 0; i < (isCrit ? 8 : 4); i++) {
+      const p = document.createElement('div');
+      p.className = 'cotton-puff';
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      p.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+      p.style.setProperty('--dy', (-25 - Math.random() * 65) + 'px');
+      stage.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+  }
+}
+
+function sellCotton(fraction, silent = false) {
+  const qty = state.cotton * fraction;
+  if (qty < 0.01) return;
+  const earned = qty * getNetCottonPrice();
+  state.cotton = Math.max(0, state.cotton - qty);
+  state.money += earned;
+  state.stats.runEarned += earned;
+  state.stats.lifetimeEarned += earned;
+  state.stats.sales++;
+  if (state.market.basePrice >= 0.38) state.stats.highPriceSale = true;
+  if (qty > getStorageCapacity() * 0.4) state.market.supplyPressure = Math.min(0.2, state.market.supplyPressure + 0.035);
+  if (!silent) {
+    AudioEngine.play('sell');
+    if (currentTab === 'recoleccion') spawnClickFX(null, 0, false, false, `💰 +${fmtMoney(earned)}`);
+    showToast('⚖️ Venta realizada', `Vendiste ${fmt(qty, 1)} lb por ${fmtMoney(earned)}.`);
+  }
+}
+
+function buyBuilding(id) {
+  const b = BUILDINGS.find(x => x.id === id);
+  if (!b || state.rank < b.minRank) return;
+  const owned = state.buildings[id] || 0;
+  const prevMil = getMilestoneInfo(owned).mult;
+  const { count, cost } = getBulkCost(b.baseCost, b.growth, owned, buyMode);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.buildings[id] = owned + count;
+  AudioEngine.play('buy');
+  if (getMilestoneInfo(state.buildings[id]).mult > prevMil) {
+    AudioEngine.play('ach');
+    showToast('⭐ ¡Hito de Edificio!', `${b.name} ha duplicado (x2) su producción.`);
+  }
+  renderActiveTab();
+}
+
+function buyWorker(id) {
+  const w = WORKERS.find(x => x.id === id);
+  if (!w || state.rank < w.minRank || (w.historicalSlavery && (state.abolished || state.voluntaryEmancipated))) return;
+  const owned = state.workers[id] || 0;
+  const { count, cost } = getBulkCost(w.baseCost, w.growth, owned, buyMode);
+  if (state.money < cost) return;
+  state.money -= cost;
+  state.workers[id] = owned + count;
+  AudioEngine.play('buy');
+  renderActiveTab();
+}
+
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (!u || state.upgrades[id] || state.money < u.cost) return;
+  state.money -= u.cost;
+  state.upgrades[id] = true;
+  if (u.type === 'unlockAutoSell') state.autoSell.enabled = true;
+  AudioEngine.play('buy');
+  showToast('⚒️ Mejora adquirida', `${u.name}: ${u.desc}`);
+  renderActiveTab();
+}
+
+function tryRankUp() {
+  if (state.rank >= RANKS.length - 1) return;
+  const next = RANKS[state.rank + 1];
+  const f = getRankReqFactor();
+  if ((next.reqMoney && state.money < next.reqMoney * f) ||
+      (next.reqWorth && getNetWorth() < next.reqWorth * f) ||
+      (next.reqCotton && state.stats.totalCotton < next.reqCotton * f)) return;
+
+  if (next.reqMoney) state.money -= next.reqMoney * f;
+  state.rank++;
+  AudioEngine.play('rank');
+  addTimeline(`Asciendes a ${next.name} (${fmtTime(state.runTimeMs)}).`);
+  showToast('🎖️ ¡Nuevo Rango!', `Ahora eres ${next.name}.`);
+
+  // Registrar Splits
+  if (state.rank === 1 && !state.splits.r2) state.splits.r2 = state.runTimeMs;
+  if (state.rank === 5 && !state.splits.r6) state.splits.r6 = state.runTimeMs;
+  if (state.rank === 9 && !state.runCompleted) {
+    state.runCompleted = true;
+    state.splits.r10 = state.runTimeMs;
+    openVictoryModal();
+  }
+  updatePlantVisuals();
+  renderActiveTab();
+}
+
+function openVictoryModal() {
+  const cat = state.legacy.resets > 0 ? 'legado' : 'puro';
+  const catLabel = cat === 'puro' ? 'Sin Legado — Puro (Any%)' : 'Con Legado — NG+';
+  openModal(
+    '👑 ¡COMPLETADO! Emperador del algodón',
+    `<div style="text-align:center; margin-bottom:12px;">
+      <div style="font-size:2.4rem;">🏆</div>
+      <div style="font-size:1.35rem; font-weight:800; color:var(--bronze); margin:6px 0;">Tiempo Oficial: ${fmtTime(state.runTimeMs)}</div>
+      <span class="pill pill-gold">${catLabel}</span>
+    </div>
+    <p style="margin-bottom:10px;">Has completado el ascenso histórico desde 1820 hasta la cúspide del imperio textil. Confirma tu apodo para publicar tu marca en el <strong>Ranking Global Online</strong>:</p>
+    <input class="text-input" id="victory-name-input" value="${state.playerName}" maxlength="22" placeholder="Tu nombre de Magnate">`,
+    [
+      { label: 'Cerrar', cls: 'btn-wood', fn: closeModal },
+      { label: '🥇 Publicar en el Ranking Global', cls: 'btn-gold', fn: async () => {
+        const inp = document.getElementById('victory-name-input');
+        state.playerName = (inp.value.trim() || state.playerName).slice(0, 22);
+        saveGame();
+        await submitScoreToRanking({
+          name: state.playerName,
+          timeMs: Math.floor(state.runTimeMs),
+          category: cat,
+          worth: Math.floor(getNetWorth()),
+          date: new Date().toLocaleDateString('es-ES')
+        });
+        closeModal();
+        switchTab('ranking');
+      }}
+    ]
+  );
+}
+
+function voluntaryEmancipate() {
+  if (state.voluntaryEmancipated || state.abolished) return;
+  const enslaved = state.workers.esclavizado || 0;
+  state.workers.esclavizado = 0;
+  state.workers.asalariado = (state.workers.asalariado || 0) + enslaved;
+  state.voluntaryEmancipated = true;
+  AudioEngine.play('rank');
+  addTimeline('Declaraste tu Plantación Libre (+15% precio internacional).');
+  showToast('🕊️ Plantación Libre', 'Trabajo libre adoptado (+15% precio permanente).');
+  renderActiveTab();
+}
+
+function buyLegacyUpgrade(id) {
+  const u = LEGACY_SHOP.find(x => x.id === id);
+  const lvl = state.legacy.upgrades[id] || 0;
+  if (!u || lvl >= u.max) return;
+  const cost = Math.floor(u.baseCost * Math.pow(u.growth, lvl));
+  if (state.legacy.points < cost) return;
+  state.legacy.points -= cost;
+  state.legacy.upgrades[id] = lvl + 1;
+  AudioEngine.play('buy');
+  renderActiveTab();
+}
+
+function performPrestige() {
+  const pts = getPendingLegacyPoints();
+  if (pts <= 0) return;
+  const scen = document.getElementById('sel-scenario').value;
+  openModal(
+    '👑 Consolidar Legado Familiar',
+    `Reiniciarás la partida para obtener <strong>+${fmt(pts, 0)} PL</strong> permanentes y comenzar una nueva carrera (categoría NG+).`,
+    [
+      { label: 'Cancelar', cls: 'btn-wood', fn: closeModal },
+      { label: 'Confirmar Legado', cls: 'btn-gold', fn: () => {
+        closeModal();
+        const keepLegacy = { ...state.legacy, points: state.legacy.points + pts, totalPoints: state.legacy.totalPoints + pts, resets: state.legacy.resets + 1 };
+        const keepAch = { ...state.achievements }, keepSet = { ...state.settings }, keepLife = state.stats.lifetimeEarned, keepName = state.playerName;
+        state = createFreshState();
+        state.playerName = keepName; state.legacy = keepLegacy; state.achievements = keepAch; state.settings = keepSet; state.stats.lifetimeEarned = keepLife;
+        state.money += (state.legacy.upgrades.leg_cash || 0) * 350 * Math.pow(2.5, Math.max(0, (state.legacy.upgrades.leg_cash || 1) - 1));
+        if (state.legacy.upgrades.leg_tech) { state.upgrades.u_h1 = true; state.upgrades.u_h2 = true; state.upgrades.u_au1 = true; state.autoSell.enabled = true; }
+        if (scen === '1845') { state.year = 1845; state.rank = 3; state.money += 2500; state.voluntaryEmancipated = true; }
+        else if (scen === '1866') { state.year = 1866; state.rank = 5; state.abolished = true; state.money += 60000; }
+        AudioEngine.play('rank');
+        saveGame(); updatePlantVisuals(); renderActiveTab();
+      }}
+    ]
+  );
+}
+
+/* ==========================================================================
+   11. BUCLE PRINCIPAL (100ms) Y RENDERIZADO
+   ========================================================================== */
+let marketTickAccum = 0, saveAccum = 0, achAccum = 0;
+
+function addTimeline(text) {
+  state.timeline.unshift({ year: Math.floor(state.year), text });
+  if (state.timeline.length > 60) state.timeline.pop();
+}
+
+function triggerEvent(evObj) {
+  state.activeEvent = { title: evObj.title, desc: evObj.desc, remaining: evObj.dur, prodMult: evObj.prodMult || 1, priceMult: evObj.priceMult || 1, neg: !!evObj.neg, drought: !!evObj.drought };
+  if (evObj.weather) state.weather = evObj.weather;
+  state.stats.eventsSeen++;
+  addTimeline(`${evObj.title}: ${evObj.desc}`);
+  showToast(evObj.neg ? '⚠️ Suceso' : '📰 Acontecimiento', evObj.title);
+  if (evObj.abolish && !state.abolished) {
+    state.abolished = true;
+    const ens = state.workers.esclavizado || 0;
+    if (ens > 0) { state.workers.esclavizado = 0; state.workers.asalariado = (state.workers.asalariado || 0) + ens; }
+    renderActiveTab();
+  }
+}
+
+function updateMarketTick() {
+  const mean = 0.28 + Math.sin(state.year * 0.4) * 0.03;
+  state.market.basePrice = Math.max(0.14, Math.min(0.48, state.market.basePrice + (mean - state.market.basePrice) * 0.08 + (Math.random() - 0.5) * 0.045));
+  state.market.demand = Math.max(0.85, Math.min(1.35, state.market.demand + (1.0 - state.market.demand) * 0.05 + (Math.random() - 0.5) * 0.04));
+  state.market.supplyPressure = Math.max(0, state.market.supplyPressure - 0.012);
+  state.market.history.push(getNetCottonPrice());
+  if (state.market.history.length > 60) state.market.history.shift();
+  if (currentTab === 'mercado') drawMarketChart();
+}
+
+function drawMarketChart() {
+  const canvas = document.getElementById('market-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth || 600, h = canvas.clientHeight || 210;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const hist = state.market.history;
+  const min = Math.min(...hist) * 0.9, max = Math.max(...hist) * 1.1, span = Math.max(0.05, max - min);
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--bg-inset').trim() || '#e8dac0';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = 'rgba(156, 116, 44, 0.22)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) { const y = (h / 4) * i; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.strokeStyle = '#475c3c'; ctx.lineWidth = 2.6; ctx.beginPath();
+  hist.forEach((p, i) => {
+    const x = (i / (hist.length - 1)) * (w - 20) + 10;
+    const y = h - ((p - min) / span) * (h - 28) - 14;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-main').trim() || '#2a1d15';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`Actual: ${fmtMoney(hist[hist.length - 1])}/lb`, w - 125, 16);
+}
+
+function gameTick() {
+  const dt = 0.1;
+  state.stats.playSeconds += dt;
+  if (!state.runCompleted && !timerPaused) state.runTimeMs += dt * 1000;
+
+  // Decaimiento suave del Combo Meter
+  comboValue = Math.max(0, comboValue - 14 * dt);
+
+  // Buffs temporales
+  if (state.activeBuffs.length) {
+    state.activeBuffs.forEach(b => b.remaining -= dt);
+    const before = state.activeBuffs.length;
+    state.activeBuffs = state.activeBuffs.filter(b => b.remaining > 0);
+    renderBuffsHUD();
+    if (state.activeBuffs.length !== before) renderActiveTab();
+  }
+
+  // Objeto flotante clicable
+  if (floatingBonus.active) {
+    floatingBonus.remaining -= dt;
+    document.getElementById('fb-timer-fill').style.width = Math.max(0, (floatingBonus.remaining / floatingBonus.total) * 100) + '%';
+    if (floatingBonus.remaining <= 0) {
+      floatingBonus.active = false;
+      document.getElementById('floating-bonus').classList.remove('visible');
+    }
+  } else if (!timerPaused) {
+    floatingBonus.nextIn -= dt;
+    if (floatingBonus.nextIn <= 0) spawnFloatingBonus();
+  }
+
+  // Producción automática
+  const cps = getCottonPerSec(), cap = getStorageCapacity();
+  if (cps > 0 && state.cotton < cap) {
+    const add = Math.min(cps * dt, cap - state.cotton);
+    state.cotton += add; state.stats.totalCotton += add;
+  }
+  const cashRate = getCashPerSec();
+  state.money = Math.max(0, state.money + cashRate * dt);
+  if (cashRate > 0) { state.stats.runEarned += cashRate * dt; state.stats.lifetimeEarned += cashRate * dt; }
+
+  // Auto-clics
+  const autoCps = (state.upgrades.u_au4 ? 6 : 0) + (state.legacy.upgrades.leg_auto || 0) * 4;
+  if (autoCps > 0) {
+    autoClickAccum += autoCps * dt;
+    while (autoClickAccum >= 1) { autoClickAccum -= 1; harvestClick(null, true); }
+  }
+
+  // Auto-venta
+  const forceAuto = getBuffMult('forceAutoSell', 'bool');
+  if ((forceAuto || (state.upgrades.u_au1 && state.autoSell.enabled)) && state.cotton >= cap * (forceAuto ? 0.8 : state.autoSell.threshold)) {
+    sellCotton(1, true);
+  }
+
+  // Año y ciclo día/noche
+  state.yearProgress += dt / 38;
+  if (state.yearProgress >= 1) {
+    state.yearProgress -= 1; state.year++;
+    const he = HISTORICAL_EVENTS.find(e => e.year === state.year && !state.historicalTriggered[e.id]);
+    if (he) { state.historicalTriggered[he.id] = true; triggerEvent(he); }
+  }
+  state.dayTime = (state.dayTime + dt / 75) % 1;
+
+  // Eventos
+  if (state.activeEvent) {
+    state.activeEvent.remaining -= dt;
+    if (state.activeEvent.remaining <= 0) { state.activeEvent = null; state.weather = 'Despejado'; }
+  } else {
+    eventCooldown -= dt;
+    if (eventCooldown <= 0) {
+      eventCooldown = 50 + Math.random() * 35;
+      if (state.rank >= 2) triggerEvent(RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)]);
+    }
+  }
+
+  marketTickAccum += dt; if (marketTickAccum >= 2) { marketTickAccum = 0; updateMarketTick(); }
+  achAccum += dt; if (achAccum >= 1) { achAccum = 0; checkAchievements(); updateBadges(); }
+  saveAccum += dt; if (saveAccum >= 10) { saveAccum = 0; saveGame(); }
+
+  drawSceneCanvas(dt);
+  updateHUD();
+  updateDynamicTabValues();
+}
+
+function checkAchievements() {
+  let changed = false;
+  for (const a of ACHIEVEMENTS) {
+    if (!state.achievements[a.id] && a.check(state)) {
+      state.achievements[a.id] = true; changed = true;
+      AudioEngine.play('ach');
+      showToast('🏆 ¡Logro!', `${a.name} (+1% global)`);
+    }
+  }
+  if (changed && currentTab === 'logros') renderAchievements();
+}
+
+function updateHUD() {
+  const cap = getStorageCapacity(), pct = Math.min(100, (state.cotton / Math.max(1, cap)) * 100);
+  const cashRate = getCashPerSec();
+  document.getElementById('hud-money').textContent = fmtMoney(state.money);
+  document.getElementById('hud-income-rate').textContent = (cashRate >= 0 ? '+' : '') + fmtMoney(cashRate) + '/s';
+  document.getElementById('hud-cotton').textContent = `${fmt(state.cotton, 0)} / ${fmt(cap, 0)} lb`;
+  document.getElementById('hud-storage-pct').textContent = Math.floor(pct) + '%';
+  document.getElementById('hud-storage-bar').style.width = pct + '%';
+  document.getElementById('hud-cps').textContent = fmt(getCottonPerSec(), 1) + ' lb/s';
+  document.getElementById('hud-cpc').textContent = fmt(getCottonPerClick(), 1) + ' lb';
+  document.getElementById('hud-networth').textContent = fmtMoney(getNetWorth());
+  document.getElementById('hud-timer').textContent = fmtTime(state.runTimeMs);
+  document.getElementById('hud-run-cat').textContent = state.legacy.resets > 0 ? 'NG+' : 'Puro';
+
+  const rk = RANKS[state.rank];
+  document.getElementById('hud-rank-num').textContent = `${state.rank + 1}/10`;
+  document.getElementById('hud-rank-name').textContent = rk.name;
+  let rkPct = 100;
+  if (state.rank < RANKS.length - 1) {
+    const nxt = RANKS[state.rank + 1], f = getRankReqFactor();
+    rkPct = Math.min(100, (nxt.reqMoney ? state.money / (nxt.reqMoney * f) : getNetWorth() / (nxt.reqWorth * f)) * 100);
+  }
+  document.getElementById('hud-rank-bar').style.width = rkPct + '%';
+
+  let dayIcon = '☀️', dayLabel = 'Día';
+  if (state.settings.dayNight) {
+    if (state.dayTime < 0.2) { dayIcon = '🌅'; dayLabel = 'Amanecer'; }
+    else if (state.dayTime < 0.6) { dayIcon = '☀️'; dayLabel = 'Día'; }
+    else if (state.dayTime < 0.78) { dayIcon = '🌇'; dayLabel = 'Atardecer'; }
+    else { dayIcon = '🌙'; dayLabel = 'Noche'; }
+  }
+  document.getElementById('hud-day-icon').textContent = dayIcon;
+  document.getElementById('hud-year').textContent = `${state.year} · ${state.weather}`;
+  document.getElementById('stage-time-label').textContent = `${dayIcon} ${dayLabel} · ${state.year}`;
+  document.getElementById('stage-crit-label').textContent = `Crítico: ${Math.round(getCritChance()*100)}% (x${getCritMult()})`;
+
+  document.getElementById('combo-mult-label').textContent = 'x' + getComboMult().toFixed(2).replace('.', ',');
+  document.getElementById('combo-bar-fill').style.width = comboValue + '%';
+  document.getElementById('cotton-plant-btn').classList.toggle('aura-active', comboValue >= 75 || state.activeBuffs.length > 0);
+
+  const eb = document.getElementById('event-banner');
+  if (state.activeEvent) {
+    eb.className = 'active' + (state.activeEvent.neg ? ' negative' : '');
+    document.getElementById('event-banner-title').textContent = state.activeEvent.title;
+    document.getElementById('event-banner-desc').textContent = state.activeEvent.desc;
+    document.getElementById('event-banner-timer').textContent = Math.ceil(state.activeEvent.remaining) + 's';
+  } else eb.className = '';
+}
+
+function updateBadges() {
+  setBadge('badge-mejoras', UPGRADES.filter(u => !state.upgrades[u.id] && state.money >= u.cost).length);
+  setBadge('badge-tecnologia', UPGRADES.filter(u => u.techEra && !state.upgrades[u.id] && state.money >= u.cost).length);
+  setBadge('badge-legado', getPendingLegacyPoints() > 0 ? '!' : 0);
+  let canRank = false;
+  if (state.rank < RANKS.length - 1) {
+    const n = RANKS[state.rank + 1], f = getRankReqFactor();
+    canRank = (!n.reqMoney || state.money >= n.reqMoney * f) && (!n.reqWorth || getNetWorth() >= n.reqWorth * f) && (!n.reqCotton || state.stats.totalCotton >= n.reqCotton * f);
+  }
+  setBadge('badge-recoleccion', canRank ? '▲' : 0);
+}
+function setBadge(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (val) { el.textContent = val; el.classList.add('visible'); } else el.classList.remove('visible');
+}
+
+/* ==========================================================================
+   12. RENDERIZADO DE PESTAÑAS (INCLUYENDO RANKING Y MILESTONES)
+   ========================================================================== */
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  renderActiveTab();
+}
+
+function renderBuyModeBars() {
+  [1, 10, 100, 'MAX'].forEach(() => {});
+  document.querySelectorAll('[data-buymode-group]').forEach(bar => {
+    bar.innerHTML = '';
+    [1, 10, 100, 'MAX'].forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'buy-mode-btn' + (buyMode === m ? ' active' : '');
+      btn.textContent = m === 'MAX' ? 'MAX' : 'x' + m;
+      btn.onclick = () => { buyMode = m; renderBuyModeBars(); renderActiveTab(); };
+      bar.appendChild(btn);
+    });
+  });
+}
+
+function renderActiveTab() {
+  if (currentTab === 'plantaciones') renderBuildings('plantaciones', 'plantations-list');
+  else if (currentTab === 'industria') renderBuildings('industria', 'industry-list');
+  else if (currentTab === 'trabajadores') renderWorkers();
+  else if (currentTab === 'mejoras') renderUpgrades();
+  else if (currentTab === 'tecnologia') renderTechTree();
+  else if (currentTab === 'ranking') renderRanking();
+  else if (currentTab === 'mercado') drawMarketChart();
+  else if (currentTab === 'estadisticas') renderStats();
+  else if (currentTab === 'logros') renderAchievements();
+  else if (currentTab === 'legado') renderLegacy();
+  else if (currentTab === 'configuracion') renderConfig();
+  updateDynamicTabValues();
+}
+
+function renderBuildings(tabName, containerId) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  BUILDINGS.filter(b => b.tab === tabName).forEach(b => {
+    if (b.legacyReq && !(state.legacy.upgrades[b.legacyReq] >= 1)) return;
+    const owned = state.buildings[b.id] || 0;
+    const locked = state.rank < b.minRank;
+    const { count, cost } = getBulkCost(b.baseCost, b.growth, owned, buyMode);
+    const mil = getMilestoneInfo(owned);
+    const milPct = mil.next ? Math.min(100, ((owned - mil.prev) / (mil.next - mil.prev)) * 100) : 100;
+
+    const card = document.createElement('div');
+    card.className = 'card entity-card' + (!locked && state.money >= cost ? ' affordable' : '');
+    card.innerHTML = `
+      <div class="entity-top">
+        <div class="entity-icon">${b.icon}</div>
+        <div class="entity-info">
+          <div class="entity-title-row">
+            <span class="entity-title">${b.name}</span>
+            <span class="entity-count">${owned}</span>
+          </div>
+          <div class="entity-desc">${b.desc}</div>
+        </div>
+      </div>
+      <div class="entity-stats">
+        ${b.cps ? `<span class="pill pill-olive">+${fmt(b.cps * getBuildingMult(b.id), 1)} lb/s</span>` : ''}
+        ${b.storage ? `<span class="pill">+${fmt(b.storage, 0)} lb alm.</span>` : ''}
+        ${b.cashPerSec ? `<span class="pill pill-gold">+${fmtMoney(b.cashPerSec * getBuildingMult(b.id))}/s</span>` : ''}
+        ${mil.mult > 1 ? `<span class="pill pill-gold">Hito x${mil.mult}</span>` : ''}
+      </div>
+      <div class="milestone-wrap">
+        <div style="display:flex; justify-content:space-between;">
+          <span>${mil.next ? `Siguiente hito x2: ${owned}/${mil.next}` : '¡Todos los hitos x2 completados!'}</span>
+        </div>
+        <div class="milestone-track"><div class="milestone-fill" style="width:${milPct}%"></div></div>
+      </div>
+      <div class="entity-footer">
+        <span style="font-size:0.8rem; color:var(--text-muted);">${locked ? `Requiere: ${RANKS[b.minRank].name}` : `Coste (${count}): <strong>${fmtMoney(cost)}</strong>`}</span>
+        <button class="btn btn-sm ${locked ? '' : 'btn-gold'}" data-buy-bld="${b.id}" ${locked || state.money < cost ? 'disabled' : ''}>
+          ${locked ? 'Bloqueado' : `Comprar +${count}`}
+        </button>
+      </div>`;
+    card.querySelector('[data-buy-bld]').onclick = () => buyBuilding(b.id);
+    wrap.appendChild(card);
+  });
+}
+
+function renderWorkers() {
+  const eBtn = document.getElementById('btn-voluntary-emancipate');
+  if (state.abolished) { eBtn.textContent = 'Esclavitud Abolida (1865)'; eBtn.disabled = true; }
+  else if (state.voluntaryEmancipated) { eBtn.textContent = 'Plantación Libre Activa (+15%)'; eBtn.disabled = true; }
+  else { eBtn.textContent = 'Declarar Plantación Libre (+15% Precio)'; eBtn.disabled = false; }
+
+  const wrap = document.getElementById('workers-list');
+  wrap.innerHTML = '';
+  WORKERS.forEach(w => {
+    const owned = state.workers[w.id] || 0;
+    const lockedRank = state.rank < w.minRank;
+    const abolishedLock = w.historicalSlavery && (state.abolished || state.voluntaryEmancipated);
+    const { count, cost } = getBulkCost(w.baseCost, w.growth, owned, buyMode);
+    const card = document.createElement('div');
+    card.className = 'card entity-card' + (!lockedRank && !abolishedLock && state.money >= cost ? ' affordable' : '');
+    card.innerHTML = `
+      <div class="entity-top">
+        <div class="entity-icon">${w.icon}</div>
+        <div class="entity-info">
+          <div class="entity-title-row"><span class="entity-title">${w.name}</span><span class="entity-count">${owned}</span></div>
+          <div class="entity-desc">${w.desc}</div>
+        </div>
+      </div>
+      <div class="entity-stats">
+        ${w.cps ? `<span class="pill pill-olive">+${fmt(w.cps, 1)} lb/s</span>` : ''}
+        ${w.cashPerSec ? `<span class="pill pill-gold">+${fmtMoney(w.cashPerSec)}/s</span>` : ''}
+        <span class="pill pill-danger">Mant: ${fmtMoney(w.upkeep)}/s</span>
+      </div>
+      <div class="entity-footer">
+        <span style="font-size:0.8rem; color:var(--text-muted);">${abolishedLock ? 'No disponible (Trabajo Libre)' : lockedRank ? `Requiere: ${RANKS[w.minRank].name}` : `Contratar (${count}): <strong>${fmtMoney(cost)}</strong>`}</span>
+        <button class="btn btn-sm" data-buy-wrk="${w.id}" ${lockedRank || abolishedLock || state.money < cost ? 'disabled' : ''}>${abolishedLock ? 'Abolido' : lockedRank ? 'Bloqueado' : `Contratar +${count}`}</button>
+      </div>`;
+    card.querySelector('[data-buy-wrk]').onclick = () => buyWorker(w.id);
+    wrap.appendChild(card);
+  });
+}
+
+function renderUpgrades() {
+  document.getElementById('upgrades-counter').textContent = `${Object.keys(state.upgrades).length} / ${UPGRADES.length} adquiridas`;
+  document.getElementById('btn-toggle-bought-upg').textContent = showBoughtUpgrades ? 'Ocultar compradas' : 'Mostrar compradas';
+  const fBar = document.getElementById('upgrade-filters'); fBar.innerHTML = '';
+  ['Todas', ...UPGRADE_CATS].forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'filter-btn' + (upgradeFilter === c ? ' active' : '');
+    b.textContent = c; b.onclick = () => { upgradeFilter = c; renderUpgrades(); };
+    fBar.appendChild(b);
+  });
+  const wrap = document.getElementById('upgrades-list'); wrap.innerHTML = '';
+  const list = UPGRADES.filter(u => (upgradeFilter === 'Todas' || u.cat === upgradeFilter) && (showBoughtUpgrades || !state.upgrades[u.id]));
+  if (!list.length) { wrap.innerHTML = '<div class="card">No hay mejoras pendientes aquí.</div>'; return; }
+  list.forEach(u => {
+    const bought = !!state.upgrades[u.id];
+    const card = document.createElement('div');
+    card.className = 'card entity-card' + (!bought && state.money >= u.cost ? ' affordable' : '');
+    card.innerHTML = `
+      <div class="entity-top"><div class="entity-icon">${u.icon}</div><div class="entity-info"><span class="pill" style="margin-bottom:4px;">${u.cat}</span><div class="entity-title">${u.name}</div><div class="entity-desc">${u.desc}</div></div></div>
+      <div class="entity-footer"><strong>${bought ? 'Adquirida' : fmtMoney(u.cost)}</strong><button class="btn btn-sm ${bought ? '' : 'btn-gold'}" data-buy-upg="${u.id}" ${bought || state.money < u.cost ? 'disabled' : ''}>${bought ? '✓ Hecho' : 'Comprar'}</button></div>`;
+    card.querySelector('[data-buy-upg]').onclick = () => buyUpgrade(u.id);
+    wrap.appendChild(card);
+  });
+}
+
+function renderTechTree() {
+  document.getElementById('tech-progress-pill').textContent = `${countTechs()} / 16 investigadas`;
+  const eras = [
+    { id: 1, name: 'Era I: Artesanal y Agrícola (1820–1835)' },
+    { id: 2, name: 'Era II: Vapor y Fluvial (1835–1855)' },
+    { id: 3, name: 'Era III: Ferroviaria y Telegráfica (1855–1875)' },
+    { id: 4, name: 'Era IV: Gran Era Industrial (1875+)' }
+  ];
+  const wrap = document.getElementById('tech-tree-container'); wrap.innerHTML = '';
+  eras.forEach(era => {
+    const sec = document.createElement('div'); sec.className = 'tech-era';
+    sec.innerHTML = `<div class="tech-era-title">${era.name}</div><div class="grid-2"></div>`;
+    const grid = sec.querySelector('.grid-2');
+    UPGRADES.filter(u => u.techEra === era.id).forEach(u => {
+      const bought = !!state.upgrades[u.id];
+      const node = document.createElement('div');
+      node.className = 'card entity-card tech-node' + (bought ? ' purchased' : state.money >= u.cost ? ' affordable' : '');
+      node.innerHTML = `
+        <div class="entity-top"><div class="entity-icon">${u.icon}</div><div class="entity-info"><div class="entity-title">${u.name}</div><div class="entity-desc">${u.desc}</div></div></div>
+        <div class="entity-footer"><strong>${bought ? 'Investigada' : fmtMoney(u.cost)}</strong><button class="btn btn-sm ${bought ? '' : 'btn-gold'}" data-tech-id="${u.id}" ${bought || state.money < u.cost ? 'disabled' : ''}>${bought ? '✓ Completada' : 'Investigar'}</button></div>`;
+      node.querySelector('[data-tech-id]').onclick = () => buyUpgrade(u.id);
+      grid.appendChild(node);
+    });
+    wrap.appendChild(sec);
+  });
+}
+
+function renderRanking() {
+  document.getElementById('player-name-label').textContent = state.playerName;
+  document.getElementById('split-r2').textContent = state.splits.r2 ? fmtTime(state.splits.r2) : '--:--';
+  document.getElementById('split-r6').textContent = state.splits.r6 ? fmtTime(state.splits.r6) : '--:--';
+  document.getElementById('split-r10').textContent = state.splits.r10 ? fmtTime(state.splits.r10) : '--:--';
+
+  let localList = [];
+  try { localList = JSON.parse(localStorage.getItem('algodon_local_ranking_v1') || '[]'); } catch (e) {}
+  const combined = [...onlineScores, ...(firebaseReady ? [] : localList.map(x => ({ ...x, isAI: false }))), ...HISTORICAL_GHOSTS];
+
+  let filtered = combined.filter(e => {
+    if (rankingFilter === 'mine') return !e.isAI && e.name === state.playerName;
+    return e.category === rankingFilter;
+  }).sort((a, b) => a.timeMs - b.timeMs);
+
+  // Podio Top 3
+  const pod = document.getElementById('ranking-podium');
+  const medals = [['🥇 1º', 'p1'], ['🥈 2º', 'p2'], ['🥉 3º', 'p3']];
+  pod.innerHTML = medals.map(([m, cls], idx) => {
+    const e = filtered[idx];
+    if (!e) return `<div class="podium-card ${cls}"><div>${m}</div><div style="color:var(--text-muted); margin-top:6px;">Vacante</div></div>`;
+    return `<div class="podium-card ${cls}">
+      <div style="font-size:1.15rem; font-weight:800;">${m}</div>
+      <div style="font-family:var(--font-display); font-weight:700; margin:4px 0;">${e.name} ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</div>
+      <div style="font-size:1.05rem; font-weight:800; color:var(--bronze);">${fmtTime(e.timeMs)}</div>
+    </div>`;
+  }).join('');
+
+  const tbody = document.getElementById('ranking-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">Aún no hay marcas en esta categoría. ¡Alcanza el Rango 10 para estrenar el podio!</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.slice(0, 30).map((e, i) => `
+    <tr>
+      <td><strong>#${i + 1}</strong></td>
+      <td><strong>${e.name}</strong> ${e.isAI ? '<span class="pill">[IA]</span>' : '<span class="pill pill-olive">[JUGADOR]</span>'}</td>
+      <td><strong style="color:var(--bronze);">${fmtTime(e.timeMs)}</strong></td>
+      <td>${e.category === 'puro' ? 'Sin Legado' : 'NG+ Legado'}</td>
+      <td>${fmtMoney(e.worth || 0)}</td>
+      <td>${e.date || '-'}</td>
+    </tr>`).join('');
+}
+
+function renderStats() {
+  const items = [
+    ['Tiempo de partida', fmtTime(state.runTimeMs)],
+    ['Algodón producido', fmt(state.stats.totalCotton, 1) + ' lb'],
+    ['Ganancias partida', fmtMoney(state.stats.runEarned)],
+    ['Ganancias totales', fmtMoney(state.stats.lifetimeEarned)],
+    ['Clics manuales', fmt(state.stats.clicks, 0)],
+    ['Cosechas críticas', fmt(state.stats.crits, 0)],
+    ['Ventas realizadas', fmt(state.stats.sales, 0)],
+    ['Trabajadores', fmt(totalWorkers(), 0)],
+    ['Mantenimiento/s', fmtMoney(getTotalUpkeep()) + '/s']
+  ];
+  document.getElementById('stats-grid').innerHTML = items.map(([k, v]) => `<div class="card"><div style="font-size:0.78rem; color:var(--text-muted);">${k}</div><div style="font-size:1.12rem; font-weight:800; margin-top:4px;">${v}</div></div>`).join('');
+  document.getElementById('timeline-list').innerHTML = state.timeline.map(t => `<div class="timeline-item"><span class="timeline-year">${t.year}</span><span>${t.text}</span></div>`).join('');
+}
+
+function renderAchievements() {
+  const total = ACHIEVEMENTS.length, unlocked = Object.keys(state.achievements).length;
+  document.getElementById('ach-counter').textContent = `${unlocked} / ${total} (+${unlocked}%)`;
+  document.getElementById('ach-progress-bar').style.width = ((unlocked / total) * 100) + '%';
+  const wrap = document.getElementById('achievements-list'); wrap.innerHTML = '';
+  ACHIEVEMENTS.filter(a => achFilter === 'all' || (achFilter === 'unlocked' ? state.achievements[a.id] : !state.achievements[a.id])).forEach(a => {
+    const ok = !!state.achievements[a.id];
+    const d = document.createElement('div');
+    d.className = 'card ach-card ' + (ok ? 'unlocked' : 'locked');
+    d.innerHTML = `<div style="font-size:1.45rem;">${ok ? '🏆' : '🔒'}</div><div><div style="font-weight:700; font-size:0.86rem;">${a.name}</div><div style="font-size:0.75rem; color:var(--text-muted);">${a.desc}</div></div>`;
+    wrap.appendChild(d);
+  });
+}
+
+function renderLegacy() {
+  document.getElementById('legacy-points-pill').textContent = `${fmt(state.legacy.points, 0)} Puntos de Legado`;
+  const pend = getPendingLegacyPoints();
+  document.getElementById('legacy-pending-val').textContent = `+${fmt(pend, 0)} PL`;
+  document.getElementById('btn-prestige').disabled = pend <= 0;
+  const sel = document.getElementById('sel-scenario');
+  sel.innerHTML = '<option value="classic">1820: Recolector clásico</option>';
+  if (state.legacy.upgrades.leg_scen) sel.innerHTML += '<option value="1845">1845: Pionero ferroviario</option><option value="1866">1866: Industrial Reconstrucción</option>';
+  const wrap = document.getElementById('legacy-shop-list'); wrap.innerHTML = '';
+  LEGACY_SHOP.forEach(u => {
+    const lvl = state.legacy.upgrades[u.id] || 0, maxed = lvl >= u.max, cost = Math.floor(u.baseCost * Math.pow(u.growth, lvl));
+    const card = document.createElement('div');
+    card.className = 'card entity-card';
+    card.innerHTML = `<div class="entity-top"><div class="entity-icon">${u.icon}</div><div class="entity-info"><div class="entity-title-row"><span class="entity-title">${u.name}</span><span class="entity-count">${lvl}/${u.max}</span></div><div class="entity-desc">${u.desc}</div></div></div><div class="entity-footer"><strong>${maxed ? 'Máximo' : cost + ' PL'}</strong><button class="btn btn-sm btn-gold" data-leg="${u.id}" ${maxed || state.legacy.points < cost ? 'disabled' : ''}>${maxed ? '✓' : 'Adquirir'}</button></div>`;
+    card.querySelector('[data-leg]').onclick = () => buyLegacyUpgrade(u.id);
+    wrap.appendChild(card);
+  });
+}
+
+function renderConfig() {
+  document.getElementById('cfg-sfx').checked = state.settings.sfx;
+  document.getElementById('cfg-music').checked = state.settings.music;
+  document.getElementById('cfg-dark').checked = state.settings.theme === 'dark';
+  document.getElementById('cfg-daynight').checked = state.settings.dayNight;
+  document.getElementById('cfg-offline-cap').value = String(state.settings.offlineCap);
+  const sel = document.getElementById('cfg-theme'); sel.innerHTML = '';
+  THEMES.forEach(t => {
+    const ok = state.rank >= t.reqRank || (t.id === 'imperial' && state.legacy.resets > 0);
+    const opt = document.createElement('option');
+    opt.value = t.id; opt.textContent = ok ? t.name : `🔒 ${t.name}`; opt.disabled = !ok;
+    if (state.settings.theme === t.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function updateDynamicTabValues() {
+  const price = getNetCottonPrice();
+  if (currentTab === 'recoleccion') {
+    const rk = RANKS[state.rank];
+    document.getElementById('rec-rank-pill').textContent = `Rango ${state.rank + 1} de 10`;
+    document.getElementById('rec-rank-bonus').textContent = `Bono: +${Math.round(rk.bonus * 100)}%`;
+    document.getElementById('rec-rank-title').textContent = rk.name;
+    document.getElementById('rec-rank-desc').textContent = rk.desc;
+    const btn = document.getElementById('btn-rank-up');
+    if (state.rank < RANKS.length - 1) {
+      const nxt = RANKS[state.rank + 1], f = getRankReqFactor();
+      const pct = Math.min(100, (nxt.reqMoney ? state.money / (nxt.reqMoney * f) : getNetWorth() / (nxt.reqWorth * f)) * 100);
+      document.getElementById('rec-rank-progress').style.width = pct + '%';
+      document.getElementById('rec-rank-req-label').textContent = `Siguiente: ${nxt.name}`;
+      document.getElementById('rec-rank-req-val').textContent = nxt.reqMoney ? `${fmtMoney(nxt.reqMoney * f)} y ${fmt(nxt.reqCotton * f, 0)} lb` : `${fmtMoney(nxt.reqWorth * f)} patrimonio`;
+      const can = (!nxt.reqMoney || state.money >= nxt.reqMoney * f) && (!nxt.reqWorth || getNetWorth() >= nxt.reqWorth * f) && (!nxt.reqCotton || state.stats.totalCotton >= nxt.reqCotton * f);
+      btn.disabled = !can;
+      btn.textContent = state.rank === 0 ? 'Comprar Carta de Emancipación' : `Ascender a ${nxt.name}`;
+    } else {
+      document.getElementById('rec-rank-progress').style.width = '100%';
+      document.getElementById('rec-rank-req-label').textContent = '¡Emperador del algodón!';
+      document.getElementById('rec-rank-req-val').textContent = fmtTime(state.splits.r10 || state.runTimeMs);
+      btn.disabled = true; btn.textContent = '👑 Cúspide Alcanzada';
+    }
+    document.getElementById('quick-price-pill').textContent = fmtMoney(price) + ' / lb';
+    document.getElementById('quick-storage-text').textContent = `${fmt(state.cotton, 0)} / ${fmt(getStorageCapacity(), 0)} lb`;
+    document.getElementById('quick-sell-val').textContent = fmtMoney(state.cotton * price);
+    document.getElementById('eff-global').textContent = 'x' + getGlobalMultiplier().toFixed(2).replace('.', ',');
+    document.getElementById('eff-ach').textContent = '+' + Math.round(getAchBonus() * 100) + '%';
+    document.getElementById('eff-leg').textContent = '+' + Math.round(getLegacyProdBonus() * 100) + '%';
+    document.getElementById('eff-rep').textContent = Math.round(getReputation() * 100) + '%';
+  } else if (currentTab === 'mercado') {
+    document.getElementById('mkt-base-price').textContent = fmtMoney(state.market.basePrice);
+    document.getElementById('mkt-net-price').textContent = fmtMoney(price);
+    document.getElementById('mkt-demand').textContent = state.market.demand > 1.1 ? 'Alta' : state.market.demand < 0.9 ? 'Baja' : 'Normal';
+    document.getElementById('mkt-logistics').textContent = Math.round(getLogisticsFee() * 100) + '%';
+    document.getElementById('mkt-weather').textContent = state.weather;
+    document.getElementById('mkt-pressure').textContent = '-' + Math.round(state.market.supplyPressure * 100) + '%';
+    document.getElementById('mkt-avail-cotton').textContent = fmt(state.cotton, 1) + ' lb';
+    document.getElementById('mkt-avail-value').textContent = fmtMoney(state.cotton * price);
+    const chk = document.getElementById('chk-autosell');
+    chk.disabled = !state.upgrades.u_au1; chk.checked = state.autoSell.enabled;
+    document.getElementById('autosell-status').textContent = state.upgrades.u_au1 ? (state.autoSell.enabled ? 'Activo' : 'Pausa') : 'Bloqueado';
+  } else if (currentTab === 'plantaciones' || currentTab === 'industria') {
+    document.querySelectorAll('[data-buy-bld]').forEach(btn => {
+      const b = BUILDINGS.find(x => x.id === btn.dataset.buyBld);
+      if (!b || state.rank < b.minRank) return;
+      const { cost } = getBulkCost(b.baseCost, b.growth, state.buildings[b.id] || 0, buyMode);
+      const aff = state.money >= cost;
+      btn.disabled = !aff;
+      btn.closest('.card').classList.toggle('affordable', aff);
+    });
+  } else if (currentTab === 'trabajadores') {
+    document.querySelectorAll('[data-buy-wrk]').forEach(btn => {
+      const w = WORKERS.find(x => x.id === btn.dataset.buyWrk);
+      if (!w || state.rank < w.minRank || (w.historicalSlavery && (state.abolished || state.voluntaryEmancipated))) return;
+      const { cost } = getBulkCost(w.baseCost, w.growth, state.workers[w.id] || 0, buyMode);
+      const aff = state.money >= cost;
+      btn.disabled = !aff;
+      btn.closest('.card').classList.toggle('affordable', aff);
+    });
+  } else if (currentTab === 'mejoras' || currentTab === 'tecnologia') {
+    document.querySelectorAll('[data-buy-upg], [data-tech-id]').forEach(btn => {
+      const id = btn.dataset.buyUpg || btn.dataset.techId;
+      const u = UPGRADES.find(x => x.id === id);
+      if (!u || state.upgrades[id]) return;
+      const aff = state.money >= u.cost;
+      btn.disabled = !aff;
+      btn.closest('.card').classList.toggle('affordable', aff);
+    });
+  }
+}
+
+/* ==========================================================================
+   13. UTILIDADES, TUTORIAL, GUARDADO Y ARRANQUE
+   ========================================================================== */
+function updatePlantVisuals() {
+  document.getElementById('boll-4').style.display = state.rank >= 2 ? 'block' : 'none';
+  document.getElementById('boll-5').style.display = state.rank >= 4 ? 'block' : 'none';
+}
+
+function showToast(title, msg) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<strong style="color:var(--gold-bright); display:block; font-size:0.85rem;">${title}</strong><span style="font-size:0.78rem;">${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4400);
+}
+
+function openModal(title, html, actions) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  const act = document.getElementById('modal-actions'); act.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || ''); b.textContent = a.label; b.onclick = a.fn;
+    act.appendChild(b);
+  });
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+function applyTheme(id) { state.settings.theme = id; document.body.className = id === 'classic' ? '' : 'theme-' + id; }
+
+function saveGame() {
+  state.lastSaveTime = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    const p = JSON.parse(raw);
+    state = Object.assign(createFreshState(), p);
+    state.market = Object.assign(createFreshState().market, p.market || {});
+    state.stats = Object.assign(createFreshState().stats, p.stats || {});
+    state.legacy = Object.assign(createFreshState().legacy, p.legacy || {});
+    state.settings = Object.assign(createFreshState().settings, p.settings || {});
+    state.splits = Object.assign({ r2: null, r6: null, r10: null }, p.splits || {});
+    applyTheme(state.settings.theme);
+
+    const elapsed = Math.min(state.settings.offlineCap, Math.floor((Date.now() - (state.lastSaveTime || Date.now())) / 1000));
+    if (elapsed >= 30) {
+      const offCot = Math.max(0, Math.min(getStorageCapacity() - state.cotton, getCottonPerSec() * elapsed));
+      const offCash = Math.max(0, getCashPerSec() * elapsed);
+      if (offCot > 1 || offCash > 1) {
+        state.cotton += offCot; state.stats.totalCotton += offCot;
+        state.money += offCash; state.stats.runEarned += offCash; state.stats.lifetimeEarned += offCash;
+        openModal('📜 Progreso sin Conexión', `Ausencia: <strong>${Math.floor(elapsed / 60)} min</strong>.<br><br>🌿 Algodón: <strong>+${fmt(offCot, 1)} lb</strong><br>💰 Ingresos: <strong>+${fmtMoney(offCash)}</strong>`, [{ label: 'Continuar', cls: 'btn-gold', fn: closeModal }]);
+      }
+    }
+  } catch (e) {}
+}
+
+function startTutorial(step = 0) {
+  const steps = [
+    { t: '1/4 · Bienvenido a 1820', b: 'Haz clic rápido en la planta para llenar el <strong>Medidor de Ritmo (hasta x3,0)</strong> y usa <strong>Venta Rápida</strong> para comprar tu Carta de Emancipación.' },
+    { t: '2/4 · Objetos Flotantes (1 de 3)', b: 'Cada 35–65 segundos aparecerá un <strong>objeto dorado flotante</strong> en pantalla. Haz clic antes de que desaparezca para elegir <strong>1 de 3 mejoras temporales</strong> épicas.' },
+    { t: '3/4 · Hitos x2 y Paisaje Vivo', b: 'Cada edificio que alcance <strong>10, 25, 50, 100 y 200</strong> unidades duplica (x2) su producción. Verás crecer graneros, fábricas, trenes y tu mansión en el escenario en vivo.' },
+    { t: '4/4 · Ranking Global de Speedrun', b: 'El cronómetro superior mide tu tiempo real hasta el <strong>Rango 10 (Emperador del algodón)</strong>. Al llegar podrás publicar tu marca en el <strong>Ranking Mundial Online</strong>.' }
+  ];
+  const s = steps[step];
+  const acts = [{ label: 'Omitir', cls: 'btn-wood', fn: () => { state.settings.tutorialDone = true; closeModal(); } }];
+  acts.push(step < steps.length - 1
+    ? { label: 'Siguiente →', cls: 'btn-gold', fn: () => startTutorial(step + 1) }
+    : { label: '¡A jugar!', cls: 'btn-gold', fn: () => { state.settings.tutorialDone = true; saveGame(); closeModal(); } });
+  openModal(s.t, s.b, acts);
+}
+
+function initUI() {
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+
+  const plantBtn = document.getElementById('cotton-plant-btn');
+  plantBtn.onclick = (e) => {
+    e.stopPropagation();
+    plantBtn.classList.add('clicked');
+    setTimeout(() => plantBtn.classList.remove('clicked'), 80);
+    harvestClick(e, false);
+  };
+  document.getElementById('field-stage').onclick = (e) => harvestClick(e, false);
+  document.getElementById('floating-bonus').onclick = openBuffChoiceModal;
+
+  document.getElementById('btn-rank-up').onclick = tryRankUp;
+  document.getElementById('btn-quick-sell-50').onclick = () => sellCotton(0.5);
+  document.getElementById('btn-quick-sell-all').onclick = () => sellCotton(1);
+  document.getElementById('btn-sell-10').onclick = () => sellCotton(0.1);
+  document.getElementById('btn-sell-50').onclick = () => sellCotton(0.5);
+  document.getElementById('btn-sell-100').onclick = () => sellCotton(1);
+  document.getElementById('btn-voluntary-emancipate').onclick = voluntaryEmancipate;
+  document.getElementById('btn-prestige').onclick = performPrestige;
+
+  document.getElementById('chk-autosell').onchange = (e) => { state.autoSell.enabled = e.target.checked; };
+  document.getElementById('sel-autosell-pct').onchange = (e) => { state.autoSell.threshold = parseFloat(e.target.value); };
+  document.getElementById('btn-toggle-bought-upg').onclick = () => { showBoughtUpgrades = !showBoughtUpgrades; renderUpgrades(); };
+
+  document.querySelectorAll('[data-ach-filter]').forEach(b => b.onclick = () => {
+    achFilter = b.dataset.achFilter;
+    document.querySelectorAll('[data-ach-filter]').forEach(x => x.classList.toggle('active', x === b));
+    renderAchievements();
+  });
+
+  document.querySelectorAll('[data-rk-cat]').forEach(b => b.onclick = () => {
+    rankingFilter = b.dataset.rkCat;
+    document.querySelectorAll('[data-rk-cat]').forEach(x => x.classList.toggle('active', x === b));
+    renderRanking();
+  });
+
+  document.getElementById('btn-edit-name').onclick = () => {
+    openModal('✏️ Cambiar Apodo de Magnate', `<input class="text-input" id="edit-name-inp" value="${state.playerName}" maxlength="22">`, [
+      { label: 'Cancelar', cls: 'btn-wood', fn: closeModal },
+      { label: 'Guardar', cls: 'btn-gold', fn: () => {
+        const v = document.getElementById('edit-name-inp').value.trim();
+        if (v) state.playerName = v.slice(0, 22);
+        saveGame(); closeModal(); renderRanking();
+      }}
+    ]);
+  };
+  document.getElementById('btn-refresh-ranking').onclick = () => { renderRanking(); showToast('🔄 Ranking actualizado', 'Lista sincronizada.'); };
+
+  document.getElementById('cfg-sfx').onchange = (e) => state.settings.sfx = e.target.checked;
+  document.getElementById('cfg-music').onchange = (e) => { state.settings.music = e.target.checked; AudioEngine.toggleMusic(e.target.checked); };
+  document.getElementById('cfg-dark').onchange = (e) => { applyTheme(e.target.checked ? 'dark' : 'classic'); renderConfig(); };
+  document.getElementById('cfg-daynight').onchange = (e) => state.settings.dayNight = e.target.checked;
+  document.getElementById('cfg-theme').onchange = (e) => { applyTheme(e.target.value); renderConfig(); };
+  document.getElementById('cfg-offline-cap').onchange = (e) => state.settings.offlineCap = parseInt(e.target.value, 10);
+  document.getElementById('btn-replay-tutorial').onclick = () => startTutorial(0);
+
+  document.getElementById('btn-manual-save').onclick = () => { saveGame(); showToast('💾 Guardado', 'Partida guardada.'); };
+  document.getElementById('btn-export-save').onclick = () => {
+    saveGame();
+    const box = document.getElementById('save-io-box');
+    box.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    box.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    showToast('📋 Exportado', 'Código Base64 copiado.');
+  };
+  document.getElementById('btn-import-save').onclick = () => {
+    try {
+      const p = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('save-io-box').value.trim()))));
+      if (!p || typeof p.money !== 'number') throw new Error();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(p));
+      loadGame(); updatePlantVisuals(); renderActiveTab();
+      showToast('✅ Importado', 'Partida cargada.');
+    } catch (e) { showToast('❌ Error', 'Código inválido.'); }
+  };
+  document.getElementById('btn-hard-reset').onclick = () => {
+    openModal('⚠️ Reiniciar todo', '¿Borrar permanentemente toda tu partida, logros y Legado?', [
+      { label: 'Cancelar', cls: 'btn-wood', fn: closeModal },
+      { label: 'Borrar todo', cls: 'btn-danger', fn: () => {
+        localStorage.removeItem(SAVE_KEY);
+        state = createFreshState(); applyTheme('classic'); closeModal(); updatePlantVisuals(); renderActiveTab();
+      }}
+    ]);
+  };
+
+  const tip = document.getElementById('tooltip');
+  document.addEventListener('mouseover', (e) => {
+    const t = e.target.closest('[data-tooltip]');
+    if (!t) { tip.style.display = 'none'; return; }
+    tip.textContent = t.dataset.tooltip; tip.style.display = 'block';
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (tip.style.display !== 'block') return;
+    tip.style.left = Math.min(window.innerWidth - 275, e.clientX + 14) + 'px';
+    tip.style.top = Math.min(window.innerHeight - 90, e.clientY + 14) + 'px';
+  });
+}
+
+window.onload = () => {
+  loadGame();
+  initUI();
+  renderBuyModeBars();
+  updatePlantVisuals();
+  renderActiveTab();
+  updateHUD();
+  initFirebaseRanking();
+  if (state.settings.music) AudioEngine.toggleMusic(true);
+  if (!state.settings.tutorialDone) startTutorial(0);
+  setInterval(gameTick, 100);
+};
+</script>
+</body>
+</html>
