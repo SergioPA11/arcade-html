@@ -8,6 +8,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Three.js r128 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- MQTT over WebSocket (Online Multiplayer Global) -->
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Google Fonts: Rajdhani & Inter -->
@@ -380,11 +382,14 @@
                         <button id="btnRandomRoom" title="Generar Código Aleatorio" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded text-xs font-bold border border-slate-700 cursor-pointer">
                             <i class="fas fa-dice"></i>
                         </button>
+                        <button id="btnCopyRoomLink" title="Copiar enlace de invitación para amigos" class="bg-emerald-900/70 hover:bg-emerald-700 text-emerald-200 px-2.5 py-1 rounded text-xs font-bold border border-emerald-500/40 cursor-pointer">
+                            <i class="fas fa-link"></i>
+                        </button>
                     </div>
                 </div>
-                <div class="text-right hidden md:block">
-                    <div id="menuAuthBadge" class="text-[11px] font-bold text-emerald-400 flex items-center justify-end">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>ONLINE LISTO
+                <div class="text-right">
+                    <div id="menuAuthBadge" class="text-[11px] font-bold text-amber-400 flex items-center justify-end">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5 animate-pulse"></span>CONECTANDO...
                     </div>
                     <div id="menuUidDisplay" class="text-[10px] text-slate-400 font-mono max-w-[150px] truncate">Conectando...</div>
                 </div>
@@ -412,7 +417,7 @@
                                 <i class="fas fa-users mr-2 text-emerald-400"></i>MULTIJUGADOR ONLINE (4 SLOTS + IA)
                             </h3>
                             <p class="text-xs text-slate-300 mt-1">
-                                Juega con hasta 4 personas en la misma sala (<strong class="text-emerald-300">SHP4</strong>). Los huecos vacíos hasta 4 se completan automáticamente con Bots IA, que van dejando paso conforme entran jugadores reales.
+                                Juega online desde distintas casas con hasta 4 personas en la misma sala (<strong id="descRoomCode" class="text-emerald-300">SHP4</strong>). Los huecos vacíos hasta 4 se completan automáticamente con Bots IA, que dejan paso conforme entran jugadores reales.
                             </p>
                         </div>
                         <button onclick="startGameMode('multiplayer')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-3 rounded-lg uppercase tracking-wider text-sm shadow-lg transition cursor-pointer self-center">
@@ -783,13 +788,30 @@
         };
 
         // ============================================================================
-        // 4. FIREBASE MULTIPLAYER (4 HUMAN PLAYERS MAX + AUTO AI BOT FILL)
+        // 4. ONLINE MULTIPLAYER GLOBAL (MQTT WSS + FIREBASE OPTIONAL • 4P + AUTO IA)
         // ============================================================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'shipment-cod-fps';
+        const SHIPMENT_MQTT_PREFIX = 'sergiopa11/arcade-html/shipment/v1/';
+        const SHIPMENT_MQTT_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt'
+        ];
+        const PLAYER_STALE_MS = 6500;
+
         let db = null;
         let auth = null;
         let currentUser = null;
-        let localUid = 'local_' + crypto.randomUUID().slice(0, 8);
+        let localUid = 'op_' + (typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID().slice(0, 10)
+            : Math.random().toString(36).slice(2, 12));
+
+        let mqttClient = null;
+        let mqttReady = false;
+        let activeMqttRoom = null;
+        let isInOnlineMatch = false;
+        const mqttRoomPlayers = new Map(); // uid -> playerData
+        let mqttPruneInterval = null;
+
         let unsubPlayers = null;
         let unsubBots = null;
         let unsubEvents = null;
@@ -798,7 +820,285 @@
         const processedEventIds = new Set();
         let allRoomDocsCache = [];
 
+        function setNetworkBadge(mode, detail = '') {
+            const badge = document.getElementById('menuAuthBadge');
+            const uidEl = document.getElementById('menuUidDisplay');
+            if (uidEl) uidEl.textContent = detail || `ID: ${localUid}`;
+            if (!badge) return;
+            if (mode === 'online') {
+                badge.className = 'text-[11px] font-bold text-emerald-400 flex items-center justify-end';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 mr-1.5 animate-pulse"></span>ONLINE GLOBAL`;
+            } else if (mode === 'connecting') {
+                badge.className = 'text-[11px] font-bold text-amber-400 flex items-center justify-end';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5 animate-pulse"></span>CONECTANDO...`;
+            } else {
+                badge.className = 'text-[11px] font-bold text-amber-400 flex items-center justify-end';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>MODO LOCAL`;
+            }
+        }
+
+        function getMenuRoomCode() {
+            const raw = (document.getElementById('inputRoomCode')?.value || 'SHP4').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            return raw || 'SHP4';
+        }
+
+        function getRoomTopics(roomCode) {
+            const base = `${SHIPMENT_MQTT_PREFIX}${roomCode}`;
+            return {
+                playersWild: `${base}/players/+`,
+                playerSelf: `${base}/players/${localUid}`,
+                bots: `${base}/bots`,
+                events: `${base}/events`,
+                leave: `${base}/leave`
+            };
+        }
+
+        function subscribeMqttShipmentRoom(roomCode) {
+            if (!mqttClient || !mqttReady || !roomCode) return;
+            if (activeMqttRoom && activeMqttRoom !== roomCode) {
+                const prev = getRoomTopics(activeMqttRoom);
+                try {
+                    mqttClient.unsubscribe([prev.playersWild, prev.bots, prev.events, prev.leave]);
+                } catch (e) {}
+                mqttRoomPlayers.clear();
+            }
+            activeMqttRoom = roomCode;
+            const t = getRoomTopics(roomCode);
+            mqttClient.subscribe([t.playersWild, t.bots, t.events, t.leave]);
+        }
+
+        function connectMqttShipment(brokerIdx = 0) {
+            if (typeof window.mqtt === 'undefined' || brokerIdx >= SHIPMENT_MQTT_BROKERS.length) {
+                mqttReady = false;
+                setNetworkBadge('offline');
+                renderLobby4SlotsPreview([]);
+                return;
+            }
+
+            setNetworkBadge('connecting', `ID: ${localUid}`);
+            const url = SHIPMENT_MQTT_BROKERS[brokerIdx];
+            let settled = false;
+
+            const client = window.mqtt.connect(url, {
+                clientId: localUid + '_' + Math.random().toString(36).slice(2, 6),
+                clean: true,
+                connectTimeout: 5000,
+                reconnectPeriod: 4000,
+                keepalive: 25
+            });
+
+            const timer = setTimeout(() => {
+                if (!settled) {
+                    settled = true;
+                    try { client.end(true); } catch (e) {}
+                    connectMqttShipment(brokerIdx + 1);
+                }
+            }, 5500);
+
+            client.on('connect', () => {
+                clearTimeout(timer);
+                settled = true;
+                mqttClient = client;
+                mqttReady = true;
+                setNetworkBadge('online', `ID: ${localUid}`);
+                const roomCode = state.gameState === 'PLAYING' && state.mode === 'multiplayer'
+                    ? state.roomCode
+                    : getMenuRoomCode();
+                subscribeMqttShipmentRoom(roomCode);
+                if (state.gameState === 'PLAYING' && state.mode === 'multiplayer') {
+                    lastSyncTime = 0;
+                    syncMultiplayerState();
+                }
+            });
+
+            client.on('message', (topic, payload) => {
+                handleMqttShipmentMessage(topic, payload);
+            });
+
+            client.on('error', () => {
+                if (!settled) {
+                    clearTimeout(timer);
+                    settled = true;
+                    try { client.end(true); } catch (e) {}
+                    connectMqttShipment(brokerIdx + 1);
+                }
+            });
+
+            client.on('offline', () => {
+                if (mqttClient === client) {
+                    mqttReady = false;
+                    setNetworkBadge('connecting');
+                }
+            });
+        }
+
+        function handleMqttShipmentMessage(topic, payload) {
+            if (!activeMqttRoom) return;
+            const prefix = `${SHIPMENT_MQTT_PREFIX}${activeMqttRoom}/`;
+            if (!topic.startsWith(prefix)) return;
+
+            let data;
+            try {
+                data = JSON.parse(payload.toString());
+            } catch (e) {
+                return;
+            }
+            if (!data) return;
+
+            const sub = topic.slice(prefix.length);
+
+            if (sub.startsWith('players/')) {
+                if (!data.uid) return;
+                data.receivedAt = Date.now();
+                mqttRoomPlayers.set(data.uid, data);
+
+                if (state.gameState === 'PLAYING' && state.mode === 'multiplayer') {
+                    reconcileMqttMatchPlayers();
+                } else {
+                    refreshMqttLobbyPreview();
+                }
+            } else if (sub === 'leave') {
+                if (data.uid && data.uid !== localUid) {
+                    mqttRoomPlayers.delete(data.uid);
+                    if (state.gameState === 'PLAYING' && state.mode === 'multiplayer') {
+                        removeRemoteHuman(data.uid);
+                        reconcileMqttMatchPlayers();
+                    } else {
+                        refreshMqttLobbyPreview();
+                    }
+                }
+            } else if (sub === 'bots') {
+                if (state.gameState !== 'PLAYING' || state.mode !== 'multiplayer' || state.isRoomHost) return;
+                if (!Array.isArray(data.bots)) {
+                    clearRemoteBotMirrors();
+                    return;
+                }
+                const seenIds = new Set();
+                data.bots.forEach(bData => {
+                    seenIds.add(bData.id);
+                    updateOrCreateRemoteBotMirror(bData);
+                });
+                Object.keys(state.remoteBots).forEach(id => {
+                    if (!seenIds.has(id)) removeRemoteBotMirror(id);
+                });
+                updateFourSlotsRoster();
+            } else if (sub === 'events') {
+                if (state.gameState !== 'PLAYING' || state.mode !== 'multiplayer') return;
+                handleIncomingCombatEvent(data);
+            }
+        }
+
+        function getFreshMqttRoomHumans(includeSelfIfPlaying = false) {
+            const now = Date.now();
+            const list = [];
+            for (const [uid, p] of mqttRoomPlayers.entries()) {
+                if (now - (p.receivedAt || 0) > PLAYER_STALE_MS) {
+                    mqttRoomPlayers.delete(uid);
+                    continue;
+                }
+                if (uid !== localUid) {
+                    list.push(p);
+                }
+            }
+            if (includeSelfIfPlaying && state.gameState === 'PLAYING' && state.mode === 'multiplayer') {
+                list.push({
+                    uid: localUid,
+                    name: state.playerName,
+                    room: state.roomCode,
+                    joinedAt: state.joinedAt,
+                    kills: state.kills,
+                    deaths: state.deaths
+                });
+            }
+            list.sort((a, b) => {
+                const diff = (a.joinedAt || 0) - (b.joinedAt || 0);
+                if (diff !== 0) return diff;
+                return String(a.uid).localeCompare(String(b.uid));
+            });
+            return list.slice(0, MAX_MATCH_COMBATANTS);
+        }
+
+        function refreshMqttLobbyPreview() {
+            const humans = getFreshMqttRoomHumans(false);
+            renderLobby4SlotsPreview(humans);
+        }
+
+        function reconcileMqttMatchPlayers() {
+            if (state.mode !== 'multiplayer' || state.gameState !== 'PLAYING') return;
+            const activeHumans = getFreshMqttRoomHumans(true);
+            const amIHost = activeHumans.length === 0 || activeHumans[0].uid === localUid;
+            state.isRoomHost = amIHost;
+
+            const activeRemoteUids = new Set();
+            activeHumans.forEach(h => {
+                if (h.uid !== localUid) {
+                    activeRemoteUids.add(h.uid);
+                    updateOrCreateRemoteHuman(h);
+                }
+            });
+            Object.keys(state.remotePlayers).forEach(uid => {
+                if (!activeRemoteUids.has(uid)) {
+                    removeRemoteHuman(uid);
+                }
+            });
+
+            const humanCount = Math.max(1, activeHumans.length);
+            const neededBots = Math.max(0, MAX_MATCH_COMBATANTS - humanCount);
+
+            if (amIHost) {
+                clearRemoteBotMirrors();
+                adjustFillBotsCount(neededBots);
+            } else {
+                clearLocalBots();
+            }
+
+            updateFourSlotsRoster(activeHumans);
+        }
+
+        function handleIncomingCombatEvent(ev) {
+            if (!ev || ev.room !== state.roomCode) return;
+            const evId = ev.id || `${ev.senderUid}_${ev.timestamp}_${ev.type}`;
+            if (processedEventIds.has(evId)) return;
+            processedEventIds.add(evId);
+            if (processedEventIds.size > 400) {
+                const first = processedEventIds.values().next().value;
+                processedEventIds.delete(first);
+            }
+            if (Date.now() - (ev.timestamp || 0) > 8000) return;
+
+            if (ev.type === 'hit_human' && ev.targetUid === localUid && ev.senderUid !== localUid) {
+                applyDamageToLocalPlayer(ev.damage || 28, ev.senderName || 'Operador', ev.weaponName || 'M4A1');
+            } else if (ev.type === 'hit_bot' && state.isRoomHost && ev.senderUid !== localUid) {
+                const bot = state.bots.find(b => b.id === ev.botId);
+                if (bot) {
+                    damageBot(bot, ev.damage || 28, ev.isHeadshot, ev.weaponName || 'M4A1', ev.senderName || 'Operador', ev.senderUid);
+                }
+            } else if (ev.type === 'kill') {
+                const killerName = ev.killerName || ev.senderName || 'Operador';
+                if (ev.killerUid === localUid && ev.senderUid !== localUid) {
+                    state.kills++;
+                    state.streak++;
+                    updateScoreHUD();
+                    updateFourSlotsRoster();
+                    showCenterBanner(`+100 BAJA ENEMIGA (${ev.victimName || 'Bot'})`, ev.isHeadshot ? '¡TIRO EN LA CABEZA!' : (ev.weaponName || 'M4A1'));
+                    addKillfeedItem(killerName, ev.victimName, ev.weaponName, ev.isHeadshot);
+                } else if (ev.senderUid !== localUid) {
+                    addKillfeedItem(killerName, ev.victimName, ev.weaponName, ev.isHeadshot);
+                }
+            }
+        }
+
         async function initFirebase() {
+            // Pre-rellenar sala si llega por enlace (?sala=XXXX)
+            try {
+                const salaParam = new URLSearchParams(window.location.search).get('sala');
+                if (salaParam && /^[A-Za-z0-9]{1,4}$/.test(salaParam.trim())) {
+                    const code = salaParam.trim().toUpperCase();
+                    const input = document.getElementById('inputRoomCode');
+                    if (input) input.value = code;
+                }
+            } catch (e) {}
+
             try {
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     const firebaseConfig = JSON.parse(__firebase_config);
@@ -816,18 +1116,28 @@
                         if (user) {
                             currentUser = user;
                             localUid = user.uid;
-                            document.getElementById('menuUidDisplay').textContent = `ID: ${user.uid.slice(0, 12)}...`;
+                            setNetworkBadge('online', `ID: ${user.uid.slice(0, 12)}...`);
                             startLobbyRoomWatcher();
                         }
                     });
-                } else {
-                    document.getElementById('menuAuthBadge').innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>MODO LOCAL`;
-                    document.getElementById('menuUidDisplay').textContent = `ID: ${localUid}`;
-                    renderLobby4SlotsPreview([]);
+                    return;
                 }
             } catch (err) {
-                console.warn("Firebase fallback:", err);
-                renderLobby4SlotsPreview([]);
+                console.warn("Firebase no disponible; usando MQTT WSS global:", err);
+            }
+
+            renderLobby4SlotsPreview([]);
+            connectMqttShipment(0);
+
+            if (!mqttPruneInterval) {
+                mqttPruneInterval = setInterval(() => {
+                    if (!mqttReady) return;
+                    if (state.gameState === 'PLAYING' && state.mode === 'multiplayer') {
+                        reconcileMqttMatchPlayers();
+                    } else {
+                        refreshMqttLobbyPreview();
+                    }
+                }, 1500);
             }
         }
         initFirebase();
@@ -846,7 +1156,7 @@
                     }
                 });
                 allRoomDocsCache = list;
-                const roomCode = (document.getElementById('inputRoomCode').value || 'SHP4').trim().toUpperCase();
+                const roomCode = getMenuRoomCode();
                 const roomHumans = list.filter(p => p.room === roomCode);
                 renderLobby4SlotsPreview(roomHumans);
             }, () => {});
@@ -855,8 +1165,10 @@
         function renderLobby4SlotsPreview(roomHumans) {
             const container = document.getElementById('lobbySlotsList');
             if (!container) return;
-            const roomCode = (document.getElementById('inputRoomCode').value || 'SHP4').trim().toUpperCase();
+            const roomCode = getMenuRoomCode();
             document.getElementById('previewRoomTitle').textContent = roomCode;
+            const descCode = document.getElementById('descRoomCode');
+            if (descCode) descCode.textContent = roomCode;
             document.getElementById('lobbyRoomHumanCount').textContent = `Sala ${roomCode} (${Math.min(4, roomHumans.length)}/4 Humanos)`;
 
             const sortedHumans = [...roomHumans].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0)).slice(0, 4);
@@ -888,11 +1200,20 @@
             }
         }
 
+        function onMenuRoomCodeChanged(code) {
+            if (db && currentUser) {
+                renderLobby4SlotsPreview(allRoomDocsCache.filter(p => p.room === code));
+            } else {
+                mqttRoomPlayers.clear();
+                if (mqttReady) subscribeMqttShipmentRoom(code);
+                renderLobby4SlotsPreview([]);
+            }
+        }
+
         document.getElementById('inputRoomCode').addEventListener('input', (e) => {
-            const code = e.target.value.toUpperCase();
+            const code = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
             e.target.value = code;
-            const roomHumans = allRoomDocsCache.filter(p => p.room === code);
-            renderLobby4SlotsPreview(roomHumans);
+            onMenuRoomCodeChanged(code || 'SHP4');
         });
 
         document.getElementById('btnRandomRoom').addEventListener('click', () => {
@@ -901,13 +1222,107 @@
             for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
             const input = document.getElementById('inputRoomCode');
             input.value = code;
-            renderLobby4SlotsPreview(allRoomDocsCache.filter(p => p.room === code));
+            onMenuRoomCodeChanged(code);
         });
 
-        // Sync local player & host AI bots to Firestore
+        document.getElementById('btnCopyRoomLink').addEventListener('click', () => {
+            const code = getMenuRoomCode();
+            const btn = document.getElementById('btnCopyRoomLink');
+            let shareUrl = code;
+            try {
+                const u = new URL(window.location.href);
+                u.searchParams.set('sala', code);
+                shareUrl = u.toString();
+            } catch (e) {}
+
+            const onCopied = () => {
+                const oldHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => { btn.innerHTML = oldHtml; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(onCopied).catch(() => {});
+            } else {
+                const tmp = document.createElement('textarea');
+                tmp.value = shareUrl;
+                document.body.appendChild(tmp);
+                tmp.select();
+                try { document.execCommand('copy'); onCopied(); } catch (e) {}
+                document.body.removeChild(tmp);
+            }
+        });
+
+        // Sync local player & host AI bots (MQTT WSS or Firestore)
         async function syncMultiplayerState(forceEvent = null) {
-            if (!db || !currentUser || state.mode !== 'multiplayer' || state.gameState !== 'PLAYING') return;
+            if (state.mode !== 'multiplayer' || state.gameState !== 'PLAYING') return;
             const now = performance.now();
+
+            // --- PATH A: MQTT WSS GLOBAL ---
+            if (mqttReady && mqttClient && !(db && currentUser)) {
+                const topics = getRoomTopics(state.roomCode);
+
+                if (forceEvent) {
+                    const evPayload = {
+                        ...forceEvent,
+                        id: localUid + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        room: state.roomCode,
+                        senderUid: localUid,
+                        senderName: state.playerName,
+                        timestamp: Date.now()
+                    };
+                    try {
+                        mqttClient.publish(topics.events, JSON.stringify(evPayload), { qos: 0, retain: false });
+                    } catch (e) {}
+                }
+
+                if (now - lastSyncTime >= 75) {
+                    lastSyncTime = now;
+                    const playerPayload = {
+                        uid: localUid,
+                        name: state.playerName,
+                        room: state.roomCode,
+                        joinedAt: state.joinedAt,
+                        x: Number(state.pos.x.toFixed(2)),
+                        y: Number(state.pos.y.toFixed(2)),
+                        z: Number(state.pos.z.toFixed(2)),
+                        yaw: Number(state.yaw.toFixed(2)),
+                        weapon: state.currentWeaponSlot,
+                        hp: Math.round(state.health),
+                        kills: state.kills,
+                        deaths: state.deaths,
+                        updatedAt: Date.now()
+                    };
+                    try {
+                        mqttClient.publish(topics.playerSelf, JSON.stringify(playerPayload), { qos: 0, retain: false });
+                    } catch (e) {}
+                }
+
+                if (state.isRoomHost && now - lastBotSyncTime >= 105) {
+                    lastBotSyncTime = now;
+                    const serializedBots = state.bots.map(b => ({
+                        id: b.id,
+                        name: b.name,
+                        x: Number(b.mesh.position.x.toFixed(2)),
+                        z: Number(b.mesh.position.z.toFixed(2)),
+                        yaw: Number(b.mesh.rotation.y.toFixed(2)),
+                        hp: Math.round(b.hp),
+                        kills: b.kills,
+                        deaths: b.deaths
+                    }));
+                    try {
+                        mqttClient.publish(topics.bots, JSON.stringify({
+                            room: state.roomCode,
+                            hostUid: localUid,
+                            bots: serializedBots,
+                            updatedAt: Date.now()
+                        }), { qos: 0, retain: false });
+                    } catch (e) {}
+                }
+                return;
+            }
+
+            // --- PATH B: FIREBASE (cuando existe __firebase_config) ---
+            if (!db || !currentUser) return;
 
             if (forceEvent) {
                 try {
@@ -944,7 +1359,6 @@
                 } catch (e) {}
             }
 
-            // If this client is the Room Host, sync the AI fill bots to Firestore so all 4 clients see the same bots!
             if (state.isRoomHost && now - lastBotSyncTime >= 140) {
                 lastBotSyncTime = now;
                 try {
@@ -971,8 +1385,17 @@
 
         function startMultiplayerSession() {
             stopMultiplayerSession();
+
+            if (mqttReady && mqttClient && !(db && currentUser)) {
+                isInOnlineMatch = true;
+                subscribeMqttShipmentRoom(state.roomCode);
+                lastSyncTime = 0;
+                lastBotSyncTime = 0;
+                reconcileMqttMatchPlayers();
+                return;
+            }
+
             if (!db || !currentUser) {
-                // Offline fallback: spawn 3 local bots
                 adjustFillBotsCount(3);
                 updateFourSlotsRoster();
                 return;
@@ -991,15 +1414,12 @@
                     roomHumans.push(d);
                 });
 
-                // Sort by joinedAt ascending to elect Host deterministically & enforce 4-player cap
                 roomHumans.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
                 const activeHumans = roomHumans.slice(0, MAX_MATCH_COMBATANTS);
 
-                // Determine if local player is the host (lowest joinedAt)
                 const amIHost = activeHumans.length === 0 || activeHumans[0].uid === currentUser.uid;
                 state.isRoomHost = amIHost;
 
-                // Manage remote human meshes
                 const activeRemoteUids = new Set();
                 activeHumans.forEach(h => {
                     if (h.uid !== currentUser.uid) {
@@ -1013,23 +1433,19 @@
                     }
                 });
 
-                // Calculate required AI fill bots: 4 - number of human players in room
                 const humanCount = Math.max(1, activeHumans.length);
                 const neededBots = Math.max(0, MAX_MATCH_COMBATANTS - humanCount);
 
                 if (amIHost) {
-                    // Host runs local AI bots and clears any remoteBot mirrors
                     clearRemoteBotMirrors();
                     adjustFillBotsCount(neededBots);
                 } else {
-                    // Non-host removes local AI bots and mirrors host's synced bots
                     clearLocalBots();
                 }
 
                 updateFourSlotsRoster(activeHumans);
             }, () => {});
 
-            // Subscribe to host's synced AI bots (used when we are NOT the host)
             const botDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'shipment_4p_bots', state.roomCode);
             unsubBots = onSnapshot(botDocRef, (docSnap) => {
                 if (state.mode !== 'multiplayer' || state.isRoomHost) return;
@@ -1049,39 +1465,25 @@
                 updateFourSlotsRoster();
             }, () => {});
 
-            // Subscribe to combat events (hits, kills, bot damage)
             const eventsCol = collection(db, 'artifacts', appId, 'public', 'data', 'shipment_4p_events');
             unsubEvents = onSnapshot(eventsCol, (snap) => {
-                const now = Date.now();
                 snap.docChanges().forEach((change) => {
                     if (change.type === 'added') {
-                        const evId = change.doc.id;
-                        if (processedEventIds.has(evId)) return;
-                        processedEventIds.add(evId);
-
                         const ev = change.doc.data();
-                        if (!ev || ev.room !== state.roomCode) return;
-                        if (now - (ev.timestamp || 0) > 8000) return;
-
-                        if (ev.type === 'hit_human' && ev.targetUid === currentUser.uid && ev.senderUid !== currentUser.uid) {
-                            applyDamageToLocalPlayer(ev.damage || 28, ev.senderName || 'Operador', ev.weaponName || 'M4A1');
-                        } else if (ev.type === 'hit_bot' && state.isRoomHost && ev.senderUid !== currentUser.uid) {
-                            // Non-host shot a synced bot; host applies authoritative damage
-                            const bot = state.bots.find(b => b.id === ev.botId);
-                            if (bot) {
-                                damageBot(bot, ev.damage || 28, ev.isHeadshot, ev.weaponName || 'M4A1', ev.senderName);
-                            }
-                        } else if (ev.type === 'kill') {
-                            if (ev.senderUid !== currentUser.uid) {
-                                addKillfeedItem(ev.senderName, ev.victimName, ev.weaponName, ev.isHeadshot);
-                            }
-                        }
+                        if (ev) handleIncomingCombatEvent({ ...ev, id: change.doc.id });
                     }
                 });
             }, () => {});
         }
 
         function stopMultiplayerSession() {
+            if (isInOnlineMatch && mqttReady && mqttClient && activeMqttRoom) {
+                try {
+                    const topics = getRoomTopics(activeMqttRoom);
+                    mqttClient.publish(topics.leave, JSON.stringify({ uid: localUid, name: state.playerName }), { qos: 0, retain: false });
+                } catch (e) {}
+            }
+            isInOnlineMatch = false;
             if (unsubPlayers) { unsubPlayers(); unsubPlayers = null; }
             if (unsubBots) { unsubBots(); unsubBots = null; }
             if (unsubEvents) { unsubEvents(); unsubEvents = null; }
@@ -1091,6 +1493,15 @@
             Object.keys(state.remotePlayers).forEach(uid => removeRemoteHuman(uid));
             clearRemoteBotMirrors();
         }
+
+        window.addEventListener('beforeunload', () => {
+            if (state.gameState === 'PLAYING' && state.mode === 'multiplayer' && mqttReady && mqttClient && activeMqttRoom) {
+                try {
+                    const topics = getRoomTopics(activeMqttRoom);
+                    mqttClient.publish(topics.leave, JSON.stringify({ uid: localUid, name: state.playerName }), { qos: 0, retain: false });
+                } catch (e) {}
+            }
+        });
 
         // ============================================================================
         // 5. THREE.JS SCENE, CAMERA & PROCEDURAL TEXTURES
@@ -1980,7 +2391,9 @@
                     showHitmarker(isHead);
 
                     const rp = ud.remoteRef;
-                    const predictedHp = (rp.data.hp || 100) - dmg;
+                    const prevHp = typeof rp.data.hp === 'number' ? rp.data.hp : 100;
+                    const predictedHp = prevHp - dmg;
+                    rp.data.hp = Math.max(0, predictedHp);
                     syncMultiplayerState({
                         type: 'hit_human',
                         targetUid: rp.uid,
@@ -1989,7 +2402,7 @@
                         weaponName: w.name
                     });
 
-                    if (predictedHp <= 0) {
+                    if (prevHp > 0 && predictedHp <= 0) {
                         state.kills++;
                         state.streak++;
                         updateScoreHUD();
@@ -1998,6 +2411,8 @@
                         addKillfeedItem(state.playerName, rp.data.name || 'Operador', w.name, isHead);
                         syncMultiplayerState({
                             type: 'kill',
+                            killerUid: localUid,
+                            killerName: state.playerName,
                             victimName: rp.data.name || 'Operador',
                             weaponName: w.name,
                             isHeadshot: isHead
@@ -2038,11 +2453,11 @@
             target.group.rotation.x = -Math.PI / 2.1;
         }
 
-        function damageBot(bot, dmg, isHead, weaponName, killerName) {
+        function damageBot(bot, dmg, isHead, weaponName, killerName, killerUid = localUid) {
             bot.hp -= dmg;
             if (bot.hp <= 0) {
                 bot.deaths++;
-                if (killerName === state.playerName) {
+                if (killerUid === localUid) {
                     state.kills++;
                     state.streak++;
                     updateScoreHUD();
@@ -2052,6 +2467,8 @@
                 if (state.mode === 'multiplayer' && state.isRoomHost) {
                     syncMultiplayerState({
                         type: 'kill',
+                        killerUid: killerUid,
+                        killerName: killerName,
                         victimName: bot.name,
                         weaponName: weaponName,
                         isHeadshot: isHead
@@ -2637,6 +3054,10 @@
             document.getElementById('crosshairContainer').classList.add('hidden');
             document.getElementById('sniperScope').style.display = 'none';
             document.getElementById('mainMenu').classList.remove('hidden');
+            if (mqttReady) {
+                subscribeMqttShipmentRoom(getMenuRoomCode());
+                refreshMqttLobbyPreview();
+            }
         }
 
         document.getElementById('btnHudMenu').addEventListener('click', returnToMainMenu);

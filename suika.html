@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
     <style>
         /* =========================================================================
            1. RESET ESTRICTO Y VARIABLES DE ESTÉTICA HUERTO JAPONÉS
@@ -1236,8 +1237,11 @@
                         <h2 class="mode-title">Multijugador Online (Sala 1 vs 1)</h2>
                     </div>
                     <p class="mode-desc" style="margin-top: 8px;">
-                        Crea una sala con código de 4 caracteres o únete a la sala de un amigo en tiempo real (o entre dos pestañas).
+                        Crea una sala con código de 4 caracteres o comparte el enlace directo para jugar en tiempo real con un amigo desde cualquier casa o dispositivo.
                     </p>
+                    <div id="online-net-badge" style="margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;">
+                        🟡 Conectando red online...
+                    </div>
                 </div>
                 <div class="online-actions-row">
                     <button id="btn-create-online" class="btn btn-sky" style="flex: 1.2;">
@@ -1406,9 +1410,14 @@
                             <span class="overlay-badge waiting">Sala Online Lista</span>
                             <div style="font-size: 14px; font-weight: 600;">Comparte este código con tu amigo:</div>
                             <div id="overlay-code-display" class="overlay-big-code">ABCD</div>
-                            <button id="btn-overlay-copy" class="btn btn-sky" style="padding: 8px 14px; font-size: 13px;">
-                                📋 Copiar Código
-                            </button>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+                                <button id="btn-overlay-copy" class="btn btn-sky" style="padding: 8px 14px; font-size: 13px;">
+                                    📋 Copiar Código
+                                </button>
+                                <button id="btn-overlay-copy-link" class="btn btn-emerald" style="padding: 8px 14px; font-size: 13px;">
+                                    🔗 Copiar Enlace
+                                </button>
+                            </div>
                         </div>
                         <canvas id="duel-p2-canvas"></canvas>
                     </div>
@@ -1448,13 +1457,151 @@
         import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // =====================================================================
-        // 1. INICIALIZACIÓN SEGURA DE FIREBASE (CON RESPALDO BROADCASTCHANNEL)
+        // 1. INICIALIZACIÓN DE RED ONLINE REAL (MQTT WSS + FIREBASE + LOCAL)
         // =====================================================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'suika-edicion-completa';
+        const SUIKA_MQTT_PREFIX = 'sergiopa11/arcade-html/suika/v1/';
+        const SUIKA_MQTT_BROKERS = [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt'
+        ];
+        const clientUid = 'suika_' + (typeof crypto !== 'undefined' && crypto.randomUUID
+            ? crypto.randomUUID().slice(0, 10)
+            : Math.random().toString(36).slice(2, 12));
+
         let db = null;
         let auth = null;
         let currentUser = null;
         let firebaseReady = false;
+
+        let mqttClient = null;
+        let mqttReady = false;
+        let mqttConnectingPromise = null;
+        let currentMqttTopic = null;
+        let pendingJoinResolve = null;
+
+        function updateOnlineNetBadge(state) {
+            const badge = document.getElementById('online-net-badge');
+            if (!badge) return;
+            if (state === 'online') {
+                badge.style.background = '#DCFCE7';
+                badge.style.color = '#166534';
+                badge.style.borderColor = '#86EFAC';
+                badge.textContent = '🟢 Online global activo (juega desde cualquier casa)';
+            } else if (state === 'connecting') {
+                badge.style.background = '#FEF3C7';
+                badge.style.color = '#92400E';
+                badge.style.borderColor = '#FDE68A';
+                badge.textContent = '🟡 Conectando servidor online...';
+            } else {
+                badge.style.background = '#FFEDD5';
+                badge.style.color = '#9A3412';
+                badge.style.borderColor = '#FDBA74';
+                badge.textContent = '🟠 Sin conexión global (solo pestañas locales)';
+            }
+        }
+
+        function connectMqttBroker(brokerIdx = 0) {
+            return new Promise((resolve) => {
+                if (typeof window.mqtt === 'undefined' || brokerIdx >= SUIKA_MQTT_BROKERS.length) {
+                    mqttReady = false;
+                    updateOnlineNetBadge('offline');
+                    resolve(false);
+                    return;
+                }
+
+                const url = SUIKA_MQTT_BROKERS[brokerIdx];
+                let settled = false;
+                const client = window.mqtt.connect(url, {
+                    clientId: clientUid + '_' + Math.random().toString(36).slice(2, 6),
+                    clean: true,
+                    connectTimeout: 5000,
+                    reconnectPeriod: 4000,
+                    keepalive: 30
+                });
+
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        try { client.end(true); } catch (e) {}
+                        connectMqttBroker(brokerIdx + 1).then(resolve);
+                    }
+                }, 5500);
+
+                client.on('connect', () => {
+                    clearTimeout(timer);
+                    mqttClient = client;
+                    mqttReady = true;
+                    updateOnlineNetBadge('online');
+                    if (currentMqttTopic) {
+                        client.subscribe(currentMqttTopic);
+                    }
+                    if (!settled) {
+                        settled = true;
+                        resolve(true);
+                    }
+                });
+
+                client.on('message', (topic, payload) => {
+                    if (topic !== currentMqttTopic) return;
+                    try {
+                        const msg = JSON.parse(payload.toString());
+                        handleMqttSuikaMessage(msg);
+                    } catch (e) {}
+                });
+
+                client.on('error', () => {
+                    if (!settled) {
+                        clearTimeout(timer);
+                        settled = true;
+                        try { client.end(true); } catch (e) {}
+                        connectMqttBroker(brokerIdx + 1).then(resolve);
+                    }
+                });
+
+                client.on('offline', () => {
+                    if (mqttClient === client) {
+                        mqttReady = false;
+                        updateOnlineNetBadge('connecting');
+                    }
+                });
+            });
+        }
+
+        function ensureMqttConnected() {
+            if (mqttReady && mqttClient) return Promise.resolve(true);
+            if (!mqttConnectingPromise) {
+                updateOnlineNetBadge('connecting');
+                mqttConnectingPromise = connectMqttBroker(0).finally(() => {
+                    mqttConnectingPromise = null;
+                });
+            }
+            return mqttConnectingPromise;
+        }
+
+        function publishMqttRoom(code, obj) {
+            if (!mqttReady || !mqttClient || !code) return;
+            try {
+                mqttClient.publish(SUIKA_MQTT_PREFIX + code, JSON.stringify(obj), { qos: 0, retain: false });
+            } catch (e) {}
+        }
+
+        function subscribeMqttRoom(code) {
+            if (!mqttClient || !code) return;
+            const nextTopic = SUIKA_MQTT_PREFIX + code;
+            if (currentMqttTopic && currentMqttTopic !== nextTopic) {
+                try { mqttClient.unsubscribe(currentMqttTopic); } catch (e) {}
+            }
+            currentMqttTopic = nextTopic;
+            mqttClient.subscribe(nextTopic);
+        }
+
+        function unsubscribeMqttRoom() {
+            if (mqttClient && currentMqttTopic) {
+                try { mqttClient.unsubscribe(currentMqttTopic); } catch (e) {}
+            }
+            currentMqttTopic = null;
+        }
 
         async function initFirebaseSafely() {
             try {
@@ -1471,10 +1618,14 @@
                         currentUser = cred.user;
                     }
                     firebaseReady = true;
+                    updateOnlineNetBadge('online');
                 }
             } catch (err) {
-                console.warn('Modo multijugador usando respaldo local BroadcastChannel:', err);
+                console.warn('Firebase no configurado; usando MQTT WSS online:', err);
                 firebaseReady = false;
+            }
+            if (!firebaseReady) {
+                ensureMqttConnected();
             }
         }
         initFirebaseSafely();
@@ -2505,16 +2656,41 @@
             toastTimeout = setTimeout(() => el.classList.remove('visible'), 2500);
         }
 
-        function copyToClipboard(text) {
+        function getInviteLink(code) {
+            try {
+                const u = new URL(window.location.href);
+                u.searchParams.set('sala', code);
+                return u.toString();
+            } catch (e) {
+                return code;
+            }
+        }
+
+        function copyToClipboard(text, customMessage = null) {
+            const msg = customMessage || `Código "${text}" copiado al portapapeles`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(msg);
+                }).catch(() => {
+                    fallbackCopy(text, msg);
+                });
+                return;
+            }
+            fallbackCopy(text, msg);
+        }
+
+        function fallbackCopy(text, msg) {
             const temp = document.createElement('textarea');
             temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
             document.body.appendChild(temp);
             temp.select();
             try {
                 document.execCommand('copy');
-                showToast(`Código "${text}" copiado al portapapeles`);
+                showToast(msg);
             } catch (e) {
-                showToast(`Código de sala: ${text}`);
+                showToast(`Sala: ${text}`);
             }
             document.body.removeChild(temp);
         }
@@ -2804,11 +2980,92 @@
             return out;
         }
 
+        function handleMqttSuikaMessage(msg) {
+            if (!msg || msg.uid === clientUid) return;
+
+            if (msg.type === 'join_req' && activeMode === 'online' && onlineRole === 'host' && onlineRoomCode === msg.code) {
+                if (localRoomCache && localRoomCache.guest && localRoomCache.guest.uid && localRoomCache.guest.uid !== msg.uid) {
+                    publishMqttRoom(onlineRoomCode, {
+                        type: 'room_full',
+                        code: onlineRoomCode,
+                        uid: clientUid,
+                        toUid: msg.uid
+                    });
+                    return;
+                }
+                const guestData = {
+                    uid: msg.uid,
+                    name: msg.name || 'Rival',
+                    state: msg.state
+                };
+                if (localRoomCache) {
+                    localRoomCache.guest = guestData;
+                    if (localRoomCache.host) {
+                        localRoomCache.host.state = duelP1Arena.serializeSnapshot();
+                    }
+                    applyOnlineRoomUpdate(localRoomCache);
+                    publishMqttRoom(onlineRoomCode, {
+                        type: 'welcome',
+                        code: onlineRoomCode,
+                        uid: clientUid,
+                        toUid: msg.uid,
+                        rule: duelRule,
+                        rematchCount: observedRematchCount,
+                        host: localRoomCache.host
+                    });
+                }
+                return;
+            }
+
+            if (msg.type === 'welcome' && msg.toUid === clientUid && pendingJoinResolve) {
+                const fn = pendingJoinResolve;
+                pendingJoinResolve = null;
+                fn({ status: 'ok', data: msg });
+                return;
+            }
+
+            if (msg.type === 'room_full' && msg.toUid === clientUid && pendingJoinResolve) {
+                const fn = pendingJoinResolve;
+                pendingJoinResolve = null;
+                fn({ status: 'full' });
+                return;
+            }
+
+            if (activeMode !== 'online' || onlineRoomCode !== msg.code) return;
+
+            if (msg.type === 'state' && localRoomCache) {
+                if (onlineRole === 'host' && msg.role === 'guest') {
+                    localRoomCache.guest = { uid: msg.uid, name: msg.name || 'Rival', state: msg.state };
+                    applyOnlineRoomUpdate(localRoomCache);
+                } else if (onlineRole === 'guest' && msg.role === 'host') {
+                    localRoomCache.host = { uid: msg.uid, name: msg.name || 'Anfitrión', state: msg.state };
+                    applyOnlineRoomUpdate(localRoomCache);
+                }
+            } else if (msg.type === 'rematch' && localRoomCache) {
+                localRoomCache.rematchCount = msg.rematchCount;
+                if (onlineRole === 'host' && msg.role === 'guest') {
+                    localRoomCache.guest = { uid: msg.uid, name: msg.name || 'Rival', state: msg.state };
+                } else if (onlineRole === 'guest' && msg.role === 'host') {
+                    localRoomCache.host = { uid: msg.uid, name: msg.name || 'Anfitrión', state: msg.state };
+                }
+                applyOnlineRoomUpdate(localRoomCache);
+            } else if (msg.type === 'leave') {
+                showToast(`⚠️ ${msg.name || 'Tu rival'} salió de la sala.`);
+                if (onlineRole === 'host' && localRoomCache) {
+                    localRoomCache.guest = null;
+                }
+            }
+        }
+
         async function createOnlineDuel() {
             const btn = document.getElementById('btn-create-online');
             btn.disabled = true;
 
             try {
+                if (!firebaseReady) {
+                    await ensureMqttConnected();
+                }
+
                 const code = generateRoomCode();
                 const hostName = getPlayerName();
 
@@ -2816,6 +3073,7 @@
                 aiController = null;
                 onlineRoomCode = code;
                 onlineRole = 'host';
+                observedRematchCount = 0;
 
                 duelP1Arena.isRemote = false;
                 duelP2Arena.isRemote = true;
@@ -2831,7 +3089,7 @@
                     rule: duelRule,
                     rematchCount: 0,
                     host: {
-                        uid: currentUser?.uid || 'local-host',
+                        uid: currentUser?.uid || clientUid,
                         name: hostName,
                         state: duelP1Arena.serializeSnapshot()
                     },
@@ -2848,9 +3106,11 @@
                     const ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', code);
                     await setDoc(ref, roomObj);
                     subscribeOnlineRoom(code);
+                } else if (mqttReady) {
+                    subscribeMqttRoom(code);
                 }
 
-                copyToClipboard(code);
+                copyToClipboard(code, `Sala "${code}" creada y copiada. ¡Compártela con tu amigo!`);
             } catch (err) {
                 console.error(err);
                 showToast('Error al crear la sala online.');
@@ -2870,13 +3130,71 @@
             btn.disabled = true;
 
             try {
+                if (!firebaseReady) {
+                    await ensureMqttConnected();
+                }
+
                 let roomObj = null;
                 let ref = null;
+                let joinedViaMqtt = false;
+                const guestName = getPlayerName();
 
                 if (firebaseReady && db && currentUser) {
                     ref = doc(db, 'artifacts', appId, 'public', 'data', 'suika_duel_rooms', code);
                     const snap = await getDoc(ref);
                     if (snap.exists()) roomObj = snap.data();
+                }
+
+                if (!roomObj && mqttReady) {
+                    subscribeMqttRoom(code);
+                    const initialSnap = duelP1Arena.serializeSnapshot();
+                    const reqPayload = {
+                        type: 'join_req',
+                        code,
+                        uid: clientUid,
+                        name: guestName,
+                        state: initialSnap
+                    };
+
+                    const mqttResult = await new Promise((resolve) => {
+                        pendingJoinResolve = resolve;
+                        publishMqttRoom(code, reqPayload);
+                        const retryTimer = setTimeout(() => {
+                            if (pendingJoinResolve) publishMqttRoom(code, reqPayload);
+                        }, 1100);
+                        const timeoutTimer = setTimeout(() => {
+                            clearTimeout(retryTimer);
+                            if (pendingJoinResolve) {
+                                pendingJoinResolve = null;
+                                resolve({ status: 'timeout' });
+                            }
+                        }, 3600);
+
+                        const origResolve = pendingJoinResolve;
+                        pendingJoinResolve = (res) => {
+                            clearTimeout(retryTimer);
+                            clearTimeout(timeoutTimer);
+                            origResolve(res);
+                        };
+                    });
+
+                    if (mqttResult.status === 'full') {
+                        unsubscribeMqttRoom();
+                        showToast(`La sala "${code}" ya está completa (2/2).`);
+                        return;
+                    }
+                    if (mqttResult.status === 'ok') {
+                        joinedViaMqtt = true;
+                        roomObj = {
+                            code,
+                            rule: mqttResult.data.rule || 'classic',
+                            rematchCount: mqttResult.data.rematchCount || 0,
+                            host: mqttResult.data.host,
+                            guest: null
+                        };
+                    } else {
+                        unsubscribeMqttRoom();
+                    }
                 }
 
                 if (!roomObj && broadcastBus) {
@@ -2886,12 +3204,12 @@
                 }
 
                 if (!roomObj) {
-                    showToast(`No se encontró la sala "${code}".`);
+                    showToast(`No se encontró la sala "${code}". Comprueba que tu amigo la haya creado.`);
                     return;
                 }
 
-                const guestName = getPlayerName();
                 duelRule = roomObj.rule || 'classic';
+                observedRematchCount = roomObj.rematchCount || 0;
                 activeMode = 'online';
                 aiController = null;
                 onlineRoomCode = code;
@@ -2903,7 +3221,7 @@
                 prepareDuelArenaUI(guestName, roomObj.host?.name || 'Anfitrión', `${guestName} (Tú)`, roomObj.host?.name || 'Anfitrión', code);
 
                 const guestData = {
-                    uid: currentUser?.uid || 'local-guest',
+                    uid: currentUser?.uid || clientUid,
                     name: guestName,
                     state: duelP1Arena.serializeSnapshot()
                 };
@@ -2912,6 +3230,11 @@
                 localRoomCache = roomObj;
                 memoryRooms.set(code, roomObj);
 
+                if (roomObj.host?.state) {
+                    duelP2Arena.applyRemoteSnapshot(roomObj.host.state);
+                    updateDuelHUD();
+                }
+
                 if (broadcastBus) {
                     broadcastBus.postMessage({ type: 'sync', code, room: roomObj });
                 }
@@ -2919,9 +3242,11 @@
                 if (firebaseReady && db && ref) {
                     await updateDoc(ref, { guest: guestData });
                     subscribeOnlineRoom(code);
+                } else if (joinedViaMqtt && mqttReady) {
+                    pushOnlineState(true);
                 }
 
-                showToast(`¡Conectado a la sala ${code}!`);
+                showToast(`¡Conectado online a la sala ${code}!`);
             } catch (err) {
                 console.error(err);
                 showToast('No se pudo unir a la sala.');
@@ -2982,7 +3307,7 @@
         async function pushOnlineState(force = false) {
             if (activeMode !== 'online' || !onlineRoomCode) return;
             const now = performance.now();
-            if (!force && now - lastNetPushTime < 220) return;
+            if (!force && now - lastNetPushTime < 140) return;
             lastNetPushTime = now;
 
             const state = duelP1Arena.serializeSnapshot();
@@ -2992,6 +3317,17 @@
                 if (broadcastBus) {
                     broadcastBus.postMessage({ type: 'sync', code: onlineRoomCode, room: localRoomCache });
                 }
+            }
+
+            if (mqttReady) {
+                publishMqttRoom(onlineRoomCode, {
+                    type: 'state',
+                    code: onlineRoomCode,
+                    uid: clientUid,
+                    role: onlineRole,
+                    name: getPlayerName(),
+                    state
+                });
             }
 
             if (firebaseReady && db) {
@@ -3079,6 +3415,15 @@
         }
 
         function returnToMainMenu() {
+            if (activeMode === 'online' && onlineRoomCode && mqttReady) {
+                publishMqttRoom(onlineRoomCode, {
+                    type: 'leave',
+                    code: onlineRoomCode,
+                    uid: clientUid,
+                    name: getPlayerName()
+                });
+            }
+            unsubscribeMqttRoom();
             if (unsubscribeOnline) {
                 unsubscribeOnline();
                 unsubscribeOnline = null;
@@ -3090,6 +3435,17 @@
             localRoomCache = null;
             showScreen('menu');
         }
+
+        window.addEventListener('beforeunload', () => {
+            if (activeMode === 'online' && onlineRoomCode && mqttReady) {
+                publishMqttRoom(onlineRoomCode, {
+                    type: 'leave',
+                    code: onlineRoomCode,
+                    uid: clientUid,
+                    name: getPlayerName()
+                });
+            }
+        });
 
         // =====================================================================
         // 9. CONTROLES UNIFICADOS (RATÓN, PANTALLA TÁCTIL Y TECLADO)
@@ -3238,6 +3594,24 @@
         document.getElementById('btn-overlay-copy').addEventListener('click', () => {
             if (onlineRoomCode) copyToClipboard(onlineRoomCode);
         });
+        document.getElementById('btn-overlay-copy-link').addEventListener('click', () => {
+            if (onlineRoomCode) {
+                copyToClipboard(getInviteLink(onlineRoomCode), `🔗 Enlace de invitación para sala "${onlineRoomCode}" copiado`);
+            }
+        });
+
+        // Pre-rellenar sala si el usuario entra desde un enlace de invitación (?sala=XXXX)
+        (() => {
+            try {
+                const salaParam = new URLSearchParams(window.location.search).get('sala');
+                if (salaParam && /^[A-Za-z0-9]{4}$/.test(salaParam.trim())) {
+                    const code = salaParam.trim().toUpperCase();
+                    const input = document.getElementById('join-code-input');
+                    if (input) input.value = code;
+                    showToast(`Sala "${code}" lista: pulsa "Unirse" para entrar al duelo`);
+                }
+            } catch (e) {}
+        })();
 
         document.getElementById('btn-modal-menu').addEventListener('click', returnToMainMenu);
         document.getElementById('btn-modal-replay').addEventListener('click', async () => {
@@ -3264,6 +3638,18 @@
                     if (broadcastBus) {
                         broadcastBus.postMessage({ type: 'sync', code: onlineRoomCode, room: localRoomCache });
                     }
+                }
+
+                if (mqttReady) {
+                    publishMqttRoom(onlineRoomCode, {
+                        type: 'rematch',
+                        code: onlineRoomCode,
+                        uid: clientUid,
+                        role: onlineRole,
+                        name: getPlayerName(),
+                        rematchCount: observedRematchCount,
+                        state: duelP1Arena.serializeSnapshot()
+                    });
                 }
 
                 if (firebaseReady && db) {
