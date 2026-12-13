@@ -57,7 +57,6 @@
       width: 100%;
       max-width: 100%;
       min-height: 100vh;
-      min-height: 100dvh;
       overflow-x: hidden;
       overflow-x: clip;
       position: relative;
@@ -840,7 +839,10 @@
                   border-color 0.22s ease,
                   box-shadow 0.24s ease,
                   background 0.22s ease;
-      animation: cardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .card.card-animate {
+      animation: cardReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-delay: var(--stagger, 0ms);
     }
 
@@ -1395,10 +1397,31 @@
       background: rgba(56, 189, 248, 0.1);
     }
 
-    /* Evitar estados hover pegajosos en pantallas táctiles */
-    @media (hover: none) {
+    /* Evitar estados hover pegajosos y parpadeo GPU al hacer scroll en pantallas táctiles */
+    @media (hover: none), (max-width: 640px) {
+      .orb {
+        animation: none;
+        display: none;
+      }
+      .hero, .controls, .recents-section, .section-notice, .card, .fav-btn, .pill-badge {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+      .hero {
+        background: linear-gradient(145deg, #121b30, #0a0f1d);
+      }
+      .controls {
+        background: #0d1323;
+      }
+      .recents-section {
+        background: #101729;
+      }
+      .card {
+        background: #11182b;
+      }
       .card:hover {
         transform: none;
+        background: #11182b;
         box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.75);
       }
       .card:hover .card-icon-wrap {
@@ -1823,7 +1846,7 @@
       <div class="footer-right">
         <button type="button" id="btn-check-updates" class="footer-version-btn" title="Comprobar si hay una nueva versión">
           <span>🔄</span>
-          <span id="app-version-label">v1.6.3</span>
+          <span id="app-version-label">v1.6.4</span>
         </button>
         <a class="footer-link" href="https://github.com/SergioPA11/arcade-html" target="_blank" rel="noopener noreferrer">
           <span>⭐</span>
@@ -1967,6 +1990,7 @@
     let searchQuery = "";
     let toastTimer = null;
     let deferredInstallPrompt = null;
+    let lastRenderedMobileMode = null;
 
     // Estadísticas globales del Hero
     document.getElementById("stat-total").textContent = JUEGOS.length;
@@ -2160,7 +2184,7 @@
       if (clearBtn) clearBtn.addEventListener("click", clearRecents);
     }
 
-    function renderCard(juego, esMovil, index, favs) {
+    function renderCard(juego, esMovil, index, favs, animate = false) {
       const bloqueado = !juego.movil && esMovil;
       const isFav = favs.has(juego.archivo);
       const recordTexto = obtenerRecordJuego(juego.archivo);
@@ -2220,9 +2244,11 @@
 
       const styleVars = `--card-accent: ${juego.color}; --card-accent-2: ${juego.color2 || juego.color}; --stagger: ${Math.min(index * 45, 320)}ms;`;
 
+      const animCls = animate ? " card-animate" : "";
+
       if (bloqueado) {
         return `
-          <article class="card card-locked" style="${styleVars}">
+          <article class="card card-locked${animCls}" style="${styleVars}">
             ${favButtonHtml}
             <div
               class="card-link"
@@ -2238,7 +2264,7 @@
       }
 
       return `
-        <article class="card" style="${styleVars}">
+        <article class="card${animCls}" style="${styleVars}">
           ${favButtonHtml}
           <a class="card-link" href="${juego.archivo}" data-game-link="${juego.archivo}">
             ${contenido}
@@ -2247,8 +2273,9 @@
       `;
     }
 
-    function render() {
+    function render(animate = false) {
       const esMovil = detectarMovil();
+      lastRenderedMobileMode = esMovil;
       const favs = getFavorites();
 
       if (favs.size > 0) {
@@ -2329,7 +2356,7 @@
               <span>Adaptados a controles táctiles y pantallas pequeñas, y también jugables cómodamente desde navegador de ordenador.</span>
             </div>
             <div class="grid">
-              ${juegosMovil.map((j, idx) => renderCard(j, esMovil, idx, favs)).join("")}
+              ${juegosMovil.map((j, idx) => renderCard(j, esMovil, idx, favs, animate)).join("")}
             </div>
           </section>
         `);
@@ -2361,7 +2388,7 @@
             </div>
             ${avisoPC}
             <div class="grid">
-              ${juegosPC.map((j, idx) => renderCard(j, esMovil, idx, favs)).join("")}
+              ${juegosPC.map((j, idx) => renderCard(j, esMovil, idx, favs, animate)).join("")}
             </div>
           </section>
         `);
@@ -2698,23 +2725,24 @@
       }
     });
 
-    // Refrescar récords y recientes al volver de un juego
-    window.addEventListener("pageshow", render);
-    window.addEventListener("focus", render);
-    window.addEventListener("storage", render);
+    // Refrescar récords y recientes al volver de un juego (sin parpadear al hacer scroll)
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) render(false);
+    });
+    window.addEventListener("storage", () => render(false));
 
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         filterButtons.forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeFilter = btn.dataset.filter;
-        render();
+        render(false);
       });
     });
 
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
-      render();
+      render(false);
     });
 
     // Atajos de teclado: "/" enfoca buscador, "Escape" limpia búsqueda
@@ -2726,17 +2754,25 @@
         searchInput.value = "";
         searchQuery = "";
         searchInput.blur();
-        render();
+        render(false);
       }
     });
 
-    window.addEventListener("resize", render);
-    if (window.matchMedia) {
-      const mq = window.matchMedia("(pointer: coarse)");
-      if (mq.addEventListener) mq.addEventListener("change", render);
+    // Solo re-renderizar en resize si realmente cambia el modo móvil/PC (ignora la barra de dirección al hacer scroll)
+    function checkModeChange() {
+      const actual = detectarMovil();
+      if (actual !== lastRenderedMobileMode) {
+        render(false);
+      }
     }
 
-    render();
+    window.addEventListener("resize", checkModeChange, { passive: true });
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(pointer: coarse)");
+      if (mq.addEventListener) mq.addEventListener("change", checkModeChange);
+    }
+
+    render(true);
   </script>
 </body>
 </html>

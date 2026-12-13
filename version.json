@@ -1,8 +1,9 @@
 {
-  "version": "1.6.3",
+  "version": "1.6.4",
   "date": "2026-12-13",
-  "title": "¡Actualización rápida en móvil!",
+  "title": "¡Scroll fluido en móvil!",
   "highlights": [
-    "El botón Actualizar ahora fuerza la recarga al instante en móviles y PWA sin quedarse bloqueado"
+    "Eliminado el parpadeo al hacer scroll en dispositivos móviles",
+    "Mejorado el rendimiento gráfico en pantallas táctiles"
   ]
 }
