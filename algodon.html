@@ -148,6 +148,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     background: var(--bg-parchment);
     background-image:
@@ -161,9 +162,52 @@
     color: var(--text-light);
     border-bottom: 3px solid var(--gold);
     box-shadow: var(--shadow-wood);
-    padding: 7px 12px;
+    padding: 6px 12px 7px;
     z-index: 50;
     flex-shrink: 0;
+  }
+
+  .top-nav-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(201, 162, 75, 0.25);
+  }
+
+  .top-exit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: rgba(143, 45, 45, 0.35);
+    border: 1px solid rgba(201, 162, 75, 0.6);
+    color: #fff6e0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .top-exit-btn:hover {
+    background: rgba(189, 70, 70, 0.65);
+    border-color: var(--gold-bright);
+    color: #fff;
+  }
+
+  .top-strip-title {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--gold-bright);
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .hud-grid {
@@ -1008,6 +1052,7 @@
     .nav-btn, .nav-exit-btn {
       flex-direction: column; gap: 2px; padding: 6px 9px; font-size: 0.7rem;
       white-space: nowrap; text-align: center; min-width: 68px; margin-bottom: 0;
+      flex-shrink: 0;
     }
     .nav-btn.active { box-shadow: inset 0 -3px 0 var(--gold-bright); }
     .nav-badge { position: absolute; top: 2px; right: 3px; font-size: 0.6rem; padding: 0 4px; }
@@ -1025,6 +1070,10 @@
 <div id="app">
   <!-- BARRA SUPERIOR PERSISTENTE (HUD + CRONÓMETRO SPEEDRUN) -->
   <header id="top-hud">
+    <div class="top-nav-strip">
+      <a href="index.html" class="top-exit-btn" data-exit-arcade="true" title="Guardar partida y volver a Arcade Lab">← Volver a Arcade Lab</a>
+      <span class="top-strip-title">🌾 Algodón: De esclavo a magnate</span>
+    </div>
     <div class="hud-grid">
       <div class="hud-stat" data-tooltip="Capital líquido disponible para comprar tierras, trabajadores, edificios y mejoras.">
         <span class="hud-label">Dinero <span id="hud-income-rate">+$0/s</span></span>
@@ -1073,7 +1122,7 @@
         <h1>Algodón</h1>
         <span>De esclavo a magnate</span>
       </div>
-      <a href="index.html" class="nav-exit-btn" title="Volver al catálogo Arcade Lab"><span class="nav-icon">🏠</span><span>Arcade Lab</span></a>
+      <a href="index.html" class="nav-exit-btn" data-exit-arcade="true" title="Volver al catálogo Arcade Lab"><span class="nav-icon">🏠</span><span>Arcade Lab</span></a>
       <button class="nav-btn active" data-tab="recoleccion"><span class="nav-icon">🌿</span><span>Recolección</span><span class="nav-badge" id="badge-recoleccion"></span></button>
       <button class="nav-btn" data-tab="trabajadores"><span class="nav-icon">👥</span><span>Trabajadores</span><span class="nav-badge" id="badge-trabajadores"></span></button>
       <button class="nav-btn" data-tab="plantaciones"><span class="nav-icon">🌾</span><span>Plantaciones</span><span class="nav-badge" id="badge-plantaciones"></span></button>
@@ -1463,6 +1512,7 @@
                 </select>
               </div>
               <button class="btn btn-wood btn-sm" id="btn-replay-tutorial">📖 Ver Tutorial</button>
+              <a href="index.html" class="btn btn-danger btn-sm" data-exit-arcade="true" style="text-decoration:none; text-align:center;">🏠 Guardar y Salir a Arcade Lab</a>
             </div>
             <div class="card" style="display:flex; flex-direction:column; gap:10px;">
               <h3>💾 Guardado y Respaldo</h3>
@@ -3317,7 +3367,10 @@ function startTutorial(step = 0) {
     { t: '4/4 · Ranking Global de Speedrun', b: 'El cronómetro superior mide tu tiempo real hasta el <strong>Rango 10 (Emperador del algodón)</strong>. Al llegar podrás publicar tu marca en el <strong>Ranking Mundial Online</strong>.' }
   ];
   const s = steps[step];
-  const acts = [{ label: 'Omitir', cls: 'btn-wood', fn: () => { state.settings.tutorialDone = true; closeModal(); } }];
+  const acts = [
+    { label: '← Salir a Arcade Lab', cls: 'btn-danger', fn: () => { saveGame(); window.location.href = 'index.html'; } },
+    { label: 'Omitir', cls: 'btn-wood', fn: () => { state.settings.tutorialDone = true; closeModal(); } }
+  ];
   acts.push(step < steps.length - 1
     ? { label: 'Siguiente →', cls: 'btn-gold', fn: () => startTutorial(step + 1) }
     : { label: '¡A jugar!', cls: 'btn-gold', fn: () => { state.settings.tutorialDone = true; saveGame(); closeModal(); } });
@@ -3325,6 +3378,14 @@ function startTutorial(step = 0) {
 }
 
 function initUI() {
+  document.querySelectorAll('[data-exit-arcade]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      try { saveGame(); } catch (err) {}
+      window.location.href = 'index.html';
+    });
+  });
+
   document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
 
   const plantBtn = document.getElementById('cotton-plant-btn');
