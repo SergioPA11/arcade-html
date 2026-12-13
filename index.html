@@ -480,7 +480,7 @@
       position: absolute;
       top: 0.7rem;
       left: 0.75rem;
-      z-index: 3;
+      z-index: 5;
       width: 30px;
       height: 30px;
       border-radius: 999px;
@@ -885,6 +885,16 @@
     }
 
     /* Portada visual de cada tarjeta */
+    .card-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
     .card-banner {
       position: relative;
       height: 112px;
@@ -1621,7 +1631,17 @@
         border-radius: 16px;
       }
 
-      .card-banner {
+      .card-link {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card-banner {
         height: 98px;
         padding: 0.75rem 0.95rem;
       }
@@ -1803,7 +1823,7 @@
       <div class="footer-right">
         <button type="button" id="btn-check-updates" class="footer-version-btn" title="Comprobar si hay una nueva versión">
           <span>🔄</span>
-          <span id="app-version-label">v1.6.1</span>
+          <span id="app-version-label">v1.6.2</span>
         </button>
         <a class="footer-link" href="https://github.com/SergioPA11/arcade-html" target="_blank" rel="noopener noreferrer">
           <span>⭐</span>
@@ -2159,7 +2179,7 @@
         ? `<div class="record-strip"><span>🏆</span><span>${recordTexto}</span></div>`
         : "";
 
-      const contenido = `
+      const favButtonHtml = `
         <button
           type="button"
           class="fav-btn ${isFav ? "is-fav" : ""}"
@@ -2168,6 +2188,9 @@
           aria-label="${isFav ? "Quitar de favoritos" : "Añadir a favoritos"}"
           aria-pressed="${isFav}"
         >${isFav ? "★" : "☆"}</button>
+      `;
+
+      const contenido = `
         <div class="card-banner">
           <div class="card-icon-wrap" aria-hidden="true">${juego.icono}</div>
           <div class="banner-badges">
@@ -2199,23 +2222,28 @@
 
       if (bloqueado) {
         return `
-          <div
-            class="card card-locked"
-            role="button"
-            tabindex="0"
-            aria-disabled="true"
-            data-locked-title="${juego.titulo.replace(/"/g, "&quot;")}"
-            style="${styleVars}"
-          >
-            ${contenido}
-          </div>
+          <article class="card card-locked" style="${styleVars}">
+            ${favButtonHtml}
+            <div
+              class="card-link"
+              role="button"
+              tabindex="0"
+              aria-disabled="true"
+              data-locked-title="${juego.titulo.replace(/"/g, "&quot;")}"
+            >
+              ${contenido}
+            </div>
+          </article>
         `;
       }
 
       return `
-        <a class="card" href="${juego.archivo}" data-game-link="${juego.archivo}" style="${styleVars}">
-          ${contenido}
-        </a>
+        <article class="card" style="${styleVars}">
+          ${favButtonHtml}
+          <a class="card-link" href="${juego.archivo}" data-game-link="${juego.archivo}">
+            ${contenido}
+          </a>
+        </article>
       `;
     }
 
@@ -2360,7 +2388,7 @@
         return;
       }
 
-      const lockedCard = e.target.closest(".card-locked");
+      const lockedCard = e.target.closest("[data-locked-title]");
       if (lockedCard) {
         e.preventDefault();
         mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");
@@ -2378,7 +2406,7 @@
 
     catalog.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
-        const lockedCard = e.target.closest(".card-locked");
+        const lockedCard = e.target.closest("[data-locked-title]");
         if (lockedCard && !e.target.closest("[data-fav-toggle]")) {
           e.preventDefault();
           mostrarAvisoBloqueo(lockedCard.dataset.lockedTitle || "Este juego");

@@ -1,9 +1,8 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "date": "2026-12-13",
-  "title": "¡Ajuste móvil disponible!",
+  "title": "¡Corrección disponible!",
   "highlights": [
-    "Corregido el desbordamiento horizontal en pantallas móviles",
-    "Tarjetas, filtros y estadísticas ajustados al 100 % del ancho del dispositivo"
+    "Corregido el botón de favorito ☆/★ para que marque el juego sin abrirlo"
   ]
 }
