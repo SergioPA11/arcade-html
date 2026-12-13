@@ -4,18 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Arcade Lab — Mis Minijuegos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131824;
-      --surface-hover: #1a2132;
-      --border: #252f45;
-      --text: #f1f5f9;
+      --bg: #050811;
+      --bg-elevated: #0c1222;
+      --surface: rgba(16, 23, 41, 0.78);
+      --surface-solid: #11182b;
+      --surface-hover: rgba(24, 34, 58, 0.92);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --mobile-accent: #22c55e;
       --pc-accent: #f59e0b;
       --lock-accent: #ef4444;
+      --radius-lg: 20px;
+      --radius-md: 14px;
     }
 
     * {
@@ -24,51 +34,213 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12), transparent 35%),
-        var(--bg);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 2rem 1.25rem 4.5rem;
+      overflow-x: hidden;
+      position: relative;
+      padding: 1.5rem 1.25rem 4.5rem;
+    }
+
+    /* Fondo atmosférico con auroras suaves y rejilla retro-moderna */
+    .bg-scene {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.16), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 92% 15%, rgba(168, 85, 247, 0.14), transparent 60%),
+        radial-gradient(ellipse 50% 40% at 8% 82%, rgba(16, 185, 129, 0.1), transparent 60%),
+        var(--bg);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse 90% 65% at 50% 15%, #000 25%, transparent 85%);
+      -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 15%, #000 25%, transparent 85%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      top: -120px;
+      left: -80px;
+      background: #0ea5e9;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      top: 60px;
+      right: -100px;
+      background: #a855f7;
+      animation-delay: -6s;
+    }
+
+    .orb-3 {
+      width: 320px;
+      height: 320px;
+      bottom: -80px;
+      left: 35%;
+      background: #10b981;
+      opacity: 0.2;
+      animation-delay: -11s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(35px, 28px) scale(1.08); }
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
     }
 
-    header {
+    /* ================= HERO HEADER ================= */
+    .hero {
+      position: relative;
+      border-radius: 26px;
+      padding: 2rem 2rem 1.75rem;
+      margin-bottom: 1.75rem;
+      background: linear-gradient(145deg, rgba(18, 27, 48, 0.85), rgba(10, 15, 29, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow:
+        0 24px 60px -24px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, #22c55e, transparent);
+      opacity: 0.85;
+    }
+
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       gap: 1.25rem;
-      margin-bottom: 2rem;
-      padding-bottom: 1.5rem;
-      border-bottom: 1px solid var(--border);
     }
 
-    .header-meta {
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 1.85rem;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.28));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 0 28px rgba(56, 189, 248, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 0.25rem;
+    }
+
+    .brand-kicker .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    h1 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: clamp(1.9rem, 4.2vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      background: linear-gradient(95deg, #ffffff 10%, #7dd3fc 55%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 0.45rem;
+      font-size: 0.96rem;
+      max-width: 540px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.65rem;
     }
 
     .device-badge {
-      font-size: 0.74rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      padding: 0.3rem 0.65rem;
+      padding: 0.5rem 0.9rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
+      gap: 0.4rem;
     }
 
     .device-badge.is-mobile {
@@ -79,88 +251,218 @@
 
     .device-badge.is-desktop {
       border-color: rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.1);
+      background: rgba(56, 189, 248, 0.12);
       color: #7dd3fc;
     }
 
-    h1 {
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
+    .btn-surprise {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.58rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px -8px rgba(56, 189, 248, 0.65);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .btn-surprise:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 12px 28px -6px rgba(99, 102, 241, 0.75);
+    }
+
+    .btn-surprise:active {
+      transform: translateY(0);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .stat-box {
+      background: rgba(6, 10, 20, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 0.7rem 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .stat-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      background: rgba(255, 255, 255, 0.05);
+      flex-shrink: 0;
+    }
+
+    .stat-num {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: -0.03em;
-      background: linear-gradient(90deg, #f8fafc, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+      color: var(--text);
     }
 
-    .subtitle {
+    .stat-label {
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-top: 0.35rem;
-      font-size: 0.98rem;
+      font-weight: 600;
+      margin-top: 0.1rem;
     }
 
+    /* ================= CONTROLS DOCK ================= */
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.85rem;
       align-items: center;
+      justify-content: space-between;
       margin-bottom: 2rem;
+      padding: 0.75rem 0.85rem;
+      border-radius: 18px;
+      background: rgba(13, 19, 35, 0.75);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.75);
     }
 
     .filters {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex: 1;
     }
 
     .filter-btn {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.03);
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 0.45rem 0.9rem;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      border: 1px solid transparent;
+      padding: 0.5rem 0.95rem;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.16s ease;
     }
 
     .filter-btn:hover {
       color: var(--text);
-      border-color: #3b4a6b;
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(148, 163, 184, 0.22);
     }
 
     .filter-btn.active {
-      background: var(--accent);
-      color: #08101c;
-      border-color: var(--accent);
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 20px -6px rgba(56, 189, 248, 0.6);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-width: 245px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+      pointer-events: none;
     }
 
     .search-box {
-      background: var(--surface);
+      width: 100%;
+      background: rgba(6, 10, 20, 0.7);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.5rem 0.9rem;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      min-width: 220px;
+      padding: 0.56rem 2.3rem 0.56rem 2.3rem;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.88rem;
       outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .search-box::placeholder {
+      color: #64748b;
     }
 
     .search-box:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
+    .search-kbd {
+      position: absolute;
+      right: 0.65rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #64748b;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 5px;
+      padding: 0.1rem 0.38rem;
+      pointer-events: none;
+    }
+
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding: 0 0.2rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .result-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: #7dd3fc;
+    }
+
+    /* ================= SECTIONS ================= */
     .catalog {
       display: flex;
       flex-direction: column;
-      gap: 2.5rem;
+      gap: 2.75rem;
     }
 
     .game-section {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
+      gap: 1.05rem;
     }
 
     .section-header {
@@ -174,66 +476,94 @@
     .section-title-group {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.75rem;
+    }
+
+    .section-icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .section-icon-badge.mobile {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.16);
+    }
+
+    .section-icon-badge.pc {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.16);
     }
 
     .section-title {
-      font-size: 1.25rem;
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.32rem;
       font-weight: 800;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
       color: var(--text);
     }
 
     .section-count {
-      font-size: 0.75rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
       font-weight: 700;
-      padding: 0.2rem 0.6rem;
+      padding: 0.22rem 0.62rem;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
     }
 
     .section-notice {
       display: flex;
       align-items: flex-start;
-      gap: 0.7rem;
-      padding: 0.85rem 1rem;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      line-height: 1.5;
+      gap: 0.75rem;
+      padding: 0.9rem 1.1rem;
+      border-radius: 14px;
+      font-size: 0.87rem;
+      line-height: 1.55;
       border: 1px solid var(--border);
-      background: rgba(19, 24, 36, 0.85);
-      color: var(--muted);
+      backdrop-filter: blur(10px);
     }
 
     .section-notice.notice-mobile-ok {
-      border-color: rgba(34, 197, 94, 0.28);
-      background: rgba(34, 197, 94, 0.07);
+      border-color: rgba(34, 197, 94, 0.25);
+      border-left: 3px solid #22c55e;
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.09), rgba(15, 23, 42, 0.65));
       color: #cbd5e1;
     }
 
     .section-notice.notice-pc {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.3);
+      border-left: 3px solid #f59e0b;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.1), rgba(15, 23, 42, 0.65));
       color: #fde68a;
     }
 
     .section-notice.notice-locked {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.42);
+      border-left: 3px solid #ef4444;
+      background: linear-gradient(90deg, rgba(239, 68, 68, 0.14), rgba(15, 23, 42, 0.75));
       color: #fecaca;
     }
 
     .notice-icon {
       font-size: 1.1rem;
-      line-height: 1.3;
+      line-height: 1.35;
       flex-shrink: 0;
     }
 
+    /* ================= GAME CARDS ================= */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: 1.35rem;
     }
 
     .card {
@@ -243,175 +573,371 @@
       justify-content: space-between;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.35rem;
+      border-radius: var(--radius-lg);
       text-decoration: none;
       color: inherit;
       overflow: hidden;
-      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.75);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.24s ease,
+                  background 0.22s ease;
+      animation: cardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--stagger, 0ms);
     }
 
-    .card::before {
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Resplandor interactivo que sigue al cursor */
+    .card::after {
       content: "";
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--card-accent, var(--accent));
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      background: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 20%),
+        color-mix(in srgb, var(--card-accent, #38bdf8) 16%, transparent),
+        transparent 70%
+      );
+    }
+
+    .card:hover::after {
+      opacity: 1;
     }
 
     .card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-6px);
       background: var(--surface-hover);
-      border-color: var(--card-accent, var(--accent));
-      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+      border-color: color-mix(in srgb, var(--card-accent, #38bdf8) 65%, rgba(255, 255, 255, 0.15));
+      box-shadow:
+        0 22px 42px -18px rgba(0, 0, 0, 0.85),
+        0 0 28px -12px var(--card-accent, #38bdf8);
     }
 
-    .card.card-locked {
-      opacity: 0.62;
-      cursor: not-allowed;
-      filter: saturate(0.55);
-      border-style: dashed;
-      border-color: rgba(239, 68, 68, 0.38);
-    }
-
-    .card.card-locked::before {
-      background: #64748b;
-    }
-
-    .card.card-locked:hover {
-      transform: none;
-      background: var(--surface);
-      border-color: rgba(239, 68, 68, 0.55);
-      box-shadow: none;
-    }
-
-    .card-top {
+    /* Portada visual de cada tarjeta */
+    .card-banner {
+      position: relative;
+      height: 112px;
+      padding: 0.9rem 1.15rem;
       display: flex;
-      justify-content: space-between;
       align-items: flex-start;
-      gap: 0.75rem;
-      margin-bottom: 0.85rem;
+      justify-content: space-between;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 85%, color-mix(in srgb, var(--card-accent) 42%, transparent), transparent 62%),
+        radial-gradient(circle at 88% 15%, color-mix(in srgb, var(--card-accent-2, var(--card-accent)) 32%, transparent), transparent 60%),
+        linear-gradient(155deg, rgba(15, 23, 42, 0.9), rgba(9, 13, 25, 0.98));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 12px;
+    .card-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .card-icon-wrap {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      margin-top: 12px;
+      border-radius: 16px;
       display: grid;
       place-items: center;
-      font-size: 1.5rem;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      flex-shrink: 0;
+      font-size: 2rem;
+      background: rgba(10, 15, 29, 0.72);
+      border: 1px solid color-mix(in srgb, var(--card-accent) 45%, rgba(255, 255, 255, 0.15));
+      box-shadow:
+        0 10px 22px -6px rgba(0, 0, 0, 0.65),
+        0 0 22px -6px var(--card-accent);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card:hover .card-icon-wrap {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .banner-badges {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.38rem;
+    }
+
+    .pill-badge {
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.26rem 0.6rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .pill-mobile {
+      background: rgba(20, 83, 45, 0.65);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .pill-pc {
+      background: rgba(120, 53, 15, 0.65);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+    }
+
+    .pill-locked {
+      background: rgba(127, 29, 29, 0.72);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+
+    .pill-online {
+      background: rgba(8, 47, 73, 0.75);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .pill-online .online-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    .card-body {
+      padding: 1.15rem 1.2rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
       gap: 0.35rem;
+      margin-bottom: 0.7rem;
     }
 
     .tag {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 0.22rem 0.55rem;
+      padding: 0.2rem 0.52rem;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: var(--text-soft);
     }
 
-    .tag-platform-mobile {
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.25);
-    }
-
-    .tag-platform-pc {
-      background: rgba(245, 158, 11, 0.14);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.28);
-    }
-
-    .tag-platform-locked {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .card h2 {
-      font-size: 1.18rem;
-      font-weight: 700;
+    .card h3 {
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
       margin-bottom: 0.45rem;
       color: var(--text);
+      line-height: 1.22;
     }
 
     .card p {
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.87rem;
+      line-height: 1.55;
       color: var(--muted);
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.2rem;
     }
 
     .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.5rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.85rem;
-      font-weight: 600;
+      gap: 0.6rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .file-name {
-      color: var(--muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.78rem;
+      color: #64748b;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.74rem;
+      font-weight: 500;
     }
 
-    .play-label {
-      color: var(--card-accent, var(--accent));
+    .play-cta {
       display: inline-flex;
       align-items: center;
-      gap: 0.3rem;
+      gap: 0.35rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--card-accent, var(--accent));
+      background: color-mix(in srgb, var(--card-accent, #38bdf8) 13%, transparent);
+      border: 1px solid color-mix(in srgb, var(--card-accent, #38bdf8) 35%, transparent);
+      transition: all 0.2s ease;
     }
 
-    .play-label.locked-label {
+    .card:hover .play-cta {
+      background: var(--card-accent, var(--accent));
+      color: #060913;
+      border-color: var(--card-accent, var(--accent));
+      transform: translateX(2px);
+    }
+
+    /* Estado bloqueado en móvil para juegos de PC */
+    .card.card-locked {
+      opacity: 0.68;
+      cursor: not-allowed;
+      border-style: dashed;
+      border-color: rgba(239, 68, 68, 0.38);
+    }
+
+    .card.card-locked .card-banner {
+      filter: saturate(0.35);
+    }
+
+    .card.card-locked::after {
+      display: none;
+    }
+
+    .card.card-locked:hover {
+      transform: none;
+      background: var(--surface);
+      border-color: rgba(239, 68, 68, 0.58);
+      box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.75);
+    }
+
+    .card.card-locked:hover .card-icon-wrap {
+      transform: none;
+    }
+
+    .play-cta.locked-cta {
       color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.38);
+    }
+
+    .card.card-locked:hover .play-cta.locked-cta {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fecaca;
+      border-color: rgba(239, 68, 68, 0.55);
+      transform: none;
     }
 
     .empty {
       text-align: center;
-      padding: 3rem 1rem;
+      padding: 3.5rem 1.25rem;
       color: var(--muted);
       background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(10px);
     }
 
+    .empty-ico {
+      font-size: 2.2rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .empty-reset {
+      margin-top: 1rem;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= FOOTER ================= */
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    .footer-link {
+      color: #94a3b8;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.16s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    /* ================= TOAST ================= */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 1.25rem;
-      transform: translateX(-50%) translateY(16px);
-      background: #1e1418;
+      bottom: 1.4rem;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(28, 14, 18, 0.96);
       color: #fecaca;
       border: 1px solid rgba(239, 68, 68, 0.55);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
-      padding: 0.8rem 1.1rem;
-      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+      padding: 0.85rem 1.2rem;
+      border-radius: 14px;
       font-size: 0.88rem;
       font-weight: 600;
-      max-width: min(92vw, 440px);
+      max-width: min(92vw, 460px);
       text-align: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
       z-index: 100;
     }
 
@@ -420,50 +946,164 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    @media (max-width: 820px) {
+      .hero-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     @media (max-width: 640px) {
       body {
-        padding: 1.4rem 1rem 4.5rem;
+        padding: 1rem 0.9rem 4.2rem;
       }
 
-      .search-box {
+      .hero {
+        padding: 1.35rem 1.2rem 1.25rem;
+        border-radius: 20px;
+      }
+
+      .brand-logo {
+        width: 48px;
+        height: 48px;
+        font-size: 1.5rem;
+        border-radius: 14px;
+      }
+
+      .hero-actions {
+        width: 100%;
+      }
+
+      .btn-surprise {
+        flex: 1;
+        justify-content: center;
+      }
+
+      .controls {
+        padding: 0.7rem;
+      }
+
+      .search-wrap {
         width: 100%;
         min-width: 0;
+      }
+
+      .search-kbd {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .card, .dot-live, .online-dot {
+        animation: none !important;
+      }
+      .card, .btn-surprise, .play-cta, .card-icon-wrap {
+        transition: none !important;
       }
     }
   </style>
 </head>
 <body>
+  <div class="bg-scene" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
   <div class="container">
-    <header>
-      <div>
-        <h1>Arcade Lab</h1>
-        <p class="subtitle">Prototipos, experimentos y minijuegos jugables directo en el navegador.</p>
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand-row">
+          <div class="brand-logo" aria-hidden="true">🕹️</div>
+          <div>
+            <div class="brand-kicker">
+              <span class="dot-live"></span>
+              <span>Colección HTML5 • Sin descargas</span>
+            </div>
+            <h1>Arcade Lab</h1>
+            <p class="subtitle">
+              Minijuegos, prototipos 3D y duelos online jugables al instante desde tu navegador.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <div id="device-badge" class="device-badge"></div>
+          <button type="button" id="btn-surprise" class="btn-surprise" title="Abrir un juego aleatorio compatible">
+            <span>🎲</span>
+            <span>Sorpréndeme</span>
+          </button>
+        </div>
       </div>
-      <div class="header-meta">
-        <div id="device-badge" class="device-badge"></div>
-        <div id="counter" class="tag"></div>
+
+      <div class="hero-stats" id="hero-stats">
+        <div class="stat-box">
+          <div class="stat-ico">🎮</div>
+          <div>
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-label">Juegos totales</div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-ico">📱</div>
+          <div>
+            <div class="stat-num" id="stat-mobile">0</div>
+            <div class="stat-label">Móvil y PC</div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-ico">🖥️</div>
+          <div>
+            <div class="stat-num" id="stat-pc">0</div>
+            <div class="stat-label">Exclusivos PC</div>
+          </div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-ico">🌐</div>
+          <div>
+            <div class="stat-num" id="stat-online">0</div>
+            <div class="stat-label">Online global</div>
+          </div>
+        </div>
       </div>
     </header>
 
     <div class="controls">
       <div class="filters" id="filters">
-        <button class="filter-btn active" data-filter="Todos">Todos</button>
-        <button class="filter-btn" data-filter="3D / FPS">3D / FPS</button>
-        <button class="filter-btn" data-filter="Arcade">Arcade</button>
-        <button class="filter-btn" data-filter="Puzles">Puzles</button>
-        <button class="filter-btn" data-filter="Gestión">Gestión</button>
-        <button class="filter-btn" data-filter="Multijugador">Multijugador</button>
+        <button type="button" class="filter-btn active" data-filter="Todos"><span>✨</span><span>Todos</span></button>
+        <button type="button" class="filter-btn" data-filter="3D / FPS"><span>🎯</span><span>3D / FPS</span></button>
+        <button type="button" class="filter-btn" data-filter="Arcade"><span>🕹️</span><span>Arcade</span></button>
+        <button type="button" class="filter-btn" data-filter="Puzles"><span>🧩</span><span>Puzles</span></button>
+        <button type="button" class="filter-btn" data-filter="Gestión"><span>🌾</span><span>Gestión</span></button>
+        <button type="button" class="filter-btn" data-filter="Multijugador"><span>🌐</span><span>Multijugador</span></button>
       </div>
-      <input
-        type="search"
-        id="search"
-        class="search-box"
-        placeholder="Buscar juego..."
-        aria-label="Buscar juego"
-      />
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="search"
+          class="search-box"
+          placeholder="Buscar juego o género..."
+          aria-label="Buscar juego"
+        />
+        <span class="search-kbd" aria-hidden="true">/</span>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <span id="filter-summary">Mostrando todo el catálogo</span>
+      <span id="counter" class="result-pill"></span>
     </div>
 
     <main class="catalog" id="catalog"></main>
+
+    <footer>
+      <span>🕹️ <strong>Arcade Lab</strong> — Hecho en HTML, CSS y JavaScript puro.</span>
+      <a class="footer-link" href="https://github.com/SergioPA11/arcade-html" target="_blank" rel="noopener noreferrer">
+        <span>⭐</span>
+        <span>Ver repositorio en GitHub</span>
+      </a>
+    </footer>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -480,9 +1120,11 @@
         titulo: "Algodón: De esclavo a magnate",
         archivo: "algodon.html",
         icono: "🌾",
-        color: "#d4ae56",
+        color: "#eab308",
+        color2: "#b45309",
         categorias: ["Gestión"],
         movil: true,
+        online: false,
         descripcion: "Incremental y gestión económica del siglo XIX con mercado dinámico, 4 eras tecnológicas, sistema de legado y ranking de speedrun."
       },
       {
@@ -490,8 +1132,10 @@
         archivo: "suika.html",
         icono: "🍉",
         color: "#22c55e",
+        color2: "#f97316",
         categorias: ["Arcade", "Puzles", "Multijugador"],
         movil: true,
+        online: true,
         descripcion: "Física de fusión de frutas con modo solitario, duelo contra IA, pantalla dividida local y salas online globales por código o enlace."
       },
       {
@@ -499,17 +1143,21 @@
         archivo: "mente-agil.html",
         icono: "🧠",
         color: "#14b8a6",
+        color2: "#6366f1",
         categorias: ["Puzles"],
         movil: true,
-        descripcion: "Colección de lógica y cálculo mental con Sudoku 9x9, 2048, Cálculo Relámpago y Objetivo Numérico."
+        online: false,
+        descripcion: "Colección de lógica y cálculo mental con Sudoku 9x9, 2048 con gestos táctiles, Cálculo Relámpago y Objetivo Numérico."
       },
       {
         titulo: "Snake: Edición Clásica HD",
         archivo: "snake.html",
         icono: "🐍",
         color: "#84cc16",
+        color2: "#10b981",
         categorias: ["Arcade"],
         movil: true,
+        online: false,
         descripcion: "El clásico arcade con movimiento interpolado a 60 FPS, aspectos desbloqueables, controles táctiles y modo sin paredes."
       },
       {
@@ -517,8 +1165,10 @@
         archivo: "gacha3d.html",
         icono: "🤪",
         color: "#f59e0b",
+        color2: "#ec4899",
         categorias: ["3D / FPS", "Arcade"],
         movil: false,
+        online: false,
         descripcion: "FPS 3D frenético en arena con doble salto, dash y 15 armas absurdas desbloqueables por gachapón."
       },
       {
@@ -526,40 +1176,54 @@
         archivo: "bastion.html",
         icono: "🏰",
         color: "#ef4444",
+        color2: "#9333ea",
         categorias: ["3D / FPS"],
         movil: false,
-        descripcion: "Supervivencia y construcción táctica de defensas de día para resistir oleadas de Luna Carmesí."
+        online: false,
+        descripcion: "Supervivencia y construcción táctica de defensas de día para resistir oleadas nocturnas de Luna Carmesí."
       },
       {
         titulo: "MW: Shipment Tactical FPS",
         archivo: "shipment.html",
         icono: "🎯",
         color: "#38bdf8",
+        color2: "#2563eb",
         categorias: ["3D / FPS", "Multijugador"],
         movil: false,
-        descripcion: "Combate táctico en primera persona en mapa cerrado con salas online globales de hasta 4 jugadores (código o enlace) y relleno automático con bots."
+        online: true,
+        descripcion: "Combate táctico en primera persona en mapa cerrado con salas online globales de hasta 4 jugadores (código o enlace) y relleno con bots."
       },
       {
         titulo: "GachaGun Arena",
         archivo: "gachagun.html",
         icono: "🔫",
         color: "#a855f7",
+        color2: "#ec4899",
         categorias: ["Arcade"],
         movil: false,
+        online: false,
         descripcion: "Shooter cenital 2D por oleadas con 15 armas, progresión de personaje de 20 niveles y habilidades en Q/E."
       }
     ];
 
     const catalog = document.getElementById("catalog");
     const counter = document.getElementById("counter");
+    const filterSummary = document.getElementById("filter-summary");
     const deviceBadge = document.getElementById("device-badge");
     const searchInput = document.getElementById("search");
     const filterButtons = document.querySelectorAll(".filter-btn");
+    const btnSurprise = document.getElementById("btn-surprise");
     const toast = document.getElementById("toast");
 
     let activeFilter = "Todos";
     let searchQuery = "";
     let toastTimer = null;
+
+    // Estadísticas globales del Hero
+    document.getElementById("stat-total").textContent = JUEGOS.length;
+    document.getElementById("stat-mobile").textContent = JUEGOS.filter((j) => j.movil).length;
+    document.getElementById("stat-pc").textContent = JUEGOS.filter((j) => !j.movil).length;
+    document.getElementById("stat-online").textContent = JUEGOS.filter((j) => j.online).length;
 
     function detectarMovil() {
       const uaMovil = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
@@ -578,35 +1242,46 @@
       }, 3200);
     }
 
-    function renderCard(juego, esMovil) {
+    function renderCard(juego, esMovil, index) {
       const bloqueado = !juego.movil && esMovil;
-      const platformTag = juego.movil
-        ? `<span class="tag tag-platform-mobile">📱 Móvil y PC</span>`
+      const platformBadge = juego.movil
+        ? `<span class="pill-badge pill-mobile">📱 Móvil y PC</span>`
         : bloqueado
-          ? `<span class="tag tag-platform-locked">🔒 Solo PC</span>`
-          : `<span class="tag tag-platform-pc">🖥️ Solo PC</span>`;
+          ? `<span class="pill-badge pill-locked">🔒 Solo PC</span>`
+          : `<span class="pill-badge pill-pc">🖥️ Solo PC</span>`;
+
+      const onlineBadge = juego.online
+        ? `<span class="pill-badge pill-online"><span class="online-dot"></span>Online</span>`
+        : "";
 
       const contenido = `
-        <div>
-          <div class="card-top">
-            <div class="icon">${juego.icono}</div>
+        <div class="card-banner">
+          <div class="card-icon-wrap" aria-hidden="true">${juego.icono}</div>
+          <div class="banner-badges">
+            ${platformBadge}
+            ${onlineBadge}
+          </div>
+        </div>
+        <div class="card-body">
+          <div>
             <div class="tags">
-              ${platformTag}
               ${juego.categorias.map((cat) => `<span class="tag">${cat}</span>`).join("")}
             </div>
+            <h3>${juego.titulo}</h3>
+            <p>${juego.descripcion}</p>
           </div>
-          <h2>${juego.titulo}</h2>
-          <p>${juego.descripcion}</p>
-        </div>
-        <div class="card-footer">
-          <span class="file-name">${juego.archivo}</span>
-          ${
-            bloqueado
-              ? `<span class="play-label locked-label">🔒 Requiere PC</span>`
-              : `<span class="play-label">Jugar →</span>`
-          }
+          <div class="card-footer">
+            <span class="file-name">${juego.archivo}</span>
+            ${
+              bloqueado
+                ? `<span class="play-cta locked-cta">🔒 Requiere PC</span>`
+                : `<span class="play-cta">Jugar →</span>`
+            }
+          </div>
         </div>
       `;
+
+      const styleVars = `--card-accent: ${juego.color}; --card-accent-2: ${juego.color2 || juego.color}; --stagger: ${Math.min(index * 45, 320)}ms;`;
 
       if (bloqueado) {
         return `
@@ -616,7 +1291,7 @@
             tabindex="0"
             aria-disabled="true"
             data-locked-title="${juego.titulo.replace(/"/g, "&quot;")}"
-            style="--card-accent: ${juego.color}"
+            style="${styleVars}"
           >
             ${contenido}
           </div>
@@ -624,7 +1299,7 @@
       }
 
       return `
-        <a class="card" href="${juego.archivo}" style="--card-accent: ${juego.color}">
+        <a class="card" href="${juego.archivo}" style="${styleVars}">
           ${contenido}
         </a>
       `;
@@ -636,24 +1311,49 @@
       deviceBadge.className = `device-badge ${esMovil ? "is-mobile" : "is-desktop"}`;
       deviceBadge.textContent = esMovil ? "📱 Modo móvil" : "🖥️ Modo PC";
 
+      const queryTrim = searchQuery.toLowerCase().trim();
       const filtrados = JUEGOS.filter((juego) => {
         const coincideCategoria =
           activeFilter === "Todos" || juego.categorias.includes(activeFilter);
-        const texto = `${juego.titulo} ${juego.descripcion} ${juego.categorias.join(" ")} ${juego.movil ? "movil táctil" : "pc ordenador teclado raton"}`.toLowerCase();
-        const coincideTexto = texto.includes(searchQuery.toLowerCase().trim());
+        const texto = `${juego.titulo} ${juego.descripcion} ${juego.categorias.join(" ")} ${juego.movil ? "movil táctil" : "pc ordenador teclado raton"} ${juego.online ? "online amigos sala" : ""}`.toLowerCase();
+        const coincideTexto = texto.includes(queryTrim);
         return coincideCategoria && coincideTexto;
       });
 
       counter.textContent = `${filtrados.length} ${filtrados.length === 1 ? "juego" : "juegos"}`;
 
+      if (activeFilter === "Todos" && !queryTrim) {
+        filterSummary.textContent = "Mostrando todo el catálogo";
+      } else {
+        const partes = [];
+        if (activeFilter !== "Todos") partes.push(`Categoría: ${activeFilter}`);
+        if (queryTrim) partes.push(`Búsqueda: "${searchQuery.trim()}"`);
+        filterSummary.textContent = partes.join(" · ");
+      }
+
       if (filtrados.length === 0) {
-        catalog.innerHTML = `<div class="empty">No hay juegos que coincidan con ese filtro.</div>`;
+        catalog.innerHTML = `
+          <div class="empty">
+            <div class="empty-ico">🕵️‍♂️</div>
+            <div>No hay juegos que coincidan con ese filtro.</div>
+            <button type="button" class="empty-reset" id="btn-reset-filters">Restablecer filtros</button>
+          </div>
+        `;
+        const resetBtn = document.getElementById("btn-reset-filters");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            activeFilter = "Todos";
+            searchQuery = "";
+            searchInput.value = "";
+            filterButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === "Todos"));
+            render();
+          });
+        }
         return;
       }
 
       const juegosMovil = filtrados.filter((j) => j.movil);
       const juegosPC = filtrados.filter((j) => !j.movil);
-
       const secciones = [];
 
       if (juegosMovil.length > 0) {
@@ -661,16 +1361,17 @@
           <section class="game-section" aria-labelledby="sec-movil">
             <div class="section-header">
               <div class="section-title-group">
-                <h2 class="section-title" id="sec-movil">📱 Jugables en Móvil y PC</h2>
+                <div class="section-icon-badge mobile" aria-hidden="true">📱</div>
+                <h2 class="section-title" id="sec-movil">Jugables en Móvil y PC</h2>
                 <span class="section-count">${juegosMovil.length}</span>
               </div>
             </div>
             <div class="section-notice notice-mobile-ok">
               <span class="notice-icon">✅</span>
-              <span>Estos juegos están adaptados a controles táctiles y pantallas pequeñas, y también se pueden jugar desde navegador de PC.</span>
+              <span>Adaptados a controles táctiles y pantallas pequeñas, y también jugables cómodamente desde navegador de ordenador.</span>
             </div>
             <div class="grid">
-              ${juegosMovil.map((j) => renderCard(j, esMovil)).join("")}
+              ${juegosMovil.map((j, idx) => renderCard(j, esMovil, idx)).join("")}
             </div>
           </section>
         `);
@@ -695,13 +1396,14 @@
           <section class="game-section" aria-labelledby="sec-pc">
             <div class="section-header">
               <div class="section-title-group">
-                <h2 class="section-title" id="sec-pc">🖥️ Exclusivos de Navegador para PC</h2>
+                <div class="section-icon-badge pc" aria-hidden="true">🖥️</div>
+                <h2 class="section-title" id="sec-pc">Exclusivos de Navegador para PC</h2>
                 <span class="section-count">${juegosPC.length}</span>
               </div>
             </div>
             ${avisoPC}
             <div class="grid">
-              ${juegosPC.map((j) => renderCard(j, esMovil)).join("")}
+              ${juegosPC.map((j, idx) => renderCard(j, esMovil, idx)).join("")}
             </div>
           </section>
         `);
@@ -709,6 +1411,15 @@
 
       catalog.innerHTML = secciones.join("");
     }
+
+    // Efecto spotlight siguiendo el puntero en cada tarjeta
+    catalog.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(".card:not(.card-locked)");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
 
     catalog.addEventListener("click", (e) => {
       const lockedCard = e.target.closest(".card-locked");
@@ -728,6 +1439,15 @@
       }
     });
 
+    // Botón Sorpréndeme (elige un juego compatible con el dispositivo actual)
+    btnSurprise.addEventListener("click", () => {
+      const esMovil = detectarMovil();
+      const disponibles = JUEGOS.filter((j) => (esMovil ? j.movil : true));
+      if (disponibles.length === 0) return;
+      const elegido = disponibles[Math.floor(Math.random() * disponibles.length)];
+      window.location.href = elegido.archivo;
+    });
+
     filterButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
         filterButtons.forEach((b) => b.classList.remove("active"));
@@ -740,6 +1460,19 @@
     searchInput.addEventListener("input", (e) => {
       searchQuery = e.target.value;
       render();
+    });
+
+    // Atajos de teclado: "/" enfoca buscador, "Escape" limpia búsqueda
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === searchInput) {
+        searchInput.value = "";
+        searchQuery = "";
+        searchInput.blur();
+        render();
+      }
     });
 
     window.addEventListener("resize", render);
