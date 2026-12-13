@@ -1,4 +1,4 @@
-const CACHE_NAME = "arcade-lab-v1";
+const CACHE_NAME = "arcade-lab-v2";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -41,13 +41,30 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+self.addEventListener("message", (event) => {
+  if (!event.data) return;
+  if (event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  } else if (event.data.type === "CLEAR_CACHE") {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Solo cachear recursos del propio origen (no interferir con WSS/MQTT, Firebase o CDNs dinámicos)
+  // Solo gestionar recursos del propio origen (no interferir con WSS/MQTT, GitHub API o CDNs)
   if (url.origin !== self.location.origin) return;
+
+  // Nunca servir version.json desde caché para detectar actualizaciones al instante
+  if (url.pathname.endsWith("/version.json") || url.pathname === "/version.json") {
+    event.respondWith(fetch(req, { cache: "no-store" }));
+    return;
+  }
 
   event.respondWith(
     fetch(req)

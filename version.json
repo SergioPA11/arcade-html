@@ -1,0 +1,10 @@
+{
+  "version": "1.6.0",
+  "date": "2026-12-13",
+  "title": "¡Nueva versión de Arcade Lab!",
+  "highlights": [
+    "Aviso automático cuando hay novedades publicadas en la web o App",
+    "Diseño móvil mejorado: filtros deslizables, sin zoom al buscar y soporte de pantalla completa",
+    "App instalable (PWA), récords en vivo, favoritos y Ranking Global en Algodón"
+  ]
+}
