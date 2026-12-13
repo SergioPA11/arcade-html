@@ -1,10 +1,9 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "date": "2026-12-13",
-  "title": "¡Nueva versión de Arcade Lab!",
+  "title": "¡Ajuste móvil disponible!",
   "highlights": [
-    "Aviso automático cuando hay novedades publicadas en la web o App",
-    "Diseño móvil mejorado: filtros deslizables, sin zoom al buscar y soporte de pantalla completa",
-    "App instalable (PWA), récords en vivo, favoritos y Ranking Global en Algodón"
+    "Corregido el desbordamiento horizontal en pantallas móviles",
+    "Tarjetas, filtros y estadísticas ajustados al 100 % del ancho del dispositivo"
   ]
 }
